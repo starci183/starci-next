@@ -16,7 +16,7 @@ parts:
     title: Tên và dòng phụ
     component: IdentityLockup
     pick: "none"
-    why: "Đã tìm tên của chính sản phẩm ở đầu thanh trong identity-mark.choose.role (hàng workspace chỉ nói tên shop, workspace, nhóm), identity-mark.choose.logo và text.choose.role; không hàng nào khớp."
+    why: "Chưa có hàng cho tên của chính sản phẩm trên thanh của nó."
   locale:
     title: Nút ngôn ngữ
     component: DropdownMenu
@@ -42,7 +42,7 @@ parts:
     title: Vùng thân trang
     component: WorkspaceShell
     pick: "none"
-    why: "Đã tìm khung của cả ứng dụng trong entry-frame.choose.role, pane-grid.choose.frame và page-header.choose.head; không hàng nào chọn khung này cho vùng thân."
+    why: "Chưa có hàng cho khung của ứng dụng hay trang."
   menu-rail:
     title: Menu chỉ có biểu tượng
     component: Sidebar
@@ -51,7 +51,7 @@ parts:
     title: Nút Mở menu
     component: TopBar
     pick: "none"
-    why: "bottom-nav.choose.compact không có hàng cho trường hợp năm nơi vừa một thanh nhưng không phải nơi nào cũng mở hằng ngày. Mã mở một Drawer chứa Sidebar."
+    why: "Chưa có hàng cho menu ngăn kéo khi các nơi vừa một thanh."
 shapes:
   menu-open:
     title: Menu mở

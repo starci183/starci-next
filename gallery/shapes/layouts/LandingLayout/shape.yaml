@@ -5,15 +5,25 @@ area: landing
 source: fe/apps/landing/src/features/layouts/LandingLayout
 app: landing
 at: /
+purpose: "Khách vào trang giới thiệu muốn đọc trang bằng ngôn ngữ của mình và đi tới đăng nhập khi đã sẵn sàng."
 parts:
   thuong-hieu:
     title: logo làm liên kết về trang chủ và tên sản phẩm
+    component: Link
+    pick: "button.choose.role:media-destination"
   nut-ngon-ngu:
     title: nút ngôn ngữ
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
   nut-dang-nhap:
     title: nút Đăng nhập
+    component: Button
+    pick: "button.choose.role:text"
   than-trang:
     title: vùng thân trang
+    component: WorkspaceShell
+    pick: "none"
+    why: "Chưa có hàng cho khung của ứng dụng hay trang."
 shapes:
   bar:
     title: Thanh trên và phần thân

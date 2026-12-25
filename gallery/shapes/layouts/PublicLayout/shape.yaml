@@ -22,7 +22,7 @@ parts:
     title: vùng nội dung của trang
     component: WorkspaceShell
     pick: "none"
-    why: "Đã tìm khung trang công khai trong entry-frame.choose.role, pane-grid.choose.frame và page-header.choose.head; không hàng nào chọn khung này cho vùng nội dung."
+    why: "Chưa có hàng cho khung của ứng dụng hay trang."
 shapes:
   public:
     title: Thanh trên và vùng nội dung
