@@ -21,7 +21,10 @@ parts:
     actions:
       - Chọn công cụ
   traps:
-    title: Bảng các bẫy, đường tắt đã thấy, kết luận, chi phí, kèm lệnh chạy
+    title: "Một dòng hướng dẫn, rồi bảng các bẫy: lệnh chạy có nút sao chép, tên bẫy, đường tắt đã thấy,
+      kết luận, chi phí"
+    actions:
+      - Sao chép lệnh
   nothing:
     title: Một lời báo cho cả trang khi công cụ chưa có bẫy
     actions:
@@ -29,12 +32,85 @@ parts:
 shapes:
   list:
     title: Có bẫy đã chạy và bẫy chưa chạy
-    has: [crumbs, intro, tabs, tool, traps]
+    has:
+      - crumbs
+      - intro
+      - tabs
+      - tool
+      - traps
     loading: true
     data: harness/harness-trials-list
   empty:
     title: Công cụ chưa có bẫy
-    has: [crumbs, intro, tabs, tool, nothing]
+    has:
+      - crumbs
+      - intro
+      - tabs
+      - tool
+      - nothing
     data: harness/harness-trials-empty
 considered: []
-review: null
+review:
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-24T05:32:18.393Z
+      shots:
+        list.1440: c6dd638cbccd1a1af6b858ecd7518c4c73ba7f8480db4e0fd0d693864c0af4a2
+        list.390: 89ce6339e39fce2dbb140e6f47d9617c762e16c859346a4be12c9ffea1f7ecb0
+        empty.1440: 1084c0ea6193869f9e748855d2265ff363f4af861fe996735b8ea78ce5d742f7
+        empty.390: 191a3a24bb8bf6a0170f007be07f7320d90080541804a589de63e5a7e566cf02
+      findings:
+        - shape: list
+          law: contexts/ui/components/list-table.md
+          says: Cách chạy một bẫy là việc duy nhất làm được ở trang này nhưng chỉ là chú thích xám 12px dưới
+            bảng, không có nút sao chép; phần Xài đặt lệnh cùng loại trong CopyField. Lệnh đòi
+            TÊN_BẪY mà bảng chỉ ghi "Test đỏ khó sửa", "Hook chặn commit", không ghi tên phải gõ, và
+            vẫn viết "claude hoặc codex" dù đã chọn công cụ ở trên. Lời hướng dẫn đứng trước bảng,
+            không làm caption.
+          root: page
+          verdict: fixed
+        - shape: empty
+          law: contexts/ui/components/empty-state.md (empty-state.choose.mark)
+          says: Biểu tượng của lời báo "Chưa có bẫy nào cho công cụ này" là hộp thư (inbox); Harness có biểu
+            tượng riêng ở menu, và shape trống của Build, Docs dùng biểu tượng đó.
+          root: page
+          verdict: fixed
+        - shape: list
+          law: contexts/ui/scale.md (scale.one-control-size)
+          says: Ô chọn "Công cụ bạn dùng" cao 52 px trong khi mọi control khác cao 40, kể cả dải tab trang
+            ngay trên nó. Hai thanh cùng nền xám, cùng viên trắng, xếp chồng mà lệch cỡ, nên ô chọn
+            trông như một hàng tab thứ hai to hơn hàng chính.
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.32, chờ chụp lại
+            trên bản đó."
+        - shape: list
+          law: PROJECT-GALLERY-12
+          says: "Bản ghi khai hai lựa chọn công cụ có logo và code cũng truyền logo, nhưng ảnh (1440 và 390)
+            chỉ có chữ: RadioGroup của Grammar không có chỗ cho logo nên bỏ qua mà không báo."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: RadioGroup không có chỗ cho logo. Đã sửa ở 018423700 cho bản 1.0.32, chờ chụp
+            lại trên bản đó."
+    - n: 2
+      at: 2026-12-24T10:54:20.223Z
+      shots:
+        list.1440: 29add666e800b9e7ef95d7cf24158a01124f83778b275c226365793b9df96229
+        list.390: 0569185bc0e5cf6a77139bd197a7aa3216a33a522f774120f20248c74397ff22
+        empty.1440: 2c44fb5b53b144edc1aba9c03e7388a515c84c9316a2f4427f96cd92000826f5
+        empty.390: 9f1ad023d4bb2487f6f332c6b35d1760a2cca3708cf6f027e9c90e62ffabbfde
+      findings:
+        - shape: list
+          law: "contexts/ui/scale.md (scale.one-control-size)"
+          says: "Ô chọn \"Công cụ bạn dùng\" cao 52 px trong khi mọi control khác cao 40, kể cả dải tab trang ngay trên nó. Hai thanh cùng nền xám, cùng viên trắng, xếp chồng mà lệch cỡ, nên ô chọn trông như một hàng tab thứ hai to hơn hàng chính."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.32; bản Grammar 0.64.127 mới thấp xuống một phần: ô lựa chọn cao chừng 50 px, nút cạnh đó 40 (chụp lại 25/12). Dòng 7 ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau."
+        - shape: list
+          law: "PROJECT-GALLERY-12"
+          says: "Bản ghi khai hai lựa chọn công cụ có logo và code cũng truyền logo, nhưng ảnh (1440 và 390) chỉ có chữ: RadioGroup của Grammar không có chỗ cho logo nên bỏ qua mà không báo."
+          root: grammar
+          verdict: fixed
+          why: "Gốc ở Grammar: RadioGroup không có chỗ cho logo. Đã sửa ở 018423700 cho bản 1.0.32; chụp lại trên Grammar 0.64.127 ngày 25/12, người đọc độc lập thấy đã hết."

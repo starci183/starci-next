@@ -39,38 +39,14 @@ shapes:
     data: review/review-today-goal-custom
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:27.962Z
+      at: 2026-12-24T21:51:48.822Z
       shots:
-        choose.1440: 4c7695919cc6344b3b706228f9c6c2123447308118f262dab39839ca8b30e7da
-        choose.390: 64af900ffb0654895e1cff6e1cd14e9d003687882868797a3ef62e2bca1a3815
-        custom.1440: d9d7babfc391d664ccb5b9a4e8312d8202c13e460b55ced066d9d00eccae5b04
-        custom.390: 77d47e7db4801d4c8e303994510240788f2bec3a25ad6fd4449c7ad8133f5fc6
-      findings: []
-    - n: 2
-      at: 2026-12-22T22:40:37.328Z
-      shots:
-        choose.1440: 4c7695919cc6344b3b706228f9c6c2123447308118f262dab39839ca8b30e7da
-        choose.390: a6499a4eac21f574a9673916f4f870c9649ae87035251d5bc1c380ec0d4e5f2e
-        custom.1440: 85282e4a3610ca26f7f4b5d18b6cd7656db4f245a4dff84617b22fcecb1e2220
-        custom.390: 77d47e7db4801d4c8e303994510240788f2bec3a25ad6fd4449c7ad8133f5fc6
-      findings: []
-    - n: 3
-      at: 2026-12-23T04:56:40.977Z
-      shots:
-        choose.1440: 1ae94950dae2e1ff71c098c0f48ca2fed23e630de2c2494eddc394bbdfed2c6f
-        choose.390: a6499a4eac21f574a9673916f4f870c9649ae87035251d5bc1c380ec0d4e5f2e
-        custom.1440: d9d7babfc391d664ccb5b9a4e8312d8202c13e460b55ced066d9d00eccae5b04
-        custom.390: dea33d15dff06ad8a27941fc845bfdf49bd38df8ecf2b77fe89575f43595e089
-      findings: []
-    - n: 4
-      at: 2026-12-23T09:57:41.351Z
-      shots:
-        choose.1440: e20f10ff9eb3032187c7a9b60ad40a7906e4a6a27fd8c435b163302aaa24d281
-        choose.390: da34411a194b18509530b2ba52a76a8553a8669b95af8c0eaabce88b2d2ac8b0
-        custom.1440: c099e63100253d42832c47dcb312cb01e6857181ddf01158249ad808495d571d
-        custom.390: 8980d1cef7802c108bc004b804a1abedc7f9058112a3b77ebcfc49e538257945
+        choose.1440: c0204bbd2004dde68a0425eaa5454cc69a5c1656883f968bb423536b85a7d463
+        choose.390: c693300dee3fbc959acf50a6bef9ab7c3bbbb4cc8ae393d374122bafad62a9e4
+        custom.1440: 78928c12edd4c748d916797a371beb2248044840ccae8658fbf75ca1c2e81e2d
+        custom.390: 8dae22e65cfdad1c50551c868b897253e3b00d31e963f14adb2d84f55e022c3c
       findings: []

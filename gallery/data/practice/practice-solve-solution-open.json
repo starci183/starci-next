@@ -3,7 +3,7 @@
     "PracticeProblem": {
       "data": {
         "practiceProblem": {
-          "slug": "two-sum",
+          "slug": "container-with-most-water",
           "title": "Chứa nhiều nước nhất",
           "patternId": "two-pointers",
           "patternTitle": "Hai con trỏ",
@@ -50,7 +50,7 @@
           "items": [
             {
               "id": "h1",
-              "slug": "two-sum",
+              "slug": "container-with-most-water",
               "problemTitle": "Chứa nhiều nước nhất",
               "language": "PYTHON",
               "verdict": "WRONG_ANSWER",
@@ -62,8 +62,8 @@
             },
             {
               "id": "h2",
-              "slug": "three-sum",
-              "problemTitle": "Ba số có tổng bằng không",
+              "slug": "two-sum",
+              "problemTitle": "Hai số có tổng cho trước",
               "language": "PYTHON",
               "verdict": "ACCEPTED",
               "passedCount": 12,
@@ -80,7 +80,7 @@
     "RevealPracticeSolution": {
       "data": {
         "revealPracticeSolution": {
-          "slug": "two-sum",
+          "slug": "container-with-most-water",
           "revealedAt": "2026-12-22T03:00:00Z",
           "countedForExperience": false,
           "solution": "## Hai con trỏ\n\nDời con trỏ ở vạch thấp hơn vào trong, giữ diện tích lớn nhất đã gặp.\n\n```python\nl, r = 0, len(height) - 1\n```"

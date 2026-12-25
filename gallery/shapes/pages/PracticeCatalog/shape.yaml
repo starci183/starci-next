@@ -44,7 +44,7 @@ parts:
     shows: Chấm bài thế nào
     why: Chỉ đọc khi muốn biết cách chấm.
     place: accordion
-    answer: Có test ẩn · Miễn phí
+    answer: Có test ẩn
   shot-note:
     title: Ghi chú chưa chụp (không phải một vùng)
     shows: Ghi chú chưa chụp (không phải một vùng)
@@ -67,30 +67,50 @@ considered:
     why: Bài đang làm dở đang chờ người học nên lên đầu với nút chính; phần chỉ để tra cứu gập lại, bỏ
       cột phải.
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:26.804Z
+      at: 2026-12-24T11:00:43.063Z
       shots:
-        page.1440: cecf5aaa6d3f1bb3c9a3d186f7a47f165603aa8bdc63fc0eff412501d6b87843
-        page.390: ce296840bba7390be60368ba8bd0e31e6b278b92bdc44b5eee0908ded64cb33e
+        page.1440: 8510a02aca3670639384cd2e7104f18aec80987735ef19ef2931ac324b6c03ed
+        page.390: 29c1e3089e63844f5b4bc4aa6a073343063f9521ac3f5eae25a2d869dbbd00bc
       findings: []
     - n: 2
-      at: 2026-12-23T04:56:40.775Z
+      at: 2026-12-24T12:25:19.672Z
       shots:
-        page.1440: 04b238decbada5e6b7b7f4ce0b77fc2f9b69accb69054c38178f2857c569c5cb
-        page.390: 88e66d0946f572bfb5e971f801ed56d54660e7a9aebc0c5a9808a4cfe15c5cec
+        page.1440: 13c8f4f518d2bd2169850069bd9c13ec26a8c07a8b6a871769933b870f986e10
+        page.390: 29c1e3089e63844f5b4bc4aa6a073343063f9521ac3f5eae25a2d869dbbd00bc
       findings:
         - shape: page
-          law: LAYOUT-7
-          says: Số bài Accepted đã ở đầu trang lại hiện lần nữa trên hàng Sẵn sàng đi làm; hàng gập nay nói
-            cách tính thay cho con số.
+          law: PROJECT-GALLERY-12
+          says: "Cùng một bài mà ba trang kể ba chuyện: trạng thái, số test và bài tiếp theo không khớp."
+          root: page
+          verdict: fixed
+        - shape: page
+          law: content.md
+          says: "Bản tiếng Anh: câu về thứ tự học không tự nhiên."
           root: page
           verdict: fixed
     - n: 3
-      at: 2026-12-23T09:57:43.666Z
+      at: 2026-12-24T20:31:06.581Z
       shots:
-        page.1440: eb7ed8d34ef6d2135306d0fc8f177a32417a18ad3967fd81d2f88e6a49121d74
-        page.390: da23ddc3b7b67a9600c3a730ca93fe5672d94709b6eb896b9860b5c8b0e12886
+        page.1440: 093ad1539c46a0a206170b5114882673fdcf4e0e513743d974cebc9927414718
+        page.390: 4a678ae297f3282039a5b9210a1d8657950efdaad11607667d22d71addff46f4
+      findings:
+        - shape: page
+          law: contexts/ui/components/button.md
+          says: Nút mở trang khác không có mũi tên cuối, trong khi nút cạnh nó hoặc ở hình khác có.
+          root: page
+          verdict: fixed
+        - shape: page
+          law: PROJECT-GALLERY-12
+          says: "Bản tiếng Anh: tên pattern, đề bài và lời giải trong mẫu vẫn là tiếng Việt."
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-24T21:52:04.488Z
+      shots:
+        page.1440: f1ba5f6079821ac4af0cb74144d446a5508fdd3883cb9696da8924aa2c1efba2
+        page.390: 440730add800ec9f9038672dc5a8d851d2ff51bce0847a7b12808a67556d8712
       findings: []

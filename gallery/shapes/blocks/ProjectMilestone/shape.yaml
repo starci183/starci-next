@@ -12,15 +12,15 @@ parts:
   legend:
     title: câu chú giải Đang luyện và Đã chứng minh (ẩn khi chưa chạy lần nào, vì bốn bước mở sẵn đã nói)
   how-to-prove:
-    title: hàng đóng Cách chứng minh (bốn bước, câu CI có chữ ký, liên kết Xem bí mật trong dự án)
+    title: hàng đóng Cách chứng minh (bốn bước, câu CI có chữ ký, liên kết Mở dự án để nối CI)
   runs:
     title: hàng đóng Lần chạy bằng chứng
   concept-alert:
     title: cảnh báo concept chưa đạt, lý do và câu thầy hỏi, nút Mở bằng chứng
   how-to-prove-open:
-    title: bốn bước chứng minh mở sẵn, câu CI có chữ ký, liên kết Xem bí mật trong dự án
+    title: bốn bước chứng minh mở sẵn, câu CI có chữ ký, liên kết Mở dự án để nối CI
   locked-header:
-    title: đường dẫn Dự án, tiêu đề Milestone
+    title: đường dẫn Dự án rồi Milestone, tiêu đề Milestone
   locked-notice:
     title: "một thông báo cỡ trang dấu khoá: milestone cần Premium"
   locked-actions:
@@ -65,62 +65,113 @@ shapes:
       - locked-actions
     at: /projects/p1/m2
     data: projects/project-milestone-locked
-considered: []
+considered:
+  - option: Kéo thông báo khoá lên sát dưới tiêu đề Milestone.
+    chosen: false
+    why: Thông báo của một trang trống đứng giữa khoảng dưới tên trang
+      (contexts/ui/components/empty-state.md); ảnh block bị cắt sát dưới nên khoảng trên trông như
+      lỗ, trang thật không có.
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:50.852Z
+      at: 2026-12-24T05:33:16.137Z
       shots:
-        in-progress.1440: a083307e004e1951b0511e891c39b65a429bb5cb0777016249e5c4b6b2322691
-        in-progress.390: 0ac71dff6c461127e8acb4997cb761cf7b1603752568b4191c12acca71568c72
-        concept-red.1440: 6b8ea6115fb0f809077f1f226b5c262f27d7fecebcc98fd0c1ba1c22de7cff87
-        concept-red.390: 0c6ee7979cd177fe0ff72f5bec1228c9f77b8419be8ce870cee1fd001f73de9c
-        nothing-run.1440: ffa32a4accb79bc797031aa5bc70f473413eb94b1c2dc779843261c797bed59d
-        nothing-run.390: 3d8e9b84d4463d08f66a9259b6ed16a510fd03a7affc917002f937283402b1d4
-        locked.1440: 1f9d3424106294bc6cd6d8a2820e89c7b623b582db815d90012f8e0e0a2032a8
-        locked.390: 1ea7222d873635574c8bd68820fe9c85abacc251b4da0a82033007b68ac86252
-      findings: []
-    - n: 2
-      at: 2026-12-22T22:40:11.387Z
-      shots:
-        in-progress.1440: 0012e6c861292c7aeeed6de5f6279bf0d0248226b26d247916c471835979f440
-        in-progress.390: 1c37c8a8acb57970d82627509da48a8cf71114293c3a02db896d81c8017029df
-        concept-red.1440: 39a0e9ed42ccbe47a5e6b4db21e558eda5eeb4601af3cc4acbe7daea2cfb6bb1
-        concept-red.390: 186d784506c1bd618ec4d812a5f6bdce47f52d90f4773fbd66fdfd9c8f438aac
-        nothing-run.1440: ffa32a4accb79bc797031aa5bc70f473413eb94b1c2dc779843261c797bed59d
-        nothing-run.390: 3d8e9b84d4463d08f66a9259b6ed16a510fd03a7affc917002f937283402b1d4
-        locked.1440: 1f9d3424106294bc6cd6d8a2820e89c7b623b582db815d90012f8e0e0a2032a8
-        locked.390: 1ea7222d873635574c8bd68820fe9c85abacc251b4da0a82033007b68ac86252
-      findings: []
-    - n: 3
-      at: 2026-12-23T04:57:28.286Z
-      shots:
-        in-progress.1440: e2f51eb2088555fd51255bfe5a81d953ce7569eaa3d253d0787ca1162920802b
-        in-progress.390: a94fd96d7e093e39c3843e62bfb0a731fadfa5105065aa3e9d3a55246e2cd421
-        concept-red.1440: 65a56eb37fcae5ec6e31a98db85999103a9efeaeb6a371d96017bc67ffabf836
-        concept-red.390: 82d648db416596ba8649d9be29df478be2ab012e8ef5e512563a30869edb14e6
-        nothing-run.1440: ffa32a4accb79bc797031aa5bc70f473413eb94b1c2dc779843261c797bed59d
-        nothing-run.390: 3d8e9b84d4463d08f66a9259b6ed16a510fd03a7affc917002f937283402b1d4
-        locked.1440: 1f9d3424106294bc6cd6d8a2820e89c7b623b582db815d90012f8e0e0a2032a8
-        locked.390: 1ea7222d873635574c8bd68820fe9c85abacc251b4da0a82033007b68ac86252
-      findings: []
-    - n: 4
-      at: 2026-12-23T09:58:33.747Z
-      shots:
-        in-progress.1440: 195116305e5a3431991d50a8006ea602f145c3a0c44e205ebe657752c30f0873
-        in-progress.390: cc83ca9baff6b00fb69f3b3e966cb02968bb47ffd66a7f82a923a509fb1be096
-        concept-red.1440: 94458a9392a382bbfadb471596995300f70e2a5d0bc7d1be5a588d71d69075b1
-        concept-red.390: dc6bce2122b6d84770db45d4f2aade3628f0a709280ecbf82d7149a6ab808e55
-        nothing-run.1440: ea7b6a9ff3817995c6bdfc06d845b7256ce6948b158eecf098f0d7f0c01fcd84
-        nothing-run.390: fa3253c7b0abe2af91f895d323bc9fcdcfb113226fe790722208e80669ade8d5
+        in-progress.1440: a9746479a7fe2a3f500b3a23613d92b7b73f8feaf62611643bafcd26fc5da3e1
+        in-progress.390: a74bbb93cd5c7d393c40e58967a21c0ca28265daf507ffbcbd518f8ef4666628
+        concept-red.1440: 9c706daef2ed28323cd91334167a7d6c5571ae4197a320e18ba243e685ad2850
+        concept-red.390: 62a230cd0e1738b05aa09b706d1c6686de863cba4e3934755658f07becb0a213
+        nothing-run.1440: 8fe7919bc80f5d2d048ed33b31a15fcc0560c711f8a51a8378995c84ff6cb1fd
+        nothing-run.390: d116a1ec1ce5ee6b6856dc51a2f2c67cd42b5a1cdd0559185f94419ce8759e1e
         locked.1440: 144103f17595dce48151be754a639c7c05100f5026f442524f8fca5b90c48c62
         locked.390: 15e96e9533c495f5bf8835a5dc16a976f4a2f9ef08de6c4d3739b2346dfd695b
       findings:
-        - shape: locked
-          law: LAYOUT-8
-          says: "Giữa tiêu đề Milestone và thông báo khoá là một khoảng trống lớn, trang trông như thiếu nội dung (locked.1440 và 390)."
+        - shape: nothing-run
+          law: contexts/ui/components/chip.md (chip.choose.repeat)
+          says: 'Cả bốn hàng concept đều mang chip xám, và cùng một chữ mà ở đầu trang là chữ mờ, dưới hàng là
+            chip: "Chưa bắt đầu" là chip xám. Chưa bắt đầu là chưa có trạng thái nên chỉ là chữ mờ;
+            chính tiêu đề milestone và danh sách milestone ở trang dự án đã viết như vậy.'
           root: page
-          verdict: kept
-          why: "Thông báo đứng một mình trên trang thì đứng giữa khoảng dưới tên trang (contexts/ui/components/empty-state.md); ảnh block bị cắt sát dưới nên khoảng trên trông như lỗ, trang thật không có lỗ."
+          verdict: fixed
+        - shape: nothing-run
+          law: contexts/ui/content.md
+          says: Liên kết "Xem bí mật trong dự án" hứa cho xem bí mật, nhưng trang dự án không hiện lại bí mật
+            được, chỉ có nút "Đổi bí mật CI" (bí mật chỉ hiện một lần lúc tạo). Người học bấm sang
+            sẽ không thấy thứ được hứa.
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-24T10:55:01.665Z
+      shots:
+        in-progress.1440: bfb95186be6cc43ae00dae3806f2ae9dad66bcd2d3f1125d204b7e1eca1bdd9d
+        in-progress.390: b9827ee12e1720d6034b8412416478ccebca117af61cff9377feb08a1a3a71eb
+        concept-red.1440: c64b448330ac0837ab87427419d33cd41666b78cfcd79b1d9df4b677453b9c20
+        concept-red.390: f589232ca1d30595417afc31760311684a0ec08d5ef7b24cdf2a40c1aaf1db58
+        nothing-run.1440: b68e53dba4b17a3bbd3745400439f8011a8876adb4255c3dd2e9c3dc5399bc13
+        nothing-run.390: 429da8e412fe509de56fc8bb4d86460512015be13167e653445763c106f47037
+        locked.1440: 458a4352b97719aab8a40454254378c9bf2de65921229b042c6aad3e22ccd467
+        locked.390: b501c1b41890e8b593cb7ec777663eef1e9b1a7e94c3d31724782a39b90c26b8
+      findings:
+        - shape: locked
+          law: contexts/ui/components/page-header.md
+          says: Đường dẫn chỉ có "Dự án", vẽ như trang đang đứng, dưới tiêu đề "Milestone".
+          root: page
+          verdict: fixed
+        - shape: nothing-run
+          law: PROJECT-GALLERY-12
+          says: Hồ sơ còn ghi liên kết "Xem bí mật trong dự án"; trang ghi "Mở dự án để nối CI".
+          root: page
+          verdict: fixed
+        - shape: nothing-run
+          law: content.md
+          says: Câu CI gọi là "bí mật dự án", mọi nơi khác gọi là "Bí mật CI".
+          root: page
+          verdict: fixed
+        - shape: concept-red
+          law: content.md
+          says: 'Dải báo nối thẳng câu thầy hỏi vào lý do, không nói ai hỏi; trang concept viết "Thầy hỏi:
+            ..." trước câu đó.'
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-24T12:21:07.613Z
+      shots:
+        in-progress.1440: 417a8c7e66d47d3b9a7525e82014e428dbd41e596a8148efe064d3553f90d426
+        in-progress.390: b9827ee12e1720d6034b8412416478ccebca117af61cff9377feb08a1a3a71eb
+        concept-red.1440: 430b05976ac355d98ff55ac8b96e686107b1583af5fe78f7e76fc4b1e3e95757
+        concept-red.390: dd85fe93b7fed7a2ee263cf81fa868c9f8b51b905dafcbed83597dcca8e7370c
+        nothing-run.1440: 82542d8f2084f3d81d05b745a8a4cf75ea81ec0cabb52cd63a23d30a1df588de
+        nothing-run.390: a3b6aedd53b65fc0ed0facfbfe157f3a87a7b026947a6faadd203bc6e5a33e8d
+        locked.1440: b05679fe31b3b1a4bb252c7eb99e006c3caaf2004a26751ae5f37db45d61ac3c
+        locked.390: 0b1df3cd12e4e367cda74ddfa9c02a56bfcbb29dc733f92d483a03edd720e0ab
+      findings:
+        - shape: in-progress
+          law: content.md
+          says: Đầu trang ghi 1/3 concept còn danh sách có 4; lý do nằm lẫn trong một dòng nối bằng dấu chấm
+            giữa.
+          root: page
+          verdict: fixed
+        - shape: in-progress
+          law: content.md
+          says: 'Bản tiếng Anh: "Pending" cho thứ chưa ai gửi; không đạt có ba cách nói trên các trang nối
+            nhau.'
+          root: page
+          verdict: fixed
+        - shape: in-progress
+          law: content.md
+          says: 'Bản tiếng Anh: chú giải "CI GitHub has not confirmed" sai trật tự từ.'
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-24T20:26:59.274Z
+      shots:
+        in-progress.1440: 64447ee60f0fd813a13bc4c3b4d69e206879924dced553de7755c59b18105079
+        in-progress.390: 28f88a90cf838a1f522951f8d225ceefb243c471ce4749d3dc6277e31aa63e9e
+        concept-red.1440: 443b9da8e4162d057b5263fb472e5b257b5db2844d228edc69b8a04e813a13c7
+        concept-red.390: 5e22061b84b28e8436b9ffc43c11e1e731150095ea3e0f77ca291c693bef86f0
+        nothing-run.1440: 96bc86e7055db20e04917f254786c47e9a6fe136754cfa1a9f72e7c52c793a8d
+        nothing-run.390: 4dfb15bbe3a85051df8f97fdc1daf92c543725f40f8efbc06b07cf1e25e83556
+        locked.1440: b05679fe31b3b1a4bb252c7eb99e006c3caaf2004a26751ae5f37db45d61ac3c
+        locked.390: 0b1df3cd12e4e367cda74ddfa9c02a56bfcbb29dc733f92d483a03edd720e0ab
+      findings: []

@@ -14,7 +14,7 @@ parts:
   topics:
     title: Tiêu đề từng chủ đề kèm số
   rows:
-    title: Hàng sự cố mở được
+    title: Hàng sự cố, cả hàng mở và kết bằng mũi chevron
   empty-icon:
     title: Biểu tượng sự cố
   empty-line:
@@ -43,24 +43,36 @@ shapes:
     covers:
       - chưa có bài học nào để liệt kê
     data: incidents/incidents-list-none
-considered: []
+considered:
+  - option: 'Giữ nguyên dù soát ghi: Dòng đầu trang ghi "sự cố sẵn sàng" và mỗi hàng có nút "Mở sự cố",
+      nhưng thông báo ngay giữa hai chỗ đó lại nói "Chạy sự cố cần thiết bị đã kết nối — sắp có."
+      Người đọc không biết mở ra thì làm được gì: thông báo không nói rõ phần nào dùng được bây giờ,
+      phần nào chưa.'
+    chosen: true
+    why: "Lời báo nói đúng tình trạng: đọc được sự cố, còn chạy trên thiết bị thì chưa có. Người điều
+      phối quyết giữ ngày 2026-12-24."
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:40.776Z
+      at: 2026-12-24T12:20:53.246Z
       shots:
-        written.1440: 83bbc79d6205ad191c7dca966cfe6e5f91dba624428633dc93e68f725f5f091d
-        written.390: 05181d37b1d173aa59ca04c1327f75aaec55627babdda8810495f39d4f05e420
-        none.1440: 928c3471451672216e451a2b888e30444985e4e19e46a4e99b95a4f298fc9b70
-        none.390: 332192ddb57b8ea1103d34f7699135075acd7f81cb47d5cca87ad5fa4d8fce96
-      findings: []
+        written.1440: 9ec81986de3b3dcf3739b27f316b891711b5d3e54a40f90a0b934574c6252ce6
+        written.390: 6947fcab45986515fe77e1006979e796494f11a170ab06e3fc71e6bc33b6f879
+        none.1440: 99eea884b52cdb431ad33154b02fe441d9105f96e52be4e8bf734d7eb1518d45
+        none.390: 96a47723cb961c7153b021d0127553d9c786b0d6be87e7554776788576e900a6
+      findings:
+        - shape: none
+          law: content.md
+          says: Trang sự cố đếm bài học ở dòng đầu; lúc trống nó là con số duy nhất và nói về thứ khác.
+          root: page
+          verdict: fixed
     - n: 2
-      at: 2026-12-23T09:57:41.739Z
+      at: 2026-12-24T20:26:35.937Z
       shots:
-        written.1440: f68ec50e08f5a871013d49552c4e5dcdac548d8f8363edd98f3e258813f7db5a
-        written.390: 326ef9be959d80524ecad13306495758d099e0a9bde2143d67e3ed858222a3be
-        none.1440: 8a6c2a195f07bf3f58e3f92ab199d978e9054656f8a14bc23138e356d05506d0
-        none.390: cbb84fc6537b72f29fbe655ae7016877ed503fca3c438fee728757704d65266f
+        written.1440: 9f65b6303982cb5de9c4368183f973510918a1f411a151b4e0ca9644f42bc9cd
+        written.390: b8649a9495a5eb723670b8372e5bfe4aa66d87efb365d9a8eea90a92273ffcfb
+        none.1440: 49412edafcde24aceeb9d842fa4e1571fe80467cdc486781a59a77127e4b00e6
+        none.390: 11ad403e561266ee525bf272125c9f2dc6e31577104116c4a8e4ee8653da789d
       findings: []

@@ -19,25 +19,25 @@
             "solutionViewedBeforeAccepted": false
           },
           {
-            "slug": "retry-once",
-            "title": "Gửi lại đúng một lần",
+            "slug": "container-with-most-water",
+            "title": "Chứa nhiều nước nhất",
             "difficulty": "MEDIUM",
             "status": "ATTEMPTED",
             "orderIndex": 2,
             "tags": [
-              "hashTable"
+              "array"
             ],
             "solutionRevealed": false,
             "solutionViewedBeforeAccepted": false
           },
           {
-            "slug": "rate-limit",
-            "title": "Giới hạn tốc độ",
-            "difficulty": "HARD",
+            "slug": "three-sum",
+            "title": "Ba số có tổng bằng không",
+            "difficulty": "MEDIUM",
             "status": "UNSOLVED",
             "orderIndex": 3,
             "tags": [
-              "queue"
+              "array"
             ],
             "solutionRevealed": false,
             "solutionViewedBeforeAccepted": false
@@ -53,10 +53,10 @@
         {
           "patternId": "00000000-0000-4000-8000-000000000000",
           "patternProblemCount": 3,
-          "patternTitle": "Mảng",
-          "position": 2,
-          "slug": "two-sum",
-          "title": "Hai số có tổng cho trước"
+          "patternTitle": "Hai con trỏ",
+          "position": 3,
+          "slug": "three-sum",
+          "title": "Ba số có tổng bằng không"
         }
       ],
       [
@@ -104,12 +104,6 @@
       [
         "data.practicePatterns.2.intro",
         "Một đoạn liền nhau co giãn theo điều kiện."
-      ]
-    ],
-    "PracticeProblems": [
-      [
-        "data.practiceProblems.2.title",
-        "Đoạn con dài nhất không lặp"
       ]
     ]
   }

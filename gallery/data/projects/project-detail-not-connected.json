@@ -1,5 +1,10 @@
 {
   "mock": {
+    "RelayDevices": {
+      "data": {
+        "relayDevices": []
+      }
+    },
     "MyPremium": {
       "data": {
         "myPremium": {

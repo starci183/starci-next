@@ -66,7 +66,7 @@ parts:
     actions:
       - Sửa dòng CV
       - Gửi thầy duyệt
-      - Chưa gửi
+      - Huỷ
 shapes:
   list:
     title: Danh sách
@@ -107,14 +107,14 @@ considered:
     why: Lõi đọc kinh nghiệm nay trả subjectLabel (nhãn người đọc được từ ô chủ đề của danh mục, hoặc
       null) bên cạnh khóa subject; danh sách chỉ hiện nhãn, không đoán theo hình dạng chuỗi.
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T10:12:58.922Z
+      at: 2026-12-24T20:28:55.014Z
       shots:
-        list.1440: 6772e101ff4168a5f35838f83d7174cdc1711b67d5b1ef237eda4cf075477254
-        list.390: 5792db61ffa61fc54ad0a797695e520fc0bd81ee9cc2a1e5280c777df80a3d04
-        first-visit.1440: 62c50f96e2222054b7b589ce8b53a897e9af01d0663e56d39ae2172ebf63fe2c
-        first-visit.390: d23deff11ae4a6e3decd57385c79371e0936d423da4caf59cf1034751039917a
+        list.1440: 9a20c856d6233fbcd2622b193ac1590d886889e3bdd41e2a8be340942887a9fa
+        list.390: 2d32c631169f7d8a434c04773b0a904aea804163fe9c2bb9b3d4985a82618a00
+        first-visit.1440: f4f88422c0a4cb3819bed787797b949efedd6ed44063a43474dd431fc917d80e
+        first-visit.390: 3ba7a62ec8dd020e6de8cf98cad0a764359895ae905575e1dbfb48f48a7f9665
       findings: []

@@ -60,18 +60,29 @@ considered:
     why: Một khái niệm một từ; trang bài (next-lesson-final) đã thôi gọi happy, unhappy, làm xanh; audit
       next-audit-r5 vòng 3.
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T04:58:33.718Z
+      at: 2026-12-24T12:25:11.341Z
       shots:
-        page.1440: 8603029cff6313292329dc17c7a273a0db9ad1b2bdb65ccddc87e456740aac50
-        page.390: 6f2281c8324359a300bd311f3eb3537e5597d1a5cab7ade50686f92a1e0a6c8a
-      findings: []
+        page.1440: 9323e769d9b36a0368696278b91d423525a5c2ef474d351ab38fd1ce7e6aa459
+        page.390: ab565867af15626e963a3e71c57af6998cc50a541b008e2b6578674fbb04ed09
+      findings:
+        - shape: page
+          law: PROJECT-GALLERY-12
+          says: Thuật ngữ trên bản đồ là tiếng Việt trong khi hợp đồng đòi từ người làm nghề dùng.
+          root: page
+          verdict: fixed
+        - shape: page
+          law: LAYOUT-8
+          says: Hàng "Sắp có" nằm trên nền trắng khi có bài mở, trơ khi không có.
+          root: grammar
+          verdict: kept
+          why: Hàng tự nói bằng chữ và thứ tự giữ nguyên; nền của nhóm là CSS của Grammar, đã ghi cho bản sau.
     - n: 2
-      at: 2026-12-23T09:57:29.420Z
+      at: 2026-12-24T20:31:02.157Z
       shots:
-        page.1440: 09e2ca20e2d0e6b993f2281d96c834c86b944f8e93ebb00ab0e8f36524f4eee3
-        page.390: e5033b958a409116e8d4e3689172ffed2f5ffb81d28fd4ffff81c01246faa49a
+        page.1440: 8890e7d3b23c088f3fc441268cdfb353a44efce99f10f5497eed6e6b3657958b
+        page.390: e3f22414ce925667b1ee22c01f9a08115d6619eff88bd9e756aecf3d1e659be2
       findings: []

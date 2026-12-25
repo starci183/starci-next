@@ -43,25 +43,13 @@ shapes:
     data: app/landing-not-found-page-missing-address
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:24.378Z
+      at: 2026-12-24T21:52:01.414Z
       shots:
-        missing-address.1440: ecd4ec3907200b08f5393b47ec1a99683c54e9d417fff28a6fdf36c42ca5da7b
-        missing-address.390: b00b80f18f55495e3926b61df022d12ee7e5ab223a1d4a30a930dffd1b98e48b
-      findings: []
-    - n: 2
-      at: 2026-12-22T22:40:19.814Z
-      shots:
-        missing-address.1440: ecd4ec3907200b08f5393b47ec1a99683c54e9d417fff28a6fdf36c42ca5da7b
-        missing-address.390: fc60b1bd00d9a181b10f31a54a53056330e3c43b8dd0455ccf976bbc46b58c4e
-      findings: []
-    - n: 3
-      at: 2026-12-23T09:57:47.907Z
-      shots:
-        missing-address.1440: dc71dd5fa29a323454bedb4ed9c7e7a6999364aad9997bbd459de4b936592c99
-        missing-address.390: 23702c555c3c3bad8498bab8141ad4bcba16590c38c80cd127d74183e0517e86
+        missing-address.1440: d782135c857737354ce9b8680519bf25beb4b3c6eedcc51c618d5e7e417070c7
+        missing-address.390: 380a2f238b543991282cc4cc9b757dc5c3b6167f931c51d018d5f95c9978e94a
       findings: []
 app: landing

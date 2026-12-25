@@ -47,7 +47,7 @@ const nextRowOf = (next: HubNextView, labels: HubNextLabels): ListRowData => ({
     title: next.title,
     ...(next.caption === undefined ? {} : { description: next.caption }),
     leading: { icon: hubShardGlyph(next.shard) },
-    action: { label: labels.continue, variant: "primary", href: next.href },
+    action: { label: labels.continue, variant: "primary", href: next.href, endArrow: true },
 })
 
 /** Every row of today: the next thing first, then the others as links. */

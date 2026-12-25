@@ -25,7 +25,10 @@ parts:
 shapes:
   list:
     title: Bảng các bẫy
-    has: [head, tool, traps]
+    has:
+      - head
+      - tool
+      - traps
     loading: true
     data: harness/harness-trials-list
 considered:
@@ -35,4 +38,67 @@ considered:
   - option: Trang riêng, vào bằng link từ Xài
     chosen: true
     why: Chủ sản phẩm duyệt ngày 23/12
-review: null
+review:
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-24T05:33:53.526Z
+      shots:
+        list.1440: 3dcf71737c5257f234179d9c2cd42cd14d040c3839b840ada259e97c81581c8f
+        list.390: 1652b9ed0191eddb13bf74d28129d602b20f4840b31792b5cbdc8337c8cab333
+      findings:
+        - shape: list
+          law: contexts/ui/components/list-table.md
+          says: Cách chạy một bẫy là việc duy nhất làm được ở trang này nhưng chỉ là chú thích xám 12px dưới
+            bảng, không có nút sao chép; phần Xài đặt lệnh cùng loại trong CopyField. Lệnh đòi
+            TÊN_BẪY mà bảng chỉ ghi "Test đỏ khó sửa", "Hook chặn commit", không ghi tên phải gõ, và
+            vẫn viết "claude hoặc codex" dù đã chọn công cụ ở trên. Lời hướng dẫn đứng trước bảng,
+            không làm caption.
+          root: page
+          verdict: fixed
+        - shape: list
+          law: contexts/ui/scale.md (scale.one-control-size)
+          says: Ô chọn "Công cụ bạn dùng" cao 52 px trong khi mọi control khác cao 40, kể cả dải tab trang
+            ngay trên nó. Hai thanh cùng nền xám, cùng viên trắng, xếp chồng mà lệch cỡ, nên ô chọn
+            trông như một hàng tab thứ hai to hơn hàng chính.
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.32, chờ chụp lại
+            trên bản đó."
+    - n: 2
+      at: 2026-12-24T10:55:41.767Z
+      shots:
+        list.1440: bf5db311367ac2b9d871dbd9ead61d2e245493cf71f68f5fc1ed81501032ba35
+        list.390: 95248343ab7a095050cc2783f8b101cfe3c042665828e953979613ee2e1246f5
+      findings:
+        - shape: list
+          law: contexts/ui/scale.md (scale.one-control-size)
+          says: Ô chọn "Công cụ bạn dùng" cao 52 px trong khi mọi control khác cao 40, kể cả dải tab trang
+            ngay trên nó. Hai thanh cùng nền xám, cùng viên trắng, xếp chồng mà lệch cỡ, nên ô chọn
+            trông như một hàng tab thứ hai to hơn hàng chính.
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.32, chờ chụp lại
+            trên bản đó."
+    - n: 3
+      at: 2026-12-24T12:21:32.233Z
+      shots:
+        list.1440: 629a2a5e01e455c5c5b370798f30cb6702f01c7336a7b421ab0d9db609464565
+        list.390: 95248343ab7a095050cc2783f8b101cfe3c042665828e953979613ee2e1246f5
+      findings:
+        - shape: list
+          law: contexts/ui/scale.md (scale.one-control-size)
+          says: Ô chọn "Công cụ bạn dùng" cao 52 px trong khi mọi control khác cao 40, kể cả dải tab trang
+            ngay trên nó. Hai thanh cùng nền xám, cùng viên trắng, xếp chồng mà lệch cỡ, nên ô chọn
+            trông như một hàng tab thứ hai to hơn hàng chính.
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.32, chờ chụp lại
+            trên bản đó."
+    - n: 4
+      at: 2026-12-24T20:29:09.244Z
+      shots:
+        list.1440: 629a2a5e01e455c5c5b370798f30cb6702f01c7336a7b421ab0d9db609464565
+        list.390: 95248343ab7a095050cc2783f8b101cfe3c042665828e953979613ee2e1246f5
+      findings: []

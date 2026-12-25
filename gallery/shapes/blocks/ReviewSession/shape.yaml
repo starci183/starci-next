@@ -114,54 +114,64 @@ shapes:
     data: review/review-session-empty
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:09.771Z
+      at: 2026-12-24T10:57:34.042Z
       shots:
-        question.1440: 0dc6dfb5942b60077c94042c2869aff072d6b3cc59e8d8f98659dbe097fcafb7
-        question.390: 698085e5015ac8470e4c10572e4da842f7d8bee73685334f7f7c01f33c53931a
-        cloze.1440: b9b60cc332eb0e3b80aa19f3c18db32f922f44e3f3319ca23fee4df56a3eeb4c
-        cloze.390: 10f96a0d1cfd99e3c28e00ee51d1ae608fe5401531cb11c6c4e5fc4640742b18
-        answer.1440: 8a610ef94b4468525aea8d4b287f9af2ced35b88c4eb54488f95dd36aa6c85f6
-        answer.390: 9199529e883b7c8988df0239d1ece09de9b6f176c402011dd9f395dff5a4f050
-        summary.1440: bddea381218daba250f14800293e21833e3b62faa8d4043be605ab44ccd561f3
-        summary.390: 417ae193bbd0b4284059f6fffbc02ffd46524af1b667c2eac2a3293986c0311d
-        conflict.1440: 9cc65f6c4372aad63338e8877391af2a5936e3fd4a567dffef5827b9bc0fcd5b
-        conflict.390: ccab70f58dedf65e4c9a9b6b91dc020818f0a193b7b045c1a76b5ab0ed097e74
-        empty.1440: 8e3fb348c555e4ce70b79221471b89a197b470164c3d0fbbca8c257b2262d81a
-        empty.390: fab0806c06e5629cb053d2cd2bcf36eca587e4a0a0028415b5d0ad8601b6ea42
-      findings: []
+        question.1440: d62a5cd955d9f2912f6dbc9b641dccdd87ec1913be660fc0b6a78d178aa92d60
+        question.390: 63eab64b1ac4021a36e1245f34700df0ad6076acc740b500d477e82a48c1565f
+        cloze.1440: 4865d38efe42537e6541a053eed668c307e57332a1d715d7b029a48e335598e7
+        cloze.390: e80e487e3e0c65f645a1f7a50c4670f7989a50a6c4226c75104a28bd75ffb8e2
+        answer.1440: 3096fbaaebf4584e034c1166e33fa808782d6cd139e10ea9ad03eb62a85ca1c7
+        answer.390: 08303bf1c5a12868feae77468e7a82c9c4423cfc5dab0dbbdb29044f527e00f3
+        summary.1440: d731c0ce37efcdcda941c04a0dbd5bcd96e888ae5928c183b60343e1df733a58
+        summary.390: 15578293689fd6965df2cd5b27022e087d5d0418eab4faab0541e72e72c04991
+        conflict.1440: d2993735c5e27b67390618a4181df40e8a76d7998781dfd67a165b51be569802
+        conflict.390: 78e574d0941eff0b7d6a8e79e689a191c861725decde360021b665dc33cdc162
+        empty.1440: f627eba3df0bc61743d4453d6dc92291cbd6f97ffcb8aeee2c5221aaa58baef4
+        empty.390: 32290afaad060192351dde045526583695d7133dff76198b8b7e58b42f70d957
+      findings:
+        - shape: question
+          law: contexts/ui/components/text-field.md
+          says: Lời hướng dẫn nằm trong ô nhập, gõ một chữ là mất.
+          root: page
+          verdict: fixed
+        - shape: empty
+          law: contexts/ui/components/empty-state.md
+          says: Nút "Chọn bộ thẻ" dẫn sang trang khác mà không có mũi tên cuối.
+          root: page
+          verdict: fixed
     - n: 2
-      at: 2026-12-23T04:56:37.042Z
+      at: 2026-12-24T12:22:51.685Z
       shots:
-        question.1440: cabbcc054710623498ad20fbfe402fbb82325e44728e9114fb0387ceca06f083
-        question.390: 698085e5015ac8470e4c10572e4da842f7d8bee73685334f7f7c01f33c53931a
-        cloze.1440: b9b60cc332eb0e3b80aa19f3c18db32f922f44e3f3319ca23fee4df56a3eeb4c
-        cloze.390: 10f96a0d1cfd99e3c28e00ee51d1ae608fe5401531cb11c6c4e5fc4640742b18
-        answer.1440: 8a610ef94b4468525aea8d4b287f9af2ced35b88c4eb54488f95dd36aa6c85f6
-        answer.390: 9199529e883b7c8988df0239d1ece09de9b6f176c402011dd9f395dff5a4f050
-        summary.1440: bddea381218daba250f14800293e21833e3b62faa8d4043be605ab44ccd561f3
-        summary.390: 417ae193bbd0b4284059f6fffbc02ffd46524af1b667c2eac2a3293986c0311d
-        conflict.1440: 50300a14be7189d79bbae9a10d99d4b257f12ac24c9c7f90b3575dbd157f6739
-        conflict.390: ccab70f58dedf65e4c9a9b6b91dc020818f0a193b7b045c1a76b5ab0ed097e74
-        empty.1440: 00d86f38c11a4527900f11d34b1a6a7c2c60e2729374da8df1657fe9fb5ded3f
-        empty.390: fab0806c06e5629cb053d2cd2bcf36eca587e4a0a0028415b5d0ad8601b6ea42
+        question.1440: d864bf3d63c4ceed40290c64762612ed8288e4fdf4eb999f01f0a37741e45988
+        question.390: 1a190b44863ca394eabcd71adf2928fc6c4c408c1fa7ab323c4a743ed3ff0178
+        cloze.1440: ef0648f7c8550876e3ee8b816723cd443dba790ffa14d62654c3b210756b79d6
+        cloze.390: 25cb886c1a31f8eaf793da1f4866ea82cbe46a5c544ece4e2c2e39f70c3fd1b1
+        answer.1440: 812e5bb4347b18ce10982edef4c3e5f73eb4937bce20bd9ea741600efc041921
+        answer.390: 453e6a6a4b9348ccf3c8054dbf06b53deb63bf5850037fb873b8f0de1be9d001
+        summary.1440: d8621be3b30f6421978d6dca1fd9da886aaa63fa1f73f45c66ff8e52ac2f817c
+        summary.390: ff435faa910a0093c5a4c926483a975309cfced99967da5961b1b7531a23b4b7
+        conflict.1440: 46a5985b4516d38d94330dba25c5c02815b6382800cbe630dc321994a174e85e
+        conflict.390: ccce19acea7b4cc604a6259ce0f6a4bd290708e55a54ca134efec84b1a7ff846
+        empty.1440: 3cb63bb5189d3471f715c5e4df05514ac75621a6dbfa7d92627a89c4b219a3d4
+        empty.390: b7f708d7b1931f02cfd40f09b6fb9d6f5c3f198587255c81214c02a5bdb81a0d
       findings: []
     - n: 3
-      at: 2026-12-23T09:57:36.288Z
+      at: 2026-12-24T21:51:34.546Z
       shots:
-        question.1440: aa937d29bf106af023d573499f0407c33741d1a6c5974117f3ffb47b20ff8ec8
-        question.390: f0cb15a738a9bbacdb0cd0fe3ab781e5843791c6a24195d081bbecab1d9acabb
-        cloze.1440: 592d25cc14fb709c1a60e857fb57f5c96fc6192ec37b423f9b7d2d342780cd0c
-        cloze.390: bbd95262272aa39bdf635c5fb631711b4e68e6c8ef9bd64584b7ee3a19eebff3
-        answer.1440: ad55418b9b01cf9442e1025948a78d9cdeb1c5a49661a7db11ae5ece64907531
-        answer.390: 26def210a54d3967e7dd75cb90d5c8a11e233e2e5607959f6720e05322272393
-        summary.1440: 57f21e64ce350fa8d1f717776e4b8453b7b9884b1c01e8441df18d551c45ab61
-        summary.390: 45d99b37646f499a38fb9be01a3501f80bb341901420719b4642dcfc2724c90d
-        conflict.1440: e950f55a9259827fe06a91e4665b514e464797408406f358e07447c69c009a1a
-        conflict.390: 96afe4577cdee227ca17a40410fd5cf96deca6e0698c7d057de5c12826a3ac67
-        empty.1440: 24142067295b55932ee35fc5faa58552c131a9708cbbda7191e9acdfde63d652
-        empty.390: 7f9cf8b303ba07d0da0cfda44ceb480ec9fb7a716aa79c2e04ae57450c174b3e
+        question.1440: d864bf3d63c4ceed40290c64762612ed8288e4fdf4eb999f01f0a37741e45988
+        question.390: 1a190b44863ca394eabcd71adf2928fc6c4c408c1fa7ab323c4a743ed3ff0178
+        cloze.1440: ef0648f7c8550876e3ee8b816723cd443dba790ffa14d62654c3b210756b79d6
+        cloze.390: 25cb886c1a31f8eaf793da1f4866ea82cbe46a5c544ece4e2c2e39f70c3fd1b1
+        answer.1440: 812e5bb4347b18ce10982edef4c3e5f73eb4937bce20bd9ea741600efc041921
+        answer.390: 453e6a6a4b9348ccf3c8054dbf06b53deb63bf5850037fb873b8f0de1be9d001
+        summary.1440: 25a6711cdfb7f895545f3487a25645c93caf5b39f440be232c412b2f6395e7b4
+        summary.390: 58fff3287c316b93d043909b9c03120139ad808d4fe373d6fad53f8b62aa402c
+        conflict.1440: 46a5985b4516d38d94330dba25c5c02815b6382800cbe630dc321994a174e85e
+        conflict.390: ccce19acea7b4cc604a6259ce0f6a4bd290708e55a54ca134efec84b1a7ff846
+        empty.1440: 3cb63bb5189d3471f715c5e4df05514ac75621a6dbfa7d92627a89c4b219a3d4
+        empty.390: b7f708d7b1931f02cfd40f09b6fb9d6f5c3f198587255c81214c02a5bdb81a0d
       findings: []

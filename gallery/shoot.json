@@ -1,6 +1,6 @@
 {
   "schema": "starci/gallery-shoot-config",
   "base": "https://starci-next-app-dev.starci.org",
-  "refreshCookie": "refresh_token",
+  "refreshCookie": "starci_next_refresh",
   "locale": "vi-VN"
 }

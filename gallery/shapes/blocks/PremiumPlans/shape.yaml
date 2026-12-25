@@ -94,104 +94,55 @@ shapes:
     data: commerce/premium-plans-refused
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T16:59:20.276Z
+      at: 2026-12-24T05:47:31.453Z
       shots:
-        free.1440: 7b2c6dc98ef168bd635b375e54e119f1020118554b782c18a4b97374a97bdb9b
-        free.390: 79b8413312c56d25e83990e6ea0681f14c150ad683ccce90cefc327352ec78f6
-        premium.1440: f733c6bc18face10f7d7f1a7a9a5fe3f36dd946f5a957c2b4bc67b6896ba5ff0
-        premium.390: 5e682cf7b1384ee2fac97a2cd7b737f61f018209792b38a8cc89b4a4fdd012ec
-        signed-out.1440: 978225b46faf16c5b28dcd6930a4f0d29994d34f798198894977ca221e002efd
-        signed-out.390: 9687df3d1a8e5a83c9031970976ad82521549770a6077832bb649ccce9c690ca
-        no-plans.1440: 00e3846221cf18655f713451ad5aa3a1cb1ec2a86135cec0dd2c17b3fad00bc6
-        no-plans.390: 280fbc35dde32707a7e0ead6ef36666cd9fc06dcd7331d1c258433b62bdb0b59
-        refused.1440: f6386d5cad137df5ab8a0281a8058efb9118847a3fc1b8c89df2b543882cdfee
-        refused.390: 97b087debec81300ff5fed2cbc66deb409e9309f68e57e42aeedda6faad2bd96
+        free.1440: 4db5132525a9894f544be77a5afb038959b5bbe0e20a21779b033df2de0c5f1e
+        free.390: 1a4ca11568a9e2b0dbc2307705259492f56daf3da092b609c8f5a3e360b79263
+        premium.1440: 45f2620f930cc063e484389da80219b86a2bbea8b76b89710535bc44a773b312
+        premium.390: fbac9a387e0372759a63542749c7c6d12960b92f4fa789ac05f1a40778a3f556
+        signed-out.1440: 8f2818c2b2dfae10b36b2a2437edd13e6bfc4a01a2154b152899da0220987d8d
+        signed-out.390: db752bc379784767bb56008734a8e0847850869731349d5c5f0029af12e8b311
+        no-plans.1440: 0d5ae773490d79a8bafe4be9527e7d795096b953189bb0714f3a891ef8bbecf4
+        no-plans.390: d283c78f14d75c7a1ad027d3b7bb72e771b1cfe7445a27559098b881bd5c77f1
+        refused.1440: 3ff4e37a047f60a723acce44e901a0845e6b35f2131634db4b7f89269f105d93
+        refused.390: 1948aef46d43f702813526c5c1343c15d5b6343ae6da4f3d161bdf816cb50e6c
       findings:
-        - shape: premium
-          law: DISCIPLINE-1
-          says: Hạn Premium được nói ba lần (dòng đầu trang, thông báo, lời dặn trên nút); giữ lại một lần ở
-            thông báo.
-          root: page
-          verdict: fixed
         - shape: free
-          law: contexts/ui/content.md
-          says: Gói năm nói hai lần cùng một ý tiết kiệm (nhãn và dòng mô tả); dòng mô tả nay nói kỳ trả.
-          root: page
-          verdict: fixed
-        - shape: signed-out
-          law: contexts/ui/content.md
-          says: Khách chưa đăng nhập bị bảo gói hiện tại là Miễn phí; đã bỏ dòng này khi chưa đăng nhập.
-          root: page
-          verdict: fixed
-        - shape: free
-          law: contexts/ui/presentation.md
-          says: Ở 390 tên phần học trong bảng bị cắt (mất chữ Kinh nghiệm và số 4); đã cho xuống dòng.
+          law: ACCENT-5
+          says: 'Nhãn "Tiết kiệm 2 tháng" trên gói năm là chip xanh lá, màu của một kết quả đã xong, trong khi
+            nó chỉ là lời giới thiệu giá (1440 và 390, cả bốn hình có gói). Màu trạng thái không
+            dùng để quảng cáo: nhãn này phải là chip trung tính hoặc chữ thường.'
           root: page
           verdict: fixed
     - n: 2
-      at: 2026-12-22T18:24:29.926Z
+      at: 2026-12-24T11:00:14.301Z
       shots:
-        free.1440: f108f355eeb3fb0aed5a979bd7898a0b39e96971850064879dfe5a654fb644b5
-        free.390: 79b8413312c56d25e83990e6ea0681f14c150ad683ccce90cefc327352ec78f6
-        premium.1440: b60458035e62c05e9b49363d8bf2b6cca77eb114ca7c1ac63604a196f70d6b09
-        premium.390: 6e8e2019e6247875bb450a21b55447f936436ba375e4bedb885a6de26c7dd9d3
-        signed-out.1440: 6a6a147f4f9b0b1d44a5fdc834db5009400a38b6896172f72e5f4228322f8118
-        signed-out.390: 9687df3d1a8e5a83c9031970976ad82521549770a6077832bb649ccce9c690ca
-        no-plans.1440: 7d22b57e1c6f56d34a28ca04f31f7a6c181ad146f7e9bdee630e4b1c6a0fe27c
-        no-plans.390: 280fbc35dde32707a7e0ead6ef36666cd9fc06dcd7331d1c258433b62bdb0b59
-        refused.1440: 53f610930d7c57373a0501288727915ace719c767b458b8cb97aa37b5fff7ec8
-        refused.390: 97b087debec81300ff5fed2cbc66deb409e9309f68e57e42aeedda6faad2bd96
-      findings:
-        - shape: premium
-          law: DISCIPLINE-1
-          says: Thông báo Premium nói ngày hết hạn hai lần liền nhau; sửa ở vòng 2.
-          root: page
-          verdict: fixed
+        free.1440: 53ca98f629111aea9161d64ae698e088782aa8c4508994cbc4e740e18c8fae8b
+        free.390: 87dae1e0706ecbc132c12a9ff4ec75d5d1fab304d7c17b3f1ed4ee376f812e96
+        premium.1440: b0385e749821f45a8998118d49a86b8588816c07431d58c57085bcc9db47b0d5
+        premium.390: 74616af91ada9e5310f4007b6d92ff082e8b9e2cf8649d56812853a949c93990
+        signed-out.1440: 6e2ef84608200bc5dcaa50b3582409977fd7614210eff712d8287a8fc05ffc35
+        signed-out.390: d695101df14324ae4390b54ce5501ea33af0ddcd438c6b06e901c0f4ba144f90
+        no-plans.1440: 353d8dee1237bbb920811541736c01d8c16506c9771fe23dc477a6ddcc9775bf
+        no-plans.390: d283c78f14d75c7a1ad027d3b7bb72e771b1cfe7445a27559098b881bd5c77f1
+        refused.1440: d0b05d71c61cec21dba338cdad1be1cd6c9e78dccf425387400c0ffc40c83176
+        refused.390: 8beaae53c7060055bc654d5913823a0818e5ef6f16c4900d4b9c5962f310097c
+      findings: []
     - n: 3
-      at: 2026-12-22T19:02:07.449Z
+      at: 2026-12-24T20:26:48.529Z
       shots:
-        free.1440: c3551c89ffff62173bfad9f0d965a4dc84620051c35d8981763e1fd6768e39c7
-        free.390: d2c40a5a5871d3fd430a678d77c8456865b4912fb32fbb8b82ab8158ca5f5945
-        premium.1440: e3092de36b0f2612c049d4c82fe13c7727aae02e7521e70a3c57e769d0fe862a
-        premium.390: f291c1cc98e4a669710b8bff75ad08e0f4497799c0b07a410a05bd74675964d9
-        signed-out.1440: 3583e64d60c0104f497c913f24c8d3f4ac5ddae109563dcd765ee8c54c8041a8
-        signed-out.390: c5899c04b8daccb6128f2bbcf6608d441ddecc448accaecd1a7314851a12f680
-        no-plans.1440: 55c55ef89d7f37298a4118322a6a0e3c5c7d06f4a80bcdf16741cd379df71095
-        no-plans.390: 3d2db63db0a0cb4eba147cbf32f689463ac389694c3ba8ea435e3d7193d03824
-        refused.1440: 7dbb7f115406ef6a6b7d1904bb82d459a0d675730a67dfefbb1e0169f3f4dde6
-        refused.390: 958b0f26dda1dce40cf5f081485f9e36ed315cd7ca6b19edf94548e1195d281a
-      findings:
-        - shape: premium
-          law: DISCIPLINE-1
-          says: Ngày hết hạn chỉ còn nói một lần.
-          root: page
-          verdict: fixed
-        - shape: free
-          law: contexts/ui/content.md
-          says: Mô tả hai gói một có dấu chấm một không; bảng so sánh gọi Projects trong khi menu gọi Dự án;
-            sửa ở vòng 3.
-          root: page
-          verdict: fixed
-        - shape: no-plans
-          law: contexts/ui/content.md
-          says: Tiêu đề báo trống có dấu chấm cuối; sửa ở vòng 3.
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-23T09:57:51.467Z
-      shots:
-        free.1440: 4db5132525a9894f544be77a5afb038959b5bbe0e20a21779b033df2de0c5f1e
-        free.390: 69f06c7d9379543015d524d585574c84c9785226884f78b294b89c75e98f0893
-        premium.1440: 45f2620f930cc063e484389da80219b86a2bbea8b76b89710535bc44a773b312
-        premium.390: c75ca3f721b0fb0336d3022b0780618cd71ac0d6aaf1c8cb43cb8e072e2df5b1
-        signed-out.1440: cde939d54eecc579f734ba308a47050d1ec0ba21fcc325fe8d4fc9078d13647f
-        signed-out.390: f45d4646bf9f9bc661b3652dbbfd3cf30376f5602c1409b571de51835535f4bf
-        no-plans.1440: 0d5ae773490d79a8bafe4be9527e7d795096b953189bb0714f3a891ef8bbecf4
-        no-plans.390: e1c8902cec69676d12a444506f1602133f63fe087206aa292442ba6e931b0006
-        refused.1440: 3ff4e37a047f60a723acce44e901a0845e6b35f2131634db4b7f89269f105d93
-        refused.390: 9e0dee5eead28a7d243f7135441f0773eec7c1eebe8d1dda3b5a8bbba8a88aff
+        free.1440: 285dd97b81dff91687c5daea1a82c4a5da76f6678e6525d3e5af685f28f88c65
+        free.390: aa875384ae4ac9811b83d9ca1c4d43530cd7be9ff2279550a97bef45c4457750
+        premium.1440: fb2b21ad7b01dd848659749d6b634d99ffb1c73cbdfa3356afa95106026a37fa
+        premium.390: 8745a407a08651d935221413ecd3c68832a2441bdce8070dee8278f3dbba780c
+        signed-out.1440: ca5b6b01c7774f3ae40c96c0be007af6f3c410b9044fe48159e6d9f824db4b4b
+        signed-out.390: 0c7de137b0182c4a06638e0524282d03d030903b9ab044fcc1c0a26d2bea2ca2
+        no-plans.1440: 8bd4e17dee8827bd007d9675fde66d19ffe046f3b5a4941946d00fbd5d2292bf
+        no-plans.390: 3aeb0ca16bb1b8a1534d76f9ca7765e993369ca5961e9a35e77d1e2e37390d20
+        refused.1440: 2c51c754ae3c8fe1e306b9d54c6d60a6af909faa428f81c76f6cda1ec612eefd
+        refused.390: 669aaeb9038110c8aa000f1677b43e45ef1fd79ba6e9b4dcd5578e8805d25146
       findings: []

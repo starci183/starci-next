@@ -30,6 +30,7 @@ const loopCaseLabelsOf = (
     situationTitle: t("loop.situationTitle"),
     checkTitle: t("loop.checkTitle"),
     stuckTitle: t("loop.stuckTitle"),
+    solutionFileTitle: t("loop.solutionFileTitle"),
     invariantsTitle: t("loop.invariantsTitle"),
     noInvariants: t("loop.noInvariants"),
     chaosTitle: t("loop.chaosTitle"),

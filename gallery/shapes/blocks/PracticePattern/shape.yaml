@@ -52,33 +52,50 @@ shapes:
     data: practice/practice-pattern-empty
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T04:56:42.259Z
+      at: 2026-12-24T12:24:54.832Z
       shots:
-        problems.1440: 8f772b096f510878e3b0ca29fe62cbc8440479a1d9b46eacb1b6d5d6748f1d3c
-        problems.390: 00d88c9ab6c51c2f2d87e8f437c15d1eac127c86af2e652c75f67ef9957a1986
-        empty.1440: e6f1457e22d9bd382a4f1b61a783573ef486576b53c207f66cb69a2ec6168938
-        empty.390: acdec0936afc12cbfb72dfa26d4f0f82c03e497335598d273aec57abb2edb979
+        problems.1440: 0fcd66bbc40ee584be25aaa94b692ca10180585f00dc02d266b1ba10798c96e4
+        problems.390: 88fe878a88a9058894d7fbf2aa94db12e5a0a9e823c904636aa5839776397c34
+        empty.1440: ff052bd54708ad1976b870af9426d48077d211e2669f15cde77043359aa5daa4
+        empty.390: 989c610714410d1de40064ab31eca04e5a77df3dda2a6cc5dc8b31b257bf7494
       findings:
-        - shape: empty
-          law: DISCIPLINE-1
-          says: Dòng "Chưa có bài" dưới tên và lời báo "Pattern này chưa có bài" nói một điều hai lần; đã bỏ
-            dòng dưới tên.
+        - shape: problems
+          law: PROJECT-GALLERY-12
+          says: "Cùng một bài mà ba trang kể ba chuyện: trạng thái, số test và bài tiếp theo không khớp."
           root: page
           verdict: fixed
-        - shape: problems
-          law: contexts/ui/content.md
-          says: Mẫu dùng mã nhãn "hash-table" nên hiện "Hash-table"; dữ liệu thật là "hashTable", đã sửa mẫu.
+        - shape: empty
+          law: contexts/ui/components/button.md
+          says: Nút mở trang khác không có mũi tên cuối.
           root: page
           verdict: fixed
     - n: 2
-      at: 2026-12-23T09:57:44.993Z
+      at: 2026-12-24T20:30:42.300Z
       shots:
-        problems.1440: b59c932ad9457b7ca32700ba1fc1c86f0c42e7f316db0c4eec4b19aaa446ec60
-        problems.390: ed1e120064cc4802d8d2f4375b9b5da18cbbd348034e4f1cdcd346149fa95d0e
-        empty.1440: f478fc30318be346d51847609cc30139a3a0d7bc7d18ad43d2369b855f374dbb
-        empty.390: 4122a13d6456cdc7948e27550ecd9dd8d6363d21c96c67107cbe8f52135a460f
+        problems.1440: a8417a2b4072b2913bcc3a6553ac3206e1ea810579362d06d37e59e7d220d43a
+        problems.390: 752ead582b785cec138d3042cc759b1729626f1ba2ba4009326dadb80adc1793
+        empty.1440: bb809b8b90945175a402b7bcdee27bb4cde6ed5ecace11a1523fcb1940b2221e
+        empty.390: 0f83a1d4bc4d770288efc9db6cf4e45ddaea42216c4589f77bcc5b8315524b04
+      findings:
+        - shape: problems
+          law: contexts/ui/components/button.md
+          says: Nút mở trang khác không có mũi tên cuối, trong khi nút cạnh nó hoặc ở hình khác có.
+          root: page
+          verdict: fixed
+        - shape: problems
+          law: PROJECT-GALLERY-12
+          says: "Bản tiếng Anh: tên pattern, đề bài và lời giải trong mẫu vẫn là tiếng Việt."
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-24T21:51:17.982Z
+      shots:
+        problems.1440: 5cb63c6a92c275c7cbe2a6e6e5583b4cc50d7e95ed2e593bc45b7226b9976b4e
+        problems.390: 89c6f1cf38803478b6cc927213d7fde9818eb2e0882de36a5243e36d8d7ba913
+        empty.1440: bb809b8b90945175a402b7bcdee27bb4cde6ed5ecace11a1523fcb1940b2221e
+        empty.390: 0f83a1d4bc4d770288efc9db6cf4e45ddaea42216c4589f77bcc5b8315524b04
       findings: []

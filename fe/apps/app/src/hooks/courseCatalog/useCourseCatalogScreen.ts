@@ -56,6 +56,7 @@ type CourseCatalogScreenProps = {
     readonly forbidden: string
     readonly upgrade: string
     readonly signIn: string
+    readonly emptyText: string
     readonly emptyAction: string
     readonly homeHref: string
     readonly isGuest: boolean
@@ -118,6 +119,7 @@ export const useCourseCatalogScreen = (): CourseCatalogScreen => {
             forbidden: isGuest ? t("forbiddenGuest") : t("forbiddenPremium"),
             upgrade: t("upgrade"),
             signIn: t("signIn"),
+            emptyText: t("emptyText"),
             emptyAction: t("emptyAction"),
             homeHref: APP_ROUTES.home,
             isGuest,

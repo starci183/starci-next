@@ -125,7 +125,7 @@
               "route": "/projects",
               "status": "live",
               "progress": {
-                "label": "2/6 chặng đã xong",
+                "label": "2/6 milestone đã xong",
                 "value": 2,
                 "total": 6
               },
@@ -148,7 +148,7 @@
               "route": "/harness",
               "status": "live",
               "progress": {
-                "label": "1/4 bản dựng đã chứng minh",
+                "label": "1/4 build đã chứng minh",
                 "value": 1,
                 "total": 4
               },

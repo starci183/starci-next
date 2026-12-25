@@ -62,14 +62,14 @@ shapes:
       - editor
       - hints
     loading: true
-    at: /practice/two-sum
+    at: /practice/container-with-most-water
     data: practice/practice-solve-workspace
   column:
     title: "Tab Bài nộp hoặc Lời giải: một cột"
     has:
       - header
       - tab-content
-    at: /practice/two-sum
+    at: /practice/container-with-most-water
     data: practice/practice-solve-column
 considered:
   - option: Giữ bản vẽ cũ của ngày 17/11
@@ -94,8 +94,8 @@ considered:
     chosen: false
     why: nộp xong phải cuộn mới thấy kết quả, ở 390 còn phải qua cả đề và ô mã
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T04:56:32.475Z
@@ -113,3 +113,39 @@ review:
         column.1440: 8ed080b2951f64860f1b36757dc66ef72ffbd7f25799b300bfc961d05392e4b8
         column.390: e2e2c9703344361e130971a06f008124095ee1509a789c01c02f993be8842a96
       findings: []
+    - n: 3
+      at: 2026-12-24T05:52:56.197Z
+      shots:
+        workspace.1440: a04e36c35da354af7512734a82122d882f0cb19cb83c9a86491113b270e0dec5
+        workspace.390: 4a68fd29e2ea391335fc586e99f52a719ea7a772154502e1b17e00e11bb83057
+        column.1440: ed289d30eb6b18a2012f32082f9f1752b1a1bab30fe7c35c30acdcfadbafaab5
+        column.390: fdfd8e4c065c595ee3508ddab9561290dfb7479af8c527296e8a9f5bbdbee81d
+      findings:
+        - shape: workspace
+          law: CTA-4
+          says: "Nút Về mã khởi đầu ở đầu ô làm bài xoá hết mã đang viết ngay khi bấm, không hỏi lại và không
+            có đường lấy lại (1440 và 390). Bấm nhầm là mất bài: phải hỏi lại trước khi thay mã."
+          root: page
+          verdict: fixed
+        - shape: workspace
+          law: LAYOUT-8
+          says: Hàng Gợi ý ở 1440 là chữ trần trên nền xám, ở 390 lại là thẻ trắng như mọi mục gập khác của
+            ứng dụng. Một nhóm hàng bấm được phải đứng trong một mặt trắng ở cả hai khổ.
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: ngăn của PaneGrid ở 1440 không có mặt riêng nên hàng Gợi ý đứng trần, ở 390 lại
+            thành thẻ. Lane Grammar kế tiếp sửa."
+    - n: 4
+      at: 2026-12-24T11:00:58.782Z
+      shots:
+        workspace.1440: 58a07d745752b81ece5d17cd660aa6a1ab3ad0da234b532efc8541d905154e7f
+        workspace.390: 6924eebbf83862a0f1f241b86f3cd3cce0bc3d91a0a97b83eafd0ab3b907ecaf
+        column.1440: 5e501194a09e80ac83e99a2404f3b2dfcca0aab9e8b1fb1df0c22ea01ad52653
+        column.390: 5ca8349a8ca43f7094ec13cf6dff7647285632fa8b8f568c47b7cb2c3e3bc0bd
+      findings:
+        - shape: workspace
+          law: "LAYOUT-8"
+          says: "Hàng Gợi ý ở 1440 là chữ trần trên nền xám, ở 390 lại là thẻ trắng như mọi mục gập khác của ứng dụng. Một nhóm hàng bấm được phải đứng trong một mặt trắng ở cả hai khổ."
+          root: grammar
+          verdict: fixed
+          why: "Gốc ở Grammar: ngăn của PaneGrid ở 1440 không có mặt riêng nên hàng Gợi ý đứng trần, ở 390 lại thành thẻ. Chụp lại trên Grammar 0.64.127 ngày 25/12, người đọc độc lập thấy đã hết."

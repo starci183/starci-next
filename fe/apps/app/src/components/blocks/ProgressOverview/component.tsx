@@ -122,7 +122,7 @@ const Waiting = (props: ViewSectionProps) =>
                     ...(props.view.waiting.description === undefined
                         ? {}
                         : { description: props.view.waiting.description }),
-                    action: { label: props.labels.waitingAction, variant: "primary", href: props.view.waiting.href },
+                    action: { label: props.labels.waitingAction, variant: "primary", href: props.view.waiting.href, endArrow: true },
                 },
             ]}
         />

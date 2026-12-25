@@ -65,7 +65,7 @@
                 "home": "Return home"
             },
             "global": {
-                "title": "The application could not continue",
+                "title": "A serious error occurred",
                 "retry": "Try again",
                 "description": "The application could not continue. Try again, or go back to the home page.",
                 "home": "Return home"
@@ -499,7 +499,7 @@
                 "retry": "Try again",
                 "recallNone": "Not enough reviews yet",
                 "recallOne": "Remembered: {rate} at review {n}",
-                "recallSpan": "Remembered: {firstRate} at review {first}, {lastRate} at review {last}",
+                "recallSpan": "Remembered: {firstRate} at review {first}, {lastRate} at review {last}",
                 "breadcrumbs": "Breadcrumb",
                 "crumbLearn": "Learn",
                 "dialogClose": "Close"
@@ -583,6 +583,7 @@
                     "new": "Not started",
                     "done": "Done"
                 },
+                "emptyText": "The first problem will show here once it is published. Until then, you can learn the concepts in Essentials.",
                 "emptyAction": "Go to Essentials",
                 "gradingSummary": "Hidden tests",
                 "readinessSummary": "Counted by Accepted problems",
@@ -981,7 +982,7 @@
                 "ciRun": "Latest run · commit {commit}",
                 "ciPassed": "Passed",
                 "ciFailed": "Not passed",
-                "probeText": "HTTP apps that run with Docker. StarCi calls your public address with health and the generic probes of each concept.",
+                "probeText": "For HTTP apps that run with Docker. StarCi checks that the app is up, then tries each concept.",
                 "deployedLabel": "Public address",
                 "saveDeployed": "Save address",
                 "runProbes": "Run the probes",
@@ -997,7 +998,7 @@
                 "layoutTree": "starci/\n  project.yaml   start, health, test\n  e2e/\n    [concept].md",
                 "layoutTests": "Unit and integration tests",
                 "layoutTestsText": "Keep them where the language expects them (Go: _test.go beside the code, Java: src/test, Jest/pytest). Put the concept in the test name, for example [idempotency] booking twice with the same key.",
-                "layoutFlow": "Practice: run on your machine through the CLI. Proof: tests and e2e on GitHub-confirmed CI, or the server probing your address.",
+                "layoutFlow": "To practise: run on your machine through the CLI. To prove: tests and e2e on GitHub-confirmed CI, or the server probing your address.",
                 "error": {
                     "other": "That did not work; try again.",
                     "targetRefused": "Only public http or https addresses are accepted, never internal ones.",
@@ -1029,7 +1030,7 @@
                 "ciNotAttested": "No run yet",
                 "ciAttestNote": "GitHub OIDC confirms a run before it counts.",
                 "deviceTitle": "Your machine",
-                "deviceNote": "Results from your machine are practice only, not yet proof.",
+                "deviceNote": "Results from your machine are practice only; they do not prove a concept yet.",
                 "deviceConnect": "Connect machine",
                 "secretAside": "CI secret",
                 "layoutAside": "The starci/ folder",
@@ -1037,7 +1038,7 @@
                 "expEmpty": "No experience yet.",
                 "repoLinked": "Linked",
                 "connectTitle": "Connect the repo",
-                "connectNote": "Your CI sends proof with the GitHub Actions OIDC token.",
+                "connectNote": "Your CI sends evidence with the GitHub Actions OIDC token.",
                 "connectFlow": {
                     "push": {
                         "title": "git push",
@@ -1065,7 +1066,7 @@
                 "brokenTitle": "Some evidence did not pass",
                 "brokenCi": "The CI run at commit {commit} did not pass",
                 "brokenCost": "A concept that did not pass does not count as Proved",
-                "brokenProbe": "Probe from the server: {reason}",
+                "brokenProbe": "The probe from the server did not pass. {reason}",
                 "probesNone": "Never probed yet",
                 "probesSummary": "{passed}/{count} probes passed",
                 "expSummary": "{proved} proved · {practising} practising",
@@ -1079,13 +1080,13 @@
                 "repoNotGithub": "This link is not a GitHub repository. Use the form https://github.com/you/project.",
                 "removeRepo": "Remove repo",
                 "removeRepoTitle": "Remove the repo from this project?",
-                "removeRepoText": "The CI link is removed too and the current CI secret stops working, so results sent from this repo are refused. To link a repo again you need a new CI secret. Proof you already have is kept.",
+                "removeRepoText": "The CI link is removed too and the current CI secret stops working, so results sent from this repo are refused. To link a repo again you need a new CI secret. Evidence you already have is kept.",
                 "notSaved": "No address saved",
                 "probeRowTitle": "Probe from the server",
-                "proofTitle": "Run the proof",
+                "proofTitle": "Collect the evidence",
                 "factsTitle": "Results received",
                 "openMilestone": "Open the current milestone",
-                "flowTitle": "How proof travels from your repo",
+                "flowTitle": "How evidence travels from your repo",
                 "flowSummary": "git push, GitHub Actions, StarCi, CV line",
                 "layoutSummary": "project.yaml and e2e/",
                 "detailsLabel": "More about the project",
@@ -1094,7 +1095,7 @@
                 "deviceOnline": "Online",
                 "deviceManage": "Manage machines",
                 "deviceNone": "No machine connected",
-                "deviceSeen": "{name}, last seen {when}",
+                "deviceSeen": "{name}, last seen {when}. Run starci-relay listen on it to send new results",
                 "repoMenu": "More actions for the repo"
             },
             "milestone": {
@@ -1904,13 +1905,13 @@
                 },
                 "parts": {
                     "build": {
-                        "topics": "AI agent · MCP server · Support chatbot"
+                        "topics": "AI agent · MCP server · Support chatbot"
                     },
                     "use": {
-                        "topics": "Claude Code · Codex · harness doctor · agent traps"
+                        "topics": "Claude Code · Codex · harness doctor · agent traps"
                     },
                     "docs": {
-                        "topics": "How LLMs work · The agent loop · Context · Harness design",
+                        "topics": "How LLMs work · The agent loop · Context · Harness design",
                         "progress": "{count, plural, one {# article} other {# articles}}"
                     }
                 },
@@ -2412,7 +2413,7 @@
             "shareOther": "Other",
             "imageBrand": "StarCi Next",
             "documentTitle": "{name}'s CV · StarCi Next",
-            "verifiedCount": "{count, plural, one {# verified CV line} other {# verified CV lines}}",
+            "verifiedCount": "{count, plural, one {# CV line verified} other {# CV lines verified}}",
             "publicLine": "Public CV on StarCi Next",
             "imageGeneric": "CV verified by StarCi"
         },
@@ -2443,6 +2444,7 @@
                 "codeNote": "One-use code, expires in 10 minutes.",
                 "newCode": "Get a new code",
                 "connected": "Connected",
+                "connectedTo": "Connected to {machine}",
                 "notConnected": "Paired, relay not running",
                 "waiting": "Waiting for your machine to connect…",
                 "dirStep": "Choose the folder for the code",
@@ -2677,7 +2679,8 @@
             "next": {
                 "intro": "Start the setup",
                 "architecture": "Go to normal cases",
-                "happy": "Go to failure cases"
+                "happy": "Go to failure cases",
+                "lesson": "Choose the next lesson"
             },
             "intro": {
                 "entry": "Frontend",
@@ -2713,6 +2716,7 @@
                 "situationTitle": "Situation",
                 "checkTitle": "Check",
                 "stuckTitle": "Stuck? See the solution",
+                "solutionFileTitle": "Get the solution file",
                 "invariantsTitle": "Conditions",
                 "noInvariants": "This case only has to run.",
                 "chaosTitle": "Fault switched on",
@@ -2733,7 +2737,7 @@
                 "happyIntro": "The starting code is wrong in a few small places, the normal cases included. Run each case, see which check is still red, make a small fix in your file and run again until every case passes.",
                 "unhappyIntro": "Each case is a follow-up question from the StarCi mentor. Run it, see what is not right yet, edit your file and run it again until it passes. The next case opens when the one before it passes.",
                 "happyProgress": "{green}/{total} cases pass{assisted, plural, =0 {} other { · # with help}} · pass all {total} to open the first failure case",
-                "unhappyProgress": "{green}/{total} cases pass{assisted, plural, =0 {} other { · # with help}} · the recap tells each case you pass",
+                "unhappyProgress": "{green}/{total} cases pass{assisted, plural, =0 {} other { · # with help}} · each case you pass is added to the Recap",
                 "timeline": {
                     "title": "What just happened",
                     "kind": {
@@ -2928,7 +2932,8 @@
             "pageTitle": "Essentials",
             "pageHeading": "Essentials",
             "pageSub": "Learn one concept at a time with a lab that runs on your machine: the normal cases must pass, the failure cases you fix until they pass.",
-            "empty": "No course yet",
+            "empty": "No courses yet",
+            "emptyText": "The first course will show here once it is published. Until then, the Learn page tells you what to do today.",
             "lessonsEmpty": "No lessons yet",
             "listLabel": "Essentials lessons",
             "soon": "Coming soon",

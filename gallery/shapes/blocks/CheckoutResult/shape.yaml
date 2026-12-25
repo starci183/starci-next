@@ -22,13 +22,13 @@ parts:
   facts-until:
     title: Bảng đơn có thêm Premium đến ngày nào
   unlocked:
-    title: Dấu hoàn tất Premium đã mở và nút Mở Dự án
+    title: Thông báo thành công Premium đã mở, nút Mở Dự án nằm trong thông báo
     actions:
       - Mở Dự án
   failed-alert:
     title: Cảnh báo thanh toán không thành công
   retry-button:
-    title: Nút Thử lại
+    title: Nút Thử lại nằm trong cảnh báo
     actions:
       - Thử lại
   no-order:
@@ -89,76 +89,137 @@ shapes:
       - sign-in
     at: /premium/result?order=x
     data: commerce/checkout-result-signed-out
-considered: []
+considered:
+  - option: Thông báo của trạng thái chưa đăng nhập đứng giữa khoảng dưới tên trang.
+    chosen: true
+    why: Đây là chỗ trống thật nên theo contexts/ui/components/empty-state.md; ảnh block bị cắt sát dưới
+      nên khoảng trên trông như lỗ, trang thật không có.
+  - option: Báo Premium đã mở bằng thông báo trống ở giữa trang.
+    chosen: false
+    why: "Trả tiền xong là một kết quả, không phải chỗ trống: contexts/ui/components/empty-state.md chỉ
+      nói về chỗ trống. Kết quả trong trang là Alert báo thành công kèm nút Mở Dự án
+      (contexts/ui/situations.md); điều phối chốt 2026-12-24."
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:20.247Z
+      at: 2026-12-24T05:45:38.736Z
       shots:
-        verifying.1440: c7ee0dc79b0750a5c31b93efa0c9482923540c18ecc14c94e5ce41811d3a5039
-        verifying.390: 8f2e061781a9621b63657b78793c52f1505049bb9f0aab47ff2ca551a4c25f1a
-        active.1440: 6fcdd1a270114d6754a6f5a8e04a7db41184e71842bbb8223522a01d561718e6
-        active.390: 985112989ea4fff087d191cf92d897d2d10eb4d7a8ee02afced8ee682cd6c205
-        closed.1440: f02ab281922ebc4825de9e57e65fa58f3e74083bf0d29b4980b28b4b9cb97cf8
-        closed.390: 6cb59a014534a0faa591a34efcb5549959e5606a40350cae1aac321caf2f273f
-        no-order.1440: 7d6a4e59087e782dd084bca523fc30a3257d95512367a5c9efeebbec03701054
-        no-order.390: 2f20fe93859fa88875f04944e152014dd94a8b49eb21c515a832b21306c1a6fc
-        signed-out.1440: 811558d8d91d783721df9b7aa386e8442041fe1440d0ebac628d7f22f5868b3d
-        signed-out.390: f334bc16466de0eceec47ab4cac1023fc9d5b8d001f7d9e4e6316b1aefb4233a
-      findings: []
-    - n: 2
-      at: 2026-12-22T22:39:57.180Z
-      shots:
-        verifying.1440: ae75cfc5fb7b8becfe2d3e15608077609983d01f7ebf97325c558cc4a2f25441
-        verifying.390: 8f73e88265b6eb3225d3018292fb8bcb8328b2f4a0ff021cd75e0cd4f4b9501e
-        active.1440: 6fcdd1a270114d6754a6f5a8e04a7db41184e71842bbb8223522a01d561718e6
-        active.390: 985112989ea4fff087d191cf92d897d2d10eb4d7a8ee02afced8ee682cd6c205
-        closed.1440: f02ab281922ebc4825de9e57e65fa58f3e74083bf0d29b4980b28b4b9cb97cf8
-        closed.390: 6cb59a014534a0faa591a34efcb5549959e5606a40350cae1aac321caf2f273f
-        no-order.1440: 7d6a4e59087e782dd084bca523fc30a3257d95512367a5c9efeebbec03701054
-        no-order.390: 2f20fe93859fa88875f04944e152014dd94a8b49eb21c515a832b21306c1a6fc
-        signed-out.1440: 811558d8d91d783721df9b7aa386e8442041fe1440d0ebac628d7f22f5868b3d
-        signed-out.390: f334bc16466de0eceec47ab4cac1023fc9d5b8d001f7d9e4e6316b1aefb4233a
-      findings: []
-    - n: 3
-      at: 2026-12-23T04:58:56.778Z
-      shots:
-        verifying.1440: 464d1598dd1f79fd4a2309bd48fba93250aa1adbb554e7f60031dd8716dc4ea3
-        verifying.390: 15196a1b5aea7d7c069939cc20438f6e86a84340eee9285c07164f3a9f54e2ec
-        active.1440: 6fcdd1a270114d6754a6f5a8e04a7db41184e71842bbb8223522a01d561718e6
-        active.390: 985112989ea4fff087d191cf92d897d2d10eb4d7a8ee02afced8ee682cd6c205
-        closed.1440: f02ab281922ebc4825de9e57e65fa58f3e74083bf0d29b4980b28b4b9cb97cf8
-        closed.390: 6cb59a014534a0faa591a34efcb5549959e5606a40350cae1aac321caf2f273f
-        no-order.1440: 7d6a4e59087e782dd084bca523fc30a3257d95512367a5c9efeebbec03701054
-        no-order.390: 2f20fe93859fa88875f04944e152014dd94a8b49eb21c515a832b21306c1a6fc
-        signed-out.1440: 811558d8d91d783721df9b7aa386e8442041fe1440d0ebac628d7f22f5868b3d
-        signed-out.390: f334bc16466de0eceec47ab4cac1023fc9d5b8d001f7d9e4e6316b1aefb4233a
-      findings: []
-    - n: 4
-      at: 2026-12-23T09:59:48.941Z
-      shots:
-        verifying.1440: ba8465f09e61d0422ec4bf5d89cbdf3cc813f3cca4e011388fb90fbfda3fc79b
-        verifying.390: e2a1925b072785cea11a6e348ea42361a275094afe98f07b78e95024fc8c98d5
+        verifying.1440: d03df2f23ef0bf669f2efb289291caa4430bc894ff4d4c48a594923a9776e3c1
+        verifying.390: d66489fc09e1976e277ae691d16d67918baf060282c31f9d31925e8044125ab7
         active.1440: d3a7806be7b5a6ba4c672cd7ac9831e2d175d190f114830ce435217e582112ee
         active.390: f286936c1cef7cbd257af201a2f0bdb32287ded7bdd3ef4a36111bcfcda5381b
-        closed.1440: 9d3de21af861660c7853a116496c389675fc0213423c7d73fd1d78063f0d1bb1
-        closed.390: bffd6215cdab985ce5b2f55b20908163a1213a1bc2dfaa543a063cec07e8dd26
+        closed.1440: bef3ff76e422fc3ba58b512e8553ab1e41c73b60d578f135913fb2593c2d45df
+        closed.390: aacabad8f06076bb98f2e2f10a9b87d3db14ef874224fe19ac2b523c10f857a0
         no-order.1440: e5a11c358d4ba2582e2fcaf0025be5a8c9dfbc46e9abdd26134381169b6ce619
         no-order.390: 3f5834da43777c06efbf04c25de6a7c4e8b563d3e770331aa0e280a77f441921
         signed-out.1440: 9325a0aec6e27397f5583aa216a37e6f7455eff3ae335dba6a005ebb7427cade
         signed-out.390: 279676b360b1b3388999ac6bd77821935a4141a1f4d66a81940f094da76b39e7
       findings:
-        - shape: no-order
-          law: contexts/ui/presentation.md
-          says: "Dưới tên trang là một khoảng trống gần nửa khung rồi mới tới câu báo và nút; người đọc tưởng trang chưa hiện xong."
+        - shape: closed
+          law: CONTENT-1
+          says: 'Thẻ báo lỗi nói nếu đã chuyển tiền thì mã đơn bên dưới "giúp chúng tôi tra lại", nhưng cả
+            hình không có chỗ nào để gửi mã hay hỏi (1440 và 390): việc duy nhất bấm được là Thử
+            lại, tức quay về mua thêm lần nữa. Người đã mất tiền cần đường liên hệ ngay trong thẻ
+            này.'
           root: page
-          verdict: kept
-          why: 'Thông báo đứng một mình trên trang thì đứng giữa khoảng dưới tên trang (contexts/ui/components/empty-state.md); ảnh block bị cắt sát dưới nên khoảng trên trông như lỗ, trang thật không có lỗ.'
-        - shape: signed-out
-          law: contexts/ui/presentation.md
-          says: "Dưới tên trang là một khoảng trống gần nửa khung rồi mới tới câu báo và nút; người đọc tưởng trang chưa hiện xong."
+          verdict: open
+          why: "Sửa một phần: thẻ không còn hứa tra đơn. Lối liên hệ chỉ hiện khi có
+            NEXT_PUBLIC_SUPPORT_CONTACT, đang chờ chủ dự án cho địa chỉ."
+        - shape: closed
+          law: CTA-1
+          says: Nút Thử lại đứng rời dưới thẻ báo lỗi, giữa thẻ và bảng đơn, như một lệnh của trang; lối ra
+            khỏi chỗ hỏng phải là nút đặc nằm trong chính thẻ báo lỗi.
           root: page
-          verdict: kept
-          why: 'Thông báo đứng một mình trên trang thì đứng giữa khoảng dưới tên trang (contexts/ui/components/empty-state.md); ảnh block bị cắt sát dưới nên khoảng trên trông như lỗ, trang thật không có lỗ.'
+          verdict: fixed
+        - shape: active
+          law: contexts/ui/situations.md
+          says: Tin trả tiền xong, Premium đã mở, vẽ bằng thông báo trống (biểu tượng xám, chữ giữa trang) là
+            hình của chỗ chưa có gì, trong khi đang chờ và không thành của cùng trang đứng sát lề
+            trái. Một kết quả trong trang là Alert báo thành công, kèm nút Mở Dự án.
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-24T10:59:33.465Z
+      shots:
+        verifying.1440: 3a4f21622e1ed7248402e3c2d051e0af615d59c18025ea20a424101b26aac38a
+        verifying.390: 275355cb1c262f96501b457f48135ef4c2ff5a7cd5e89f8ede43fe603234f6dc
+        active.1440: 446dad8a969a1a9540cd0fa18175fb411c7a03daa43f815b5ee3aaf7342a923a
+        active.390: 785f466534e763940406bcd6473440d4363332eff95d4076922713186b770288
+        closed.1440: b29bda8c9ba397606e356fe498b487cecb2f4e2e4ca709d8787cd3d918e36e6d
+        closed.390: 26bd359d1aa49d75d84fb88d0505400bf4dbda6c37657f75d892868a0c047d4a
+        no-order.1440: 7959660689d4c36b0448de95ff95c0ddc2dc0288848f8c3132c80dfe2c72cba9
+        no-order.390: c1714a7bfd6ead87000d3f9661eb4c293bb77ea4bd21b5fa8a603efa6ac7d0d0
+        signed-out.1440: eb25675f847f39786cc501f1bdd39f98c00a721ac0b990839e62ce4fbb76ba90
+        signed-out.390: 27011ebf2745fc464a9c7ac11a2483880453764fd27608068ec7c9e08e6ad853
+      findings:
+        - shape: closed
+          law: CONTENT-1
+          says: 'Thẻ báo lỗi nói nếu đã chuyển tiền thì mã đơn bên dưới "giúp chúng tôi tra lại", nhưng cả
+            hình không có chỗ nào để gửi mã hay hỏi (1440 và 390): việc duy nhất bấm được là Thử
+            lại, tức quay về mua thêm lần nữa. Người đã mất tiền cần đường liên hệ ngay trong thẻ
+            này.'
+          root: page
+          verdict: open
+          why: "Sửa một phần: thẻ không còn hứa tra đơn. Lối liên hệ chỉ hiện khi có
+            NEXT_PUBLIC_SUPPORT_CONTACT, đang chờ chủ dự án cho địa chỉ."
+    - n: 3
+      at: 2026-12-24T12:24:29.598Z
+      shots:
+        verifying.1440: a3558df2955aad955963f81ce3220c96687938fb7813daa5d24e92a6be1061fa
+        verifying.390: d97ba845d7199c245930573d85f2bf0db9a83e3a82fe783f981dfd29933fcf8e
+        active.1440: 446dad8a969a1a9540cd0fa18175fb411c7a03daa43f815b5ee3aaf7342a923a
+        active.390: 785f466534e763940406bcd6473440d4363332eff95d4076922713186b770288
+        closed.1440: b29bda8c9ba397606e356fe498b487cecb2f4e2e4ca709d8787cd3d918e36e6d
+        closed.390: 26bd359d1aa49d75d84fb88d0505400bf4dbda6c37657f75d892868a0c047d4a
+        no-order.1440: 7959660689d4c36b0448de95ff95c0ddc2dc0288848f8c3132c80dfe2c72cba9
+        no-order.390: c1714a7bfd6ead87000d3f9661eb4c293bb77ea4bd21b5fa8a603efa6ac7d0d0
+        signed-out.1440: eb25675f847f39786cc501f1bdd39f98c00a721ac0b990839e62ce4fbb76ba90
+        signed-out.390: 27011ebf2745fc464a9c7ac11a2483880453764fd27608068ec7c9e08e6ad853
+      findings:
+        - shape: closed
+          law: CONTENT-1
+          says: 'Thẻ báo lỗi nói nếu đã chuyển tiền thì mã đơn bên dưới "giúp chúng tôi tra lại", nhưng cả
+            hình không có chỗ nào để gửi mã hay hỏi (1440 và 390): việc duy nhất bấm được là Thử
+            lại, tức quay về mua thêm lần nữa. Người đã mất tiền cần đường liên hệ ngay trong thẻ
+            này.'
+          root: page
+          verdict: open
+          why: "Sửa một phần: thẻ không còn hứa tra đơn. Lối liên hệ chỉ hiện khi có
+            NEXT_PUBLIC_SUPPORT_CONTACT, đang chờ chủ dự án cho địa chỉ."
+        - shape: active
+          law: content.md
+          says: '"phần 1", "phần 2 đến 4" không khớp danh mục, nơi các nhóm có tên.'
+          root: page
+          verdict: fixed
+        - shape: active
+          law: content.md
+          says: 'Bản tiếng Anh: "Premium is open" thay vì đang dùng được.'
+          root: page
+          verdict: fixed
+        - shape: verifying
+          law: contexts/ui/components/button.md
+          says: Nút mở trang khác không có mũi tên cuối.
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-24T20:22:43.107Z
+      shots:
+        verifying.1440: 32da063f5136d7d595aebf76cd4a2e921a7de91c9840a585c8cd6be07d738d44
+        verifying.390: 2778af2f60a33ef39d52d4da407249bf902226596c62dccbe10a33fee4690da1
+        active.1440: ec8abb7eb895337489905da012c7208b6455ac784f3555a2cbf3a798134bd52f
+        active.390: b1fd0f8de06142daf3fb96fa16a52cfe5f2be3a8a0853e59a4483f78a85b1345
+        closed.1440: b29bda8c9ba397606e356fe498b487cecb2f4e2e4ca709d8787cd3d918e36e6d
+        closed.390: 26bd359d1aa49d75d84fb88d0505400bf4dbda6c37657f75d892868a0c047d4a
+        no-order.1440: 7959660689d4c36b0448de95ff95c0ddc2dc0288848f8c3132c80dfe2c72cba9
+        no-order.390: c1714a7bfd6ead87000d3f9661eb4c293bb77ea4bd21b5fa8a603efa6ac7d0d0
+        signed-out.1440: eb25675f847f39786cc501f1bdd39f98c00a721ac0b990839e62ce4fbb76ba90
+        signed-out.390: 27011ebf2745fc464a9c7ac11a2483880453764fd27608068ec7c9e08e6ad853
+      findings:
+        - shape: active
+          law: contexts/ui/components/button.md
+          says: 'Nút mở trang khác không có mũi tên cuối, trong khi nút cạnh nó hoặc ở hình khác có.'
+          root: grammar
+          verdict: open
+          why: Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau.

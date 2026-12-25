@@ -8,10 +8,8 @@ at: /
 parts:
   header:
     title: Đầu trang
-    why: Tên trang, một dòng phụ và lệnh của trang.
+    why: Tên trang và một dòng phụ.
     place: frame
-    actions:
-      - Xem hướng dẫn
   today:
     title: Hôm nay
     why: Việc cần làm ngay đứng đầu với nút chính duy nhất, các việc còn lại là hàng bấm được trong cùng
@@ -85,24 +83,35 @@ considered:
     why: "Mã theo canvas đã duyệt; luật Grammar 0.50: một nút chính, nút cao 40, không minh họa trong
       thẻ, chỉ SlotView rẽ nhánh tải"
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:12.257Z
+      at: 2026-12-24T10:57:46.204Z
       shots:
-        column.1440: aad62b1c7bde453095d73bdcbc9b63e6af4bd0f66cc564f6042ee4ac8149dd07
-        column.390: 5ab6fc43b33f7e30c4a738590e6ac8bf045f2b005148f62e4b1bf7ed6d0764b6
+        column.1440: a634642aa8ead4611146f3e36ed675371d24c05bb149da3358e75267d5d7d095
+        column.390: 57dd88b70842c0f191021ed6b879edb306afdc20e9b8f5d8f46bb5b794a4fc15
       findings: []
     - n: 2
-      at: 2026-12-23T04:58:52.906Z
+      at: 2026-12-24T12:22:59.797Z
       shots:
-        column.1440: 5c92cef8f0f62fe782bac33e5e3f04f1817abf1d2a1eb5c4bc5498991f7f1110
-        column.390: fdbd4b0e68dac0feb9d13ef2e103eae19ba456260d514ffcd62c421ded663bac
-      findings: []
+        column.1440: a5ac97ac92b4b62aa8c7635e81c9bf44e01101b6349d2c6a7dafc99955c6f090
+        column.390: 57dd88b70842c0f191021ed6b879edb306afdc20e9b8f5d8f46bb5b794a4fc15
+      findings:
+        - shape: column
+          law: PROJECT-GALLERY-12
+          says: Dữ liệu mẫu trả tiếng Việt cho người đọc tiếng Anh, và ảnh chia sẻ đếm 12 dòng trên CV có 3.
+          root: page
+          verdict: fixed
     - n: 3
-      at: 2026-12-23T09:59:41.553Z
+      at: 2026-12-24T20:30:50.667Z
       shots:
-        column.1440: c67d76d7e804ed178bfbba783634d0e340d5ab0220d7465a0cc313113e2a9226
-        column.390: 17b06862369cb779f89b328b26a5b3f353704c08dae5303388f1c36511e426e6
+        column.1440: a5ac97ac92b4b62aa8c7635e81c9bf44e01101b6349d2c6a7dafc99955c6f090
+        column.390: 57dd88b70842c0f191021ed6b879edb306afdc20e9b8f5d8f46bb5b794a4fc15
+      findings: []
+    - n: 4
+      at: 2026-12-24T21:51:52.044Z
+      shots:
+        column.1440: 30e5d9b05dff85c6c97bce1e7e221e1730b5df1d8e76f1107a7d461fd2286445
+        column.390: 1cafaf3e5040ad1ad869f4f107af51726bdc46afb15d3e19433626454fc9cd7b
       findings: []

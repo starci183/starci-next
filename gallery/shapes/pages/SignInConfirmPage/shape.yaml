@@ -53,43 +53,16 @@ considered:
     chosen: false
     why: Đây là TextAction đổi chế độ thẻ tại chỗ, không phải Link tới trang khác; Grammar chỉ gạch chân
       Link lúc nghỉ (COLOR-3).
+  - option: Coi logo hỏng trên ảnh cũ là lỗi của trang.
+    chosen: false
+    why: Tệp public/brand/logo.png có thật; công cụ chụp lúc đó không phục vụ thư mục public.
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:03:13.505Z
+      at: 2026-12-24T21:52:21.839Z
       shots:
-        result.1440: 8964d7570c4f567adc11da129b21dd99487483db7260a2c3bbd950ff76e31584
-        result.390: 30b3f51f39d09e7a09692b7ea4a558b2db50959a80e2780ae45e699af239a436
-      findings:
-        - shape: result
-          law: contexts/ui/content.md
-          says: Logo đầu trang hiện thành ảnh hỏng trên tranh chụp.
-          root: page
-          verdict: kept
-          why: Tệp public/brand/logo.png có thật; công cụ chụp không phục vụ thư mục public (đã ghi
-            SHARED.md).
-    - n: 2
-      at: 2026-12-22T18:34:37.138Z
-      shots:
-        result.1440: c26f8bcd81172c1a87a59ae2efde653eb9b64e1db0f8fc2d6b357cf8cd29534e
-        result.390: ff43d1c7044fcbda0bf79d0ce80f88f87c4614a4c3facd4c42e0bc5eb1ef6628
-      findings:
-        - shape: result
-          law: contexts/ui/content.md
-          says: Logo đầu trang đã hiện đúng trên tranh chụp mới.
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-22T19:02:43.704Z
-      shots:
-        result.1440: c26f8bcd81172c1a87a59ae2efde653eb9b64e1db0f8fc2d6b357cf8cd29534e
-        result.390: ff43d1c7044fcbda0bf79d0ce80f88f87c4614a4c3facd4c42e0bc5eb1ef6628
-      findings: []
-    - n: 4
-      at: 2026-12-23T09:57:42.619Z
-      shots:
-        result.1440: e698383807210de1aa70b4f62e241cf80375eb343f229503132ce5ee32245cc6
-        result.390: 63b10f15d0140eaba0d1fea701c753f0e6328018594e30a02fa019a73d969808
+        result.1440: e92c71c1283894accbd10dac319722866c894ca06d961257ea6197c55f27dc65
+        result.390: 36c1bef1d8bafd242b2fd362900aa6a7fb11c4cbcab63fd2b72111b4dd866795
       findings: []

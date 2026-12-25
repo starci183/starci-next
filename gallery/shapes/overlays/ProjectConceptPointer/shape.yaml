@@ -23,8 +23,8 @@ shapes:
     data: projects/project-concept-pointer-form
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:21.692Z
@@ -47,6 +47,45 @@ review:
       findings:
         - shape: form
           law: CONTENT-1
-          says: 'Bấm Đổi nay mở ba ô đã điền sẵn giá trị đang dùng.'
+          says: Bấm Đổi nay mở ba ô đã điền sẵn giá trị đang dùng.
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T05:37:51.164Z
+      shots:
+        form.1440: f19483cbf459dfb83026eae7a2ac127f20dd7e22e75c67fb3b23d5152547711b
+        form.390: e7ef1b2d4833a89152a0452c4599956ab9e62ec63f82432640d087b2794db609
+      findings:
+        - shape: form
+          law: contexts/ui/components/field.md
+          says: 'Cả ba nhãn chứa luôn lời dặn trong ngoặc: "(đường dẫn hoặc đường dẫn#hàm)", "(ví dụ POST
+            /bookings)", "(agent: dùng {{message}} cho tin nhắn)"; ở 390 nhãn thứ ba xuống hai dòng,
+            và dự án loại Ứng dụng vẫn thấy lời dặn dành cho agent. Lời dặn có chỗ riêng dưới ô.'
+          root: page
+          verdict: fixed
+        - shape: form
+          law: CTA-5
+          says: Ở 390 hai nút xếp chồng thì "Lưu chỗ để code" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự ở
+            1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.32, chờ chụp
+            lại trên bản đó."
+        - shape: form
+          law: contexts/ui/components/field.md (FIELD-3)
+          says: "Ba ô cách nhau 12 px thay vì 24, nên nhãn của ô sau đứng sát ô trước gần như sát ô của chính
+            nó (8 px): khó thấy nhãn thuộc ô nào."
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-24T10:56:40.720Z
+      shots:
+        form.1440: 85364311dbb438d2ce72cea126d117b6a4020fdfb9b802a1ebb1eb0132a9b099
+        form.390: 9882881848babc6f8e194d3221a3656425d1f1f5b2b0e4d3c65fa62720264f99
+      findings:
+        - shape: form
+          law: "CTA-5"
+          says: "Ở 390 hai nút xếp chồng thì \"Lưu chỗ để code\" nằm trên, \"Huỷ\" nằm cuối, ngược với thứ tự ở 1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất."
+          root: grammar
+          verdict: fixed
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.32; chụp lại trên Grammar 0.64.127 ngày 25/12, người đọc độc lập thấy đã hết."

@@ -80,18 +80,24 @@ considered:
     why: FileButton của Grammar cố định size sm nên đó là việc của Grammar (ghi cần Grammar); layout vẫn
       mở vì bề ngang ô nhập, phần app sửa được.
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T04:56:34.960Z
+      at: 2026-12-24T12:23:10.180Z
       shots:
-        edit.1440: b5b6d2011fa340496487b8c75a8d7a4fff0d6c7a811150037f0d2b94746e84fb
-        edit.390: 3bf15c7e46267ac3d2df3f572c310fd35021398d74daf6367e0870f1512b31fa
-      findings: []
+        edit.1440: 5a5b0566ecec591f7ac72859eede7cb2501dfbe229a138344e7c9ed54dce31d6
+        edit.390: ac60d8618f67fcb14fab0c20c22b7729505f53777a6bf895ce5a2569f80b7b08
+      findings:
+        - shape: edit
+          law: RESPONSIVE-1
+          says: "Bản tiếng Anh ở 1440: hai nút rơi xuống dưới tiêu đề dù còn chỗ."
+          root: grammar
+          verdict: open
+          why: Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau.
     - n: 2
-      at: 2026-12-23T09:57:53.952Z
+      at: 2026-12-24T20:29:38.996Z
       shots:
-        edit.1440: b91bb2d31c819b2ffa244987be0f42003863e351136b0c7e0c09ddf7fc1cd974
-        edit.390: 5cd6def27e61c7e6d1f616b06aa96c694905ee08172f1657a238958794d5598c
+        edit.1440: 5a5b0566ecec591f7ac72859eede7cb2501dfbe229a138344e7c9ed54dce31d6
+        edit.390: ac60d8618f67fcb14fab0c20c22b7729505f53777a6bf895ce5a2569f80b7b08
       findings: []

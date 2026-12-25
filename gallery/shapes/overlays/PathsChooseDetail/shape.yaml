@@ -18,13 +18,14 @@ parts:
   checks:
     title: Cách tính là xong kèm các mục
   stages:
-    title: Các chặng với liên kết từng bước (có mũi tên) và nhãn phần
+    title: Các chặng; tên chặng là đầu mục của danh sách bước, mỗi bước là một hàng mở được, ghi phần nó
+      dẫn tới
   choose-button:
     title: nút Chọn lộ trình
   sign-in-choose-button:
     title: nút Đăng nhập để chọn, mở hộp đăng nhập rồi trở lại đúng lộ trình này
   current-badge:
-    title: nhãn Đang theo
+    title: nhãn Đang theo cạnh tên lộ trình, không có chân hộp thoại
   refusal:
     title: cảnh báo lưu không thành
 shapes:
@@ -52,11 +53,11 @@ shapes:
     title: Lộ trình đang theo
     has:
       - title
+      - current-badge
       - close
       - pitch
       - checks
       - stages
-      - current-badge
     data: paths/paths-choose-detail-current
   refused:
     title: Lưu lựa chọn không thành
@@ -70,32 +71,51 @@ shapes:
       - choose-button
     data: paths/paths-choose-detail-refused
 considered:
-  - {
-      option: Nhắc lại đích của lộ trình trong hộp thoại,
-      chosen: false,
-      why: "Người học vừa đọc đích trên thẻ, và các mục tính là xong đã gồm đủ",
-    }
+  - option: Nhắc lại đích của lộ trình trong hộp thoại
+    chosen: false
+    why: Người học vừa đọc đích trên thẻ, và các mục tính là xong đã gồm đủ
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:17.814Z
+      at: 2026-12-24T12:22:05.157Z
       shots:
-        choosable.1440: 7a6a22363c18aa1085c1553160cb1be60191231b575d708ab923c04f500240f5
-        choosable.390: bfc333c0ff8aa6b1f1599b2b55216c73836bc3d2ed29a26d847ff68fc390afd0
-        current.1440: e54b5da28affa09c026dd909d5f73945457fc8805bb2b89fc6d1ab1bda9aac92
-        current.390: 1cf64dac24bdff5b58e3826cc9382181c73c3eaa2b48a32d94cfdc2b623d0c8d
-        refused.1440: 50c5ad0fc56846d29516d60e8429a6208ad914e64db24907f31574cd64087914
-        refused.390: bcc0fdb5965fac62a35eea89b47626011484cf41500186bf9767ac04cdc9fc98
-      findings: []
+        choosable.1440: 6d4a6c4354d4af622d39c2f9720a10c922a3981b7668929199b2c4f8a8b3107b
+        choosable.390: 9bc86e4f9ae4fec7a1345dda177c1ea3bcfcfc5009218e396a17ad9135568ec0
+        guest.1440: 7f8d24008f9b927a1fdb2ced3e2f8eb57dc351f7546a2dbfc2bd3e741ab015a4
+        guest.390: edf5704b6d6b737bf6d05cf5fdf4d7db3ba595fbc809630b667be2d505f4b926
+        current.1440: b628735e5f04e48237da9f564634f84e3fa06a1653856f66ce82f8634cb71ecb
+        current.390: 68e6a359467e5b091d3d75c603ba660d717e785062a369179ad40c612cfad258
+        refused.1440: 19dc5cd46c27fb55907f3f185d01224e2527c03a0507ae60b578543ebb8ce0e0
+        refused.390: a144824e0575d437c26f129470b4d2f6e86cd35fce987d368354e97616a3202c
+      findings:
+        - shape: choosable
+          law: content.md
+          says: 'Bản tiếng Anh: "How done is counted" không phải câu người ta nói.'
+          root: page
+          verdict: fixed
     - n: 2
-      at: 2026-12-23T09:57:37.962Z
+      at: 2026-12-24T20:27:39.523Z
       shots:
-        choosable.1440: f9c8cf63bf4de63f9cd4ec9ab87ce3fe327fa742ec10d298992b5a6c90b011fe
-        choosable.390: 8ece9636b988e2136f0fbb91beeeb499663b9cf05205b8e9fcdcdc1dc5147bf5
-        current.1440: 77e141438a566eefce2b0e9caaed3b5b62b969c1bfca007d57c50abe0bb0af77
-        current.390: 4af0b3450fcde65e2286ac61eca5e3abc4e96cde7937fd471bb846b0bdd7a984
-        refused.1440: aa256084a7de40d4872016762928ea546e208e29526a2a8d391e8584194834b1
-        refused.390: 0d2cc4e384194b161494729fcdb560d0411364b0629d069fc95875e3a9281a7b
+        choosable.1440: 8367c56a5164421adcbe239286ea410d8e476cd4295d450584f1f0cc1b3e0003
+        choosable.390: ca736df3d0e09fa89f4e728d1bbae28b9e4a6e1a3eb8c9acc74ce33ff258de08
+        guest.1440: 029398cdf1acdaa301496d259f1b2a85de357ed74b44ef566c7d8d581806ddf9
+        guest.390: 871274b375c0525a04928e40e9c1dc96a2f649d344ae5f48aab2e7e02b37c582
+        current.1440: 15685c46d50cf4fef3f0b16d5ad1aa839189f80bfe0db7f26af8e591511cafe0
+        current.390: 8d79d0ee963724e931b97582a9ef9ba826806f5dcf75ca6754a34e2c0a3582fd
+        refused.1440: d077b21c0abe13e6fb03ac2a3e5212299e27869b0dd0e33700c388a13abbcf19
+        refused.390: 8797f8237d2020e3724d5194c74b692c905672ef93f6a5c4929c35ffdfbea3a2
+      findings: []
+    - n: 3
+      at: 2026-12-24T21:51:44.037Z
+      shots:
+        choosable.1440: e5b330f2fd873f88ecadb45a3abdf3352a785bbffc19c384576e19ade127376b
+        choosable.390: ca736df3d0e09fa89f4e728d1bbae28b9e4a6e1a3eb8c9acc74ce33ff258de08
+        guest.1440: 23e4fc0897037b68d3ba8918cbda73e70a670dfa376c59b478b01e1ecf38d0b3
+        guest.390: 871274b375c0525a04928e40e9c1dc96a2f649d344ae5f48aab2e7e02b37c582
+        current.1440: 8add51d40eac93e3d3289a187d58b4367e3db4c5450790c6fefc6204fd8c5780
+        current.390: 8d79d0ee963724e931b97582a9ef9ba826806f5dcf75ca6754a34e2c0a3582fd
+        refused.1440: cf15217bd6aeaa34fbaa7810075111a27d8baf00926ddc0ffab819a9490bd1ab
+        refused.390: 8797f8237d2020e3724d5194c74b692c905672ef93f6a5c4929c35ffdfbea3a2
       findings: []

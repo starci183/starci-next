@@ -62,7 +62,10 @@
             "returnNote": null,
             "returnCount": 0,
             "projectId": null,
-            "signature": null,
+            "signature": {
+              "role": "TEACHER",
+              "signedAt": "2026-12-21T03:00:00.000Z"
+            },
             "updatedAt": "2026-12-21T03:00:00.000Z"
           },
           "history": [
@@ -72,6 +75,14 @@
               "at": "2026-12-20T02:00:00.000Z",
               "fromState": "ai-graded",
               "toState": "pending-review",
+              "note": null
+            },
+            {
+              "action": "approve",
+              "actorRole": "TEACHER",
+              "at": "2026-12-21T03:00:00.000Z",
+              "fromState": "pending-review",
+              "toState": "verified",
               "note": null
             }
           ]

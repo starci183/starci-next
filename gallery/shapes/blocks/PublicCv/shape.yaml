@@ -5,25 +5,20 @@ area: cv
 source: fe/apps/app/src/components/blocks/PublicCv
 at: /cv/{slug}
 parts:
-  topbar:
-    title: "Thanh trên: logo StarCi Next, nút đổi ngôn ngữ, nút Đăng nhập"
-    actions:
-      - Đổi ngôn ngữ
-      - Đăng nhập
   owner:
-    title: "Chủ CV: ảnh, tên, số dòng, nút Chia sẻ CV"
+    title: "Đầu trang: ảnh, tên chủ CV, nút Chia sẻ CV"
     actions:
       - Chia sẻ CV
-  figures:
-    title: Số liệu theo nguồn
   lines:
     title: Các dòng đã ký, mỗi dòng nút Xác minh kèm mã
     actions:
       - Xác minh
   source-tabs:
-    title: Tab lọc nguồn
+    title: Tab lọc nguồn, khi các dòng đến từ hai nguồn trở lên
     actions:
       - Lọc theo nguồn
+    was:
+      - figures
   show-more:
     title: Nút Xem thêm số dòng còn lại
     actions:
@@ -36,13 +31,16 @@ parts:
     title: "Chân trang: lời giải mã xác minh, liên kết tạo CV"
     actions:
       - Tạo CV của bạn
+  topbar:
+    title: "Thanh trên"
+    why: "Thanh này do PublicLayout vẽ, không phải khối này; nút đổi ngôn ngữ và Đăng nhập nằm trong bản ghi của PublicLayout"
+    place: omitted
 shapes:
   few-lines:
     title: Ít dòng
     has:
-      - topbar
       - owner
-      - figures
+      - source-tabs
       - lines
       - why
       - foot
@@ -52,7 +50,6 @@ shapes:
   many-lines:
     title: Nhiều dòng
     has:
-      - topbar
       - owner
       - source-tabs
       - lines
@@ -64,61 +61,128 @@ shapes:
   no-lines:
     title: Chưa có dòng
     has:
-      - topbar
       - owner
       - no-lines
-      - why
       - foot
     at: /cv/an
     data: cv/public-cv-no-lines
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:52.306Z
+      at: 2026-12-24T05:40:18.992Z
       shots:
-        few-lines.1440: a01fb823179470061687545a55c4b581917220520cb8112c36ebc4c852bf1cb9
-        few-lines.390: 2e58e5b163671b5251822d5758ed5aefebb3b3df9604554465356c0b14437579
-        many-lines.1440: 4a08cd5cd78e4fb5fb70654e899da06bce867eaf90ddd27d4141604bdcc882d0
-        many-lines.390: f9b5515e135ef942400f180ca2d4520907b826e7267582df5738c2a68cfebe08
-        no-lines.1440: 8fed5652a8305541b30660df8c451de4ef2e315c22007f0d2dad0faaad2be522
-        no-lines.390: 646ee3f7e089af3199d98f343d8853b9bd91cbb29102ead4a4f3c5d5e3f77141
-      findings: []
-    - n: 2
-      at: 2026-12-23T04:56:46.922Z
-      shots:
-        few-lines.1440: a01fb823179470061687545a55c4b581917220520cb8112c36ebc4c852bf1cb9
-        few-lines.390: 2e58e5b163671b5251822d5758ed5aefebb3b3df9604554465356c0b14437579
-        many-lines.1440: 4a08cd5cd78e4fb5fb70654e899da06bce867eaf90ddd27d4141604bdcc882d0
-        many-lines.390: 82b243026d9ccda69115fb8827b8ecb965f1a52bd346f32ff9538f3a084b95d8
-        no-lines.1440: 8fed5652a8305541b30660df8c451de4ef2e315c22007f0d2dad0faaad2be522
-        no-lines.390: 646ee3f7e089af3199d98f343d8853b9bd91cbb29102ead4a4f3c5d5e3f77141
+        few-lines.1440: e4c4b6fb1fc49294e7cfdc7e959c779935b7ce472fba5eda3ad211e1ef092db9
+        few-lines.390: 2d049af56cf27e17618049a0dd0ff9cf788aa96339eb6d366a6c14959b45604d
+        many-lines.1440: 221b2ced21b78d469e1ba318da78cd4fe8805cff08f8f974cdad0095e406063b
+        many-lines.390: a25fcd7d87eb446ca498592ffc273de6cec552790c9d90bfbe6a22b7141c50ab
+        no-lines.1440: 6e002e729fef3a4a9cbb4c8190e2f7c1ade9cdf71ef9a38740bbd783bcac4add
+        no-lines.390: 415e854bc97bf366f21b03a7fc35f9c6c9c005af777a6cbb30d97d0f50f39017
       findings:
-        - shape: many-lines
-          law: LAYOUT-7
-          says: Số dòng theo nguồn được nói hai lần, ở dải số liệu và ở tab lọc ngay dưới; nay CV có tab thì
-            không vẽ dải số liệu.
+        - shape: few-lines
+          law: LAYOUT-8
+          says: Ở 1440 trang trải rộng 1216px trong khi mỗi dòng CV chỉ dài chừng một phần ba; nửa phải của
+            khung trắng để trống, nút Chia sẻ CV rơi xuống dưới tên. Trang chỉ gồm hàng và sự kiện
+            để đọc thì dùng bề rộng đọc, như trang xác minh mà từng dòng dẫn tới.
+          root: page
+          verdict: fixed
+        - shape: few-lines
+          law: FONT-7a
+          says: Trong mỗi hàng, dòng "Thầy ký 20/12/2026" đậm hơn cả tên dòng CV phía trên (1440 và 390), nên
+            mắt đọc ngày ký trước nội dung. Tên hàng là chữ chính; ngày ký là chữ phụ, cỡ 14 màu
+            nhạt.
+          root: page
+          verdict: fixed
+        - shape: few-lines
+          law: contexts/ui/content.md
+          says: Chú thích dưới danh sách gọi bằng chứng là "CI đã chứng thực", còn trang Hồ sơ, Kinh nghiệm và
+            trang xác minh gọi là "CI được GitHub xác nhận" (1440 và 390). Một bằng chứng chỉ có một
+            tên, và nhà tuyển dụng cần tên dễ hiểu hơn.
+          root: page
+          verdict: fixed
+        - shape: few-lines
+          law: contexts/grammars/core/look.md
+          says: Nút đổi ngôn ngữ trên thanh trên có nền xám tròn (1440 và 390), còn cùng nút đó trên thanh
+            trên của ứng dụng thì không nền. Nút chỉ có biểu tượng trong thanh không mang nền hay
+            viền; thanh công khai đang được ghép tay thay vì dùng TopBar.
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-24T10:57:16.972Z
+      shots:
+        few-lines.1440: 2e27d95e299988a2f72d85b9268a4f2a08559b1007b810078433edff0b60efaa
+        few-lines.390: 050d82ec3ad888bb6463a79322dadb45d50d097406f24a22858977adb7352ff5
+        many-lines.1440: d452dc8cb2bd5cf2b21a5c8d632812bfe80ef4f16438239d474fc76ecfbf5391
+        many-lines.390: 3f8bc58c8f7640e5420b13753e5e8c48b10a4851e19249cc9a08f7c3aeaf1d83
+        no-lines.1440: 059014aaff79900ac107296f71d51c89a5e1e7ad6b3eb367438c44a543f97b04
+        no-lines.390: 3647f635203770eac830136ceaf13dadbecaf635ffa6bee43156867ecd3e99fc
+      findings:
+        - shape: few-lines
+          law: contexts/ui/components/page-header.md
+          says: 'Trang không có dải tiêu đề: tên là một hàng tự dựng cỡ 18, ảnh và "Chia sẻ CV" đứng giữa khối
+            ba dòng, thân trang bắt đầu quá thấp.'
+          root: page
+          verdict: fixed
+        - shape: few-lines
+          law: contexts/ui/components/list-table.md
+          says: Nút xác minh đặt tay trong phần chi tiết của hàng, mỗi hàng thành bốn tầng với nửa phải trống.
+          root: page
+          verdict: fixed
+        - shape: few-lines
+          law: content.md
+          says: 'Ngày viết ba kiểu trong một sản phẩm: "20/12/2026", "12 thg 12, 2026", "21/12/26".'
+          root: page
+          verdict: fixed
+        - shape: no-lines
+          law: content.md
+          says: Không có dòng nào mà trang vẫn nói mỗi dòng có mã xác minh và mời đọc vì sao tin được CV.
           root: page
           verdict: fixed
     - n: 3
-      at: 2026-12-23T05:44:03.157Z
+      at: 2026-12-24T12:22:38.435Z
       shots:
-        few-lines.1440: a01fb823179470061687545a55c4b581917220520cb8112c36ebc4c852bf1cb9
-        few-lines.390: 2e58e5b163671b5251822d5758ed5aefebb3b3df9604554465356c0b14437579
-        many-lines.1440: 1f98f55608dfc85c34ad9704037e359a66c57fd3c1078b3f431949e8a52e4ce2
-        many-lines.390: 3c589e42768f179074deefd8c77173771e8fe13d841d21a45018d301a4afd3e4
-        no-lines.1440: 8fed5652a8305541b30660df8c451de4ef2e315c22007f0d2dad0faaad2be522
-        no-lines.390: 646ee3f7e089af3199d98f343d8853b9bd91cbb29102ead4a4f3c5d5e3f77141
-      findings: []
+        few-lines.1440: e42c9a8064b7417547a3bca8bff2ceebe9e78d619d8a6558e8abdbb8a192498f
+        few-lines.390: 9499e1005bbd1b49b60d017b00e8cdbc616504183ce127407f09c545b144bf5f
+        many-lines.1440: 50432fcce5349cb30308c26f74827570717ebba29493c47d96193e720528baca
+        many-lines.390: 50e8b212d3fe68607be3140a903a6ee4c0c7d5a5e74feac5d67cb0d2ef5caf6f
+        no-lines.1440: e821cd6805ace8e3f1d5016a26ef593521551e65a0bba64c236ccfed45c695a5
+        no-lines.390: 5ee234ed11abff8c5e2bcb9e30b390485195e621ef272df9bde81268ec4c3e23
+      findings:
+        - shape: many-lines
+          law: content.md
+          says: 'Bản tiếng Anh: chữ ký của thầy viết hai kiểu, một kiểu bỏ lửng chữ "Teacher".'
+          root: page
+          verdict: fixed
+        - shape: few-lines
+          law: PROJECT-GALLERY-12
+          says: "Phần ghi trong hồ sơ không khớp ảnh: thiếu tab nguồn, thừa con số."
+          root: page
+          verdict: fixed
+        - shape: many-lines
+          law: PROJECT-GALLERY-12
+          says: Dữ liệu mẫu trả tiếng Việt cho người đọc tiếng Anh, và ảnh chia sẻ đếm 12 dòng trên CV có 3.
+          root: page
+          verdict: fixed
+        - shape: many-lines
+          law: HIERARCHY-6
+          says: Nút mang cả mã xác minh nên rộng 240 và nổi hơn thành tích.
+          root: page
+          verdict: kept
+          why: Mã là thứ phân biệt nút của các dòng; Grammar chưa cho nút của hàng một tên đọc riêng.
+        - shape: many-lines
+          law: PROJECT-GALLERY-11
+          says: Lời mời tạo CV ở cuối là chữ đen, không có dấu hiệu bấm được.
+          root: page
+          verdict: fixed
     - n: 4
-      at: 2026-12-23T09:57:50.297Z
+      at: 2026-12-24T20:30:46.565Z
       shots:
-        few-lines.1440: 81b8e39ce9d4befc6597a47bfc92599dd9faf071459bfad40d1fe435da29444c
-        few-lines.390: 7ae3c963a75f4bd24481aa2f02e36560b92e8ec5c11f1c96be027fbbbc6acdc1
-        many-lines.1440: db6dd47a3dba2aea1e76c748f863ff90d9b14f82bf76f452df7bb4ce46e5307b
-        many-lines.390: f0c83677933e99024e76cb1ec1ee8446a5f968b53e38916cbe7197fba25de2ad
-        no-lines.1440: 82b91ca9b6be4e45d9e27bf47e07a436bead04a53d39b624a8ea12b90efce617
-        no-lines.390: f29f2754ec3191f00f8858304971be8db0b3b6ce06ea97c90550167af3e8bfb9
+        few-lines.1440: 009d278de5aac0b34a947f7a2f74f5285403dcfa5c4527dbb65bf8e074b24ef5
+        few-lines.390: 1f3b88aa871c626182564e654f450e1546709ed25ed834b7e12bac1c4ea55396
+        many-lines.1440: b69db1d0c896d8c25de52d2e3c889ca34cbd695679361e45a2cc14aaf6bed37e
+        many-lines.390: 2e8f818f9b07dd2feb809eeae2b5f002d57de3503ff02f0b6bbe09e5acd720aa
+        no-lines.1440: fb181fc14cf15a3e529c5497bd6718fb5a24124a64bcd6262c97218f10645318
+        no-lines.390: d561210a98fc37951bb25b48486415f1b27d49b705f0691927ea74330d88c922
       findings: []

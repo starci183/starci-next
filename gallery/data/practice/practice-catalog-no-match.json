@@ -19,7 +19,7 @@
           {
             "patternId": "b",
             "title": "Hai con trỏ",
-            "problemCount": 4,
+            "problemCount": 3,
             "acceptedCount": 1,
             "intro": "Hai chỉ số đi từ hai đầu hoặc cùng chiều."
           },
@@ -37,11 +37,11 @@
       "data": {
         "practiceNext": {
           "next": {
-            "slug": "two-sum",
-            "title": "Hai số có tổng cho trước",
+            "slug": "maximum-subarray",
+            "title": "Đoạn con có tổng lớn nhất",
             "patternId": "a",
             "patternTitle": "Mảng",
-            "position": 1,
+            "position": 4,
             "patternProblemCount": 5
           },
           "resume": {
@@ -49,9 +49,9 @@
             "title": "Chứa nhiều nước nhất",
             "patternId": "b",
             "patternTitle": "Hai con trỏ",
-            "attempts": 2,
+            "attempts": 1,
             "lastVerdict": "wrong-answer",
-            "failedTestIndex": 4
+            "failedTestIndex": 1
           }
         }
       }

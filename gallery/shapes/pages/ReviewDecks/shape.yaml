@@ -61,8 +61,8 @@ considered:
     chosen: true
     why: Chủ dự án đã duyệt cả bảng; mã đi đúng bản vẽ
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:30.673Z
@@ -94,3 +94,19 @@ review:
         empty.1440: 02ed15c64f834efef74a497c1026d20f30142f60dfa97185aaf8ab1d120e4407
         empty.390: 32462a73f14f1070793652056a9b64f9926d453cd9d6cd550bf28025a1c87323
       findings: []
+    - n: 4
+      at: 2026-12-24T05:41:22.938Z
+      shots:
+        list.1440: 7d99697104e1932adf59ae10a1923ad831b637c0592f7a23d85961b31a51b6f1
+        list.390: d6686eb1cb2d9d75a0613718de90cc4f814bc0c857cb453f0a88ed05faf9098c
+        empty.1440: be5e6ef866e2fc9da05164eb35716ffa5f55971a3b4812fa2d0634aa6f1903bf
+        empty.390: e067c25a401c0f8977831e83bcb69c2542a8ea6af7a1b8543a3ce8ab120e408b
+      findings:
+        - shape: list
+          law: contexts/ui/components/list-table.md
+          says: Ở 1440 ô "Mọi lộ trình" rớt xuống một hàng riêng bên trái, dưới dãy tab, dù bên phải dãy
+            tab còn trống 190px. Tab và ô chọn của một danh sách là một hàng; trang đang bọc hai thứ trong
+            một Cluster riêng nên hàng lọc của Grammar không xếp được.
+          root: page
+          verdict: fixed
+          why: "Trang đã dùng hàng lọc của Grammar; phần còn lại gốc ở Grammar, ô chọn vẫn rớt dòng ở 1440. Đã sửa ở 8e49fc29a cho bản 1.0.32; chụp lại trên Grammar 0.64.127 ngày 25/12, người đọc độc lập thấy đã hết."

@@ -57,18 +57,23 @@ considered:
     why: Không có thành phần riêng của ứng dụng lặp lại thứ Grammar đã có; chỗ Grammar chưa có được ghi
       cần Grammar
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T04:56:37.993Z
+      at: 2026-12-24T12:25:16.860Z
       shots:
-        plans.1440: 6911263bac4f1cb5af20a307bc21dbab408af3923e682a30ebcf456339b553fc
-        plans.390: ae029bf8dc130461e6c2d69f4f4092a9df89a060f27b831fc92a8317419ea3c1
-      findings: []
+        plans.1440: 0436284a3f079b15fa3a6c179450e7c2d097df280c93ad266ef20bb6cf970eff
+        plans.390: 36d34226be347496ec29e956568edc278a540e87aa88142ceced4a3a0b50f206
+      findings:
+        - shape: plans
+          law: content.md
+          says: '"phần 1", "phần 2 đến 4" không khớp danh mục, nơi các nhóm có tên.'
+          root: page
+          verdict: fixed
     - n: 2
-      at: 2026-12-23T09:57:40.716Z
+      at: 2026-12-24T20:29:26.278Z
       shots:
-        plans.1440: a85186f70a865c2963770884b674367dea2a049ce198ee681d59c3f2bc9d334f
-        plans.390: 092c4edfbd1764ba7a9609e3712e08ee782899fc9688f0e3be763777dd8da7bd
+        plans.1440: 8ebf9adcc180bd69a7e8cf7a88ce4e99e9cbe0b0f30d2967cf619cbd27ba0477
+        plans.390: 03f2130c6366c65b45d2e43a8bb54c3264ac82cc967cf9da474364b9bc4cca11
       findings: []

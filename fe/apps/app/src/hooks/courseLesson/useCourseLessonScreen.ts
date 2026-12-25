@@ -40,6 +40,7 @@ const lessonScreenLabelsOf = (input: LessonLabelsInput): CourseLessonScreen["pro
         signIn: shell.signIn,
         forbidden: isGuest ? shell.forbiddenGuest : shell.forbiddenPremium,
         dismiss: shell.hintFailure.dismiss,
+        nextLesson: shell.nextLesson,
         intro: pages.intro.labels,
         pattern: pages.pattern.labels,
         architecture: pages.architecture.labels,

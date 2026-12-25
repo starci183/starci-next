@@ -51,8 +51,8 @@ shapes:
     data: app/landing-error-page-broken
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:23.191Z
@@ -71,5 +71,11 @@ review:
       shots:
         broken.1440: af5610c74310d94c17c830aaa2a627a95943ef3623fb6be281b9aceeff5ae3a1
         broken.390: b22d827aa136242e2c3ad52fd7920ed161874430bacddd0412c4efa8ac178a9c
+      findings: []
+    - n: 4
+      at: 2026-12-24T20:29:15.584Z
+      shots:
+        broken.1440: e42b4ea10bfa04e596839e0a580715fd6d3e2dd78ec447b10bf5693222480209
+        broken.390: 0e9faec6e4bfce1d436302d0cd255fc6365ed2d7dae88400c70f3423ca360466
       findings: []
 app: landing

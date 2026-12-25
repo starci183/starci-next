@@ -6,9 +6,9 @@ source: fe/apps/app/src/app/[locale]/(pages)/(app)/premium/result/page.tsx
 at: /premium/result
 parts:
   header:
-    title: Đơn nào, gói gì, trạng thái
-    shows: Premium / Đơn <mã>, tên trang, gói · trạng thái. Không có đơn thì chỉ có Premium và tên trang.
-    why: Nói rõ đơn nào đang ở trạng thái nào.
+    title: Đơn nào
+    shows: Premium / Đơn <mã>, tên trang. Không có đơn thì chỉ có Premium và tên trang.
+    why: Nói rõ đang xem đơn nào; gói và trạng thái nằm ở thông báo và bảng thông tin đơn.
     place: frame
     actions:
       - Về Premium
@@ -19,7 +19,8 @@ parts:
     place: open
   action:
     title: Nút đi tiếp
-    shows: Mở Dự án, Thử lại, Tạo đơn mới hoặc Về trang Học.
+    shows: Mở Dự án, Thử lại, Tạo đơn mới hoặc Về trang Học; đơn đã xong hay không thành thì nút nằm
+      trong thông báo.
     why: Đúng một nút theo trạng thái.
     place: open
     actions:
@@ -58,57 +59,64 @@ considered:
     chosen: true
     why: Không có thành phần riêng của ứng dụng lặp lại thứ Grammar đã có; chỗ Grammar chưa có được ghi
       cần Grammar
+  - option: Báo Premium đã mở bằng thông báo trống ở giữa trang.
+    chosen: false
+    why: "Trả tiền xong là một kết quả, không phải chỗ trống: contexts/ui/components/empty-state.md chỉ
+      nói về chỗ trống. Kết quả trong trang là Alert báo thành công kèm nút Mở Dự án
+      (contexts/ui/situations.md); điều phối chốt 2026-12-24."
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T16:59:24.462Z
+      at: 2026-12-24T05:49:56.972Z
       shots:
-        result.1440: 6941d02b03669ffa108d9ff008e7a5f84530ec5a383dd2e76ac03a78bfdc1d95
-        result.390: b088e62c48a21f5c4207ebf783cd07d1a754b7fdd8e5054213cc008908992504
+        result.1440: f9358013edc52ce961081ce501df6984545c2dd5c943fb5d8721cfad8943ca57
+        result.390: 688feb9563e27d534aad943cebaaf1c1ac4a93fd75d511675bd80a1ed9d91ee0
       findings:
         - shape: result
-          law: contexts/ui/composition.md
-          says: Nút Mở Projects lệch mép trái so với câu chúc đứng giữa; đã đưa vào trong thông báo.
+          law: contexts/ui/situations.md
+          says: Tin trả tiền xong, Premium đã mở, vẽ bằng thông báo trống ở giữa trang với biểu tượng xám
+            (1440 và 390), là hình của chỗ chưa có gì. Một kết quả trong trang là Alert báo thành
+            công, kèm nút Mở Dự án.
           root: page
           verdict: fixed
     - n: 2
-      at: 2026-12-22T18:24:27.640Z
+      at: 2026-12-24T11:00:24.440Z
       shots:
-        result.1440: f5c3ed29c94b062bf12954fb0eecf986eb8f84c17851bb4f20b3eaa6e7473311
-        result.390: 48da0ced01861db395fec599394be4e4cbc7d1eb852f208a12254a6cec22871d
-      findings:
-        - shape: result
-          law: contexts/ui/content.md
-          says: Đầu trang ghi chưa có Premium và Projects bị khoá trong khi đơn báo Premium đã mở; sửa ở vòng
-            2 (mẫu có Premium).
-          root: page
-          verdict: open
+        result.1440: 4a5b5c015219fbb0bd5e5a6bff00a331ff71018468221b941c1146b6832ff96c
+        result.390: 1dfdabdfe22a46036abb50304863268c127d538aa5289cd0f8e0b3a2e0771fd5
+      findings: []
     - n: 3
-      at: 2026-12-22T19:03:07.831Z
+      at: 2026-12-24T12:25:05.840Z
       shots:
-        result.1440: 785a9158adc3908e48d96d9d9f3c8a5e39407ef01086a4e2b6ec43f549ce9289
-        result.390: 916180d9de02eb9031678b1796481c6b06ebee887c8ee7a41a7780a546a527d9
+        result.1440: 9dcebde73ac43c16fdbe53c0003de4d556a1cfe936d817daa19b53c8d3b37852
+        result.390: 1dfdabdfe22a46036abb50304863268c127d538aa5289cd0f8e0b3a2e0771fd5
       findings:
         - shape: result
-          law: contexts/ui/content.md
-          says: Đầu trang nay ghi Premium, không còn trái với đơn.
+          law: content.md
+          says: '"phần 1", "phần 2 đến 4" không khớp danh mục, nơi các nhóm có tên.'
           root: page
           verdict: fixed
         - shape: result
-          law: contexts/ui/content.md
-          says: Nút và câu chúc gọi là Projects trong khi menu gọi là Dự án; sửa ở vòng 3.
+          law: content.md
+          says: 'Bản tiếng Anh: "Premium is open" thay vì đang dùng được.'
           root: page
-          verdict: open
+          verdict: fixed
+        - shape: result
+          law: PROJECT-GALLERY-12
+          says: Chữ của phần trong hồ sơ tả thứ ảnh không có.
+          root: page
+          verdict: fixed
     - n: 4
-      at: 2026-12-23T09:59:50.033Z
+      at: 2026-12-24T20:30:52.860Z
       shots:
-        result.1440: fd643792a322fe282769ff0fe8721f64dc363449c413001fe6351637898b12da
-        result.390: ee2b94ebc4ca487106c684a6922a94b264f9d5e91797c7c945998a2f07b6f868
+        result.1440: 286673f17196b2ec4974c94baa50b7e4407a0daf662bb674f1d21a506d8e44df
+        result.390: 1bfe4d4d56bb3cc8651c6a17489ffa4afe7be31c1aa0ca1f25d4ee01b0e5a4a4
       findings:
         - shape: result
-          law: "contexts/ui/content.md"
-          says: "Nút và câu chúc gọi là Projects trong khi menu gọi là Dự án; sửa ở vòng 3."
-          root: page
-          verdict: fixed
+          law: contexts/ui/components/button.md
+          says: 'Nút mở trang khác không có mũi tên cuối, trong khi nút cạnh nó hoặc ở hình khác có.'
+          root: grammar
+          verdict: open
+          why: Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau.

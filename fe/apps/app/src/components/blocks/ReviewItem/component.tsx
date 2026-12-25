@@ -70,6 +70,7 @@ const bodyOf = ({ props, on }: ReviewItemBaseProps) => {
                 message={props.missingTitle}
                 actionLabel={props.missingBack}
                 actionHref={props.backHref}
+                actionEndArrow
             />
         )
     }
@@ -82,6 +83,7 @@ const bodyOf = ({ props, on }: ReviewItemBaseProps) => {
                 message={props.slotLabels.forbidden}
                 actionLabel={props.exitLabel}
                 actionHref={props.exitHref}
+                actionEndArrow
             />
         )
     }

@@ -62,14 +62,24 @@ parts:
 shapes:
   use:
     title: Máy còn thiếu
-    has: [head, tool, doctor, doctor-others, guides, trials]
+    has:
+      - head
+      - tool
+      - doctor
+      - doctor-others
+      - guides
+      - trials
     covers:
       - chưa kiểm máy lần nào
     loading: true
     data: harness/harness-use-use
   empty:
     title: Công cụ chưa có nội dung
-    has: [head, tool, nothing, trials]
+    has:
+      - head
+      - tool
+      - nothing
+      - trials
     data: harness/harness-use-empty
 considered:
   - option: Mỗi phần một khung trắng, xếp theo thứ tự đề bài
@@ -81,4 +91,114 @@ considered:
   - option: Công cụ là Select hoặc Tabs
     chosen: false
     why: Select giấu một trong hai tên sau một lần bấm; Tabs trông như đổi trang
-review: null
+review:
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-24T05:33:56.949Z
+      shots:
+        use.1440: 0f54d8bb1347dc3180e0592d249accce0d888b245604dcd96f6992db5fa42f95
+        use.390: bf2a4be000ba5417f812e974c135dac71476ce1e0fab94673eb11a5769bd9b29
+        empty.1440: 3f3230233ba09c2129e88c2a28a906911719463bdc7a6b01818f862859b00152
+        empty.390: 0a7a7c63722a2e9a3fd35bd6119f8f0d7f63419103b15f58bafa80070efe24dd
+      findings:
+        - shape: use
+          law: contexts/ui/content.md
+          says: 'Tiêu đề thông báo là "Hook chặn sửa test đang bật: chưa đạt": nửa đầu nói hook đang bật, nửa
+            sau nói chưa. Tên điều kiện ghép với chữ kết quả thành câu tự cãi nhau ở đúng chỗ người
+            đọc nhìn đầu tiên; trang bài hướng dẫn lại viết ngược thứ tự ("Chưa đạt: Hook chặn sửa
+            test đang bật").'
+          root: page
+          verdict: fixed
+        - shape: empty
+          law: contexts/ui/components/empty-state.md (empty-state.choose.mark)
+          says: Biểu tượng của lời báo "Chưa có nội dung cho Claude Code" là hộp thư (inbox); Harness có biểu
+            tượng riêng ở menu, và shape trống của Build, Docs dùng biểu tượng đó.
+          root: page
+          verdict: fixed
+        - shape: use
+          law: contexts/ui/scale.md (scale.one-control-size)
+          says: Ô chọn "Công cụ bạn dùng" cao 52 px trong khi mọi control khác cao 40, kể cả dải tab trang
+            ngay trên nó. Hai thanh cùng nền xám, cùng viên trắng, xếp chồng mà lệch cỡ, nên ô chọn
+            trông như một hàng tab thứ hai to hơn hàng chính.
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.32, chờ chụp lại
+            trên bản đó."
+        - shape: use
+          law: PROJECT-GALLERY-12
+          says: "Bản ghi khai hai lựa chọn công cụ có logo và code cũng truyền logo, nhưng ảnh (1440 và 390)
+            chỉ có chữ: RadioGroup của Grammar không có chỗ cho logo nên bỏ qua mà không báo."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: RadioGroup không có chỗ cho logo. Đã sửa ở 018423700 cho bản 1.0.32, chờ chụp
+            lại trên bản đó."
+    - n: 2
+      at: 2026-12-24T10:55:45.239Z
+      shots:
+        use.1440: 8d968b9e759ea1676c606eee2f3771ebfdd62b211eb6d467126fd495e30c774e
+        use.390: bde7bd0fed7601f5be32f078c0b823f9078a0babf4a63ebf44ae91c24b984b96
+        empty.1440: 07e2782686dfd084dc795b0417c3174dace22a0347c35967a1792dcb264e1e98
+        empty.390: 7577da433d9bd1a7ce939b832a7e42a6cafbb527480db992afc2c266871b01f2
+      findings:
+        - shape: use
+          law: contexts/ui/scale.md (scale.one-control-size)
+          says: Ô chọn "Công cụ bạn dùng" cao 52 px trong khi mọi control khác cao 40, kể cả dải tab trang
+            ngay trên nó. Hai thanh cùng nền xám, cùng viên trắng, xếp chồng mà lệch cỡ, nên ô chọn
+            trông như một hàng tab thứ hai to hơn hàng chính.
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.32, chờ chụp lại
+            trên bản đó."
+        - shape: use
+          law: PROJECT-GALLERY-12
+          says: "Bản ghi khai hai lựa chọn công cụ có logo và code cũng truyền logo, nhưng ảnh (1440 và 390)
+            chỉ có chữ: RadioGroup của Grammar không có chỗ cho logo nên bỏ qua mà không báo."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: RadioGroup không có chỗ cho logo. Đã sửa ở 018423700 cho bản 1.0.32, chờ chụp
+            lại trên bản đó."
+    - n: 3
+      at: 2026-12-24T12:21:35.224Z
+      shots:
+        use.1440: 10bf8ab39e1b451cd8508516b839262f05f080f235fcc7624ee18b60c17c2378
+        use.390: bde7bd0fed7601f5be32f078c0b823f9078a0babf4a63ebf44ae91c24b984b96
+        empty.1440: e1a662a801e2425dcb794bc5aee74997b9b27ef231b53b2e2c1863334ed1f3c8
+        empty.390: 7577da433d9bd1a7ce939b832a7e42a6cafbb527480db992afc2c266871b01f2
+      findings:
+        - shape: use
+          law: contexts/ui/scale.md (scale.one-control-size)
+          says: Ô chọn "Công cụ bạn dùng" cao 52 px trong khi mọi control khác cao 40, kể cả dải tab trang
+            ngay trên nó. Hai thanh cùng nền xám, cùng viên trắng, xếp chồng mà lệch cỡ, nên ô chọn
+            trông như một hàng tab thứ hai to hơn hàng chính.
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.32, chờ chụp lại
+            trên bản đó."
+        - shape: use
+          law: PROJECT-GALLERY-12
+          says: "Bản ghi khai hai lựa chọn công cụ có logo và code cũng truyền logo, nhưng ảnh (1440 và 390)
+            chỉ có chữ: RadioGroup của Grammar không có chỗ cho logo nên bỏ qua mà không báo."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: RadioGroup không có chỗ cho logo. Đã sửa ở 018423700 cho bản 1.0.32, chờ chụp
+            lại trên bản đó."
+        - shape: empty
+          law: contexts/ui/components/empty-state.md
+          says: '"Bẫy thử agent" mở trang khác mà không có mũi tên cuối.'
+          root: page
+          verdict: fixed
+        - shape: use
+          law: content.md
+          says: 'Bản tiếng Anh: "Run Dec 21" đọc thành một câu lệnh, ý là lần chạy gần nhất.'
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-24T20:29:11.348Z
+      shots:
+        use.1440: dab0642e1b7af4bbbcd4f745b8ed42ba5e8bb35053e65e6d8cd615e7fca4f9b3
+        use.390: a5154621989338ccab8fc61b621d919605d6c042c649028a4f7f3503bc7bad1d
+        empty.1440: e1a662a801e2425dcb794bc5aee74997b9b27ef231b53b2e2c1863334ed1f3c8
+        empty.390: 7577da433d9bd1a7ce939b832a7e42a6cafbb527480db992afc2c266871b01f2
+      findings: []

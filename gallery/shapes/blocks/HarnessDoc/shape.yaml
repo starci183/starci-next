@@ -32,8 +32,8 @@ shapes:
     data: harness/harness-doc-article
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T09:57:30.386Z
@@ -52,4 +52,10 @@ review:
       shots:
         article.1440: a6f04ce913d1c6506f7afe9df48e6a45216a2935860086ca47db6ff2a5de66ae
         article.390: 50ec5e31a58f2a0622de802eb2be26ecbdc4e4555bf4497248fdd4f740a0cf72
+      findings: []
+    - n: 3
+      at: 2026-12-24T10:54:06.639Z
+      shots:
+        article.1440: 32fbe5bcb4ed5a5a7c71dc72d834ebedff221de5708c4c39a556421f72a64c0f
+        article.390: aa054926f03c51d84ddc1974f527ed6189a4215d9637a9724a880769dde441ac
       findings: []

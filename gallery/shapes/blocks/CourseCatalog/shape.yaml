@@ -35,7 +35,7 @@ parts:
   empty-glyph:
     title: biểu tượng Essentials
   empty-line:
-    title: dòng Chưa có khóa nào
+    title: dòng Chưa có khóa nào và câu nói vì sao trống, trong lúc chờ làm gì
   back-home:
     title: nút Về trang Học
   lock-glyph:
@@ -98,68 +98,89 @@ shapes:
     data: essentials/course-catalog-guest
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:25.246Z
+      at: 2026-12-24T05:46:22.339Z
       shots:
-        lessons.1440: 0215cfaa8dbc7cc7c0ac1e165b0a6679da9b580195196ac76e661056271473d0
-        lessons.390: a8df2a1f3b30f55d010d714d55e8f136626022443c9852a9e9f3200ab5d76d4a
-        no-match.1440: 619761775fa07bbd94754d29e289d8548cd3d58e9b2569109e418f08f2476d45
-        no-match.390: 65f23d02a262a7f477e69a8f2ba454b0637572c44cbec5443e6cc658b56815cd
-        map.1440: 597d2e77fa3590624b99c890cd8bc50e5248f127fea659b71bbb752ac05cc3ed
-        map.390: edcd5aed4e0c54b4b27f4ba8d4133d8947fc8bb104a5f9cd0337c54311abf459
-        none.1440: 97ade362c6fc94d463cf5633acc506681a88972b5af9db23e3fe9dda3ac61d22
-        none.390: c8a37ad6e1f441dd615155aeba9159554b8afab6983c0e6704623a46a625d7d9
-        guest.1440: 5c7fe39deeb61a78a7c398e4ac26cb38dacf749536e0a712d1e6eb99f0b1c800
-        guest.390: d5d32d5e5dd6cef6456425dd16afbebd1f093879ef935006a72072ab6e056786
-      findings:
-        - shape: map
-          law: Tabs
-          says: Ở 1440 thanh Bài học / Bản đồ chỉ có hai tab và thừa chỗ mà vẫn hiện mũi tên cuộn, mũi tên cắt
-            mép phải của tab đang chọn; các hình khác cùng thanh này thì không.
-          root: grammar
-          verdict: fixed
-    - n: 2
-      at: 2026-12-22T22:40:00.026Z
-      shots:
-        lessons.1440: 0215cfaa8dbc7cc7c0ac1e165b0a6679da9b580195196ac76e661056271473d0
-        lessons.390: a8df2a1f3b30f55d010d714d55e8f136626022443c9852a9e9f3200ab5d76d4a
-        no-match.1440: 619761775fa07bbd94754d29e289d8548cd3d58e9b2569109e418f08f2476d45
-        no-match.390: 65f23d02a262a7f477e69a8f2ba454b0637572c44cbec5443e6cc658b56815cd
-        map.1440: e0bbac5032ff4aaa62c056646c7f481c0f81ce2d44664d9801d3fe1be84771de
-        map.390: edcd5aed4e0c54b4b27f4ba8d4133d8947fc8bb104a5f9cd0337c54311abf459
-        none.1440: 97ade362c6fc94d463cf5633acc506681a88972b5af9db23e3fe9dda3ac61d22
-        none.390: c8a37ad6e1f441dd615155aeba9159554b8afab6983c0e6704623a46a625d7d9
-        guest.1440: 5c7fe39deeb61a78a7c398e4ac26cb38dacf749536e0a712d1e6eb99f0b1c800
-        guest.390: d5d32d5e5dd6cef6456425dd16afbebd1f093879ef935006a72072ab6e056786
-      findings: []
-    - n: 3
-      at: 2026-12-23T04:58:32.316Z
-      shots:
-        lessons.1440: 0215cfaa8dbc7cc7c0ac1e165b0a6679da9b580195196ac76e661056271473d0
-        lessons.390: a8df2a1f3b30f55d010d714d55e8f136626022443c9852a9e9f3200ab5d76d4a
-        no-match.1440: 619761775fa07bbd94754d29e289d8548cd3d58e9b2569109e418f08f2476d45
-        no-match.390: 65f23d02a262a7f477e69a8f2ba454b0637572c44cbec5443e6cc658b56815cd
-        map.1440: bdcf8ce8e38cdabd69f74a6eb2a9fa7cd42fd44a8bc3d61e690a5da84e1a9a4b
-        map.390: edcd5aed4e0c54b4b27f4ba8d4133d8947fc8bb104a5f9cd0337c54311abf459
-        none.1440: 97ade362c6fc94d463cf5633acc506681a88972b5af9db23e3fe9dda3ac61d22
-        none.390: c8a37ad6e1f441dd615155aeba9159554b8afab6983c0e6704623a46a625d7d9
-        guest.1440: 5c7fe39deeb61a78a7c398e4ac26cb38dacf749536e0a712d1e6eb99f0b1c800
-        guest.390: d5d32d5e5dd6cef6456425dd16afbebd1f093879ef935006a72072ab6e056786
-      findings: []
-    - n: 4
-      at: 2026-12-23T09:57:28.067Z
-      shots:
-        lessons.1440: 26525f2b4df5fbc891e439fb51f703af3e553b9fc515ffeed0b4f8352d06abdb
-        lessons.390: d5e1df77b4a03c60a2ae83dd1e6c4a405b54763824529747a8946c4bb66631be
+        lessons.1440: 425500c59441e6992661226b0a0973352426332c81c369ee7be0e42e5897e821
+        lessons.390: 70cec6ea37c7b81eed232795cde4790fba791de8bfffb329900a78b843cf268a
         no-match.1440: e94f5c586cb6cc8914aa2f46136b729e2a162ca3d389d47ef82f0278f41b50a8
         no-match.390: 713e59f497a1c727f8b8ac032a7ef37a45c457279ad2e0886c5d87c314e4aa11
         map.1440: f10a70803ca499f82f4aa49c33b4c96b77814cac651a7bc663e322161e1baccd
         map.390: 719b4c3895dba43bf70f8b5e08c0b4c0b85c1910813c9fac4592f32c9f2ebedf
         none.1440: 7099da605d459e3359b469cade9593161cbd610cfa4d44e1cbc05a55b075c410
         none.390: 4cd9c193b90068223e73a7cb80709b2b7f739f03dc921b8b57bccc6396335329
-        guest.1440: 60e964e743a25f7a78bb8e1a51b4c38a6833bc2350e0ebb2ca175b0a93f8f271
-        guest.390: 5016dfe25a850402749b6c45fb5a44380e01b2add70ef4e5c7bd4586e3f20423
+        guest.1440: 759b9794d575d26b790790e4ce8d67d8f77c84d675226dddd835385931cd5c96
+        guest.390: 6686644c8e3572834705d50f53cd411463dbbf207024977b5ac84bf08c9507b7
       findings: []
+    - n: 2
+      at: 2026-12-24T10:59:51.251Z
+      shots:
+        lessons.1440: 584484c10c3f5840f5c936d696d374e33e767ce6f3044489033230c5dd6fb346
+        lessons.390: 70cec6ea37c7b81eed232795cde4790fba791de8bfffb329900a78b843cf268a
+        no-match.1440: a9451d655d7ca8870eb262c03d11718786b75bd55e33708d970532f4b750c2b8
+        no-match.390: 713e59f497a1c727f8b8ac032a7ef37a45c457279ad2e0886c5d87c314e4aa11
+        map.1440: 9c836bb61a13c9e4ea37f5d6cff2b43c83b3d28757636e81a3b7843864ed2d98
+        map.390: 719b4c3895dba43bf70f8b5e08c0b4c0b85c1910813c9fac4592f32c9f2ebedf
+        none.1440: 6d652ff9fc9add650a51b2c20ef2b4557f6ac7b3ecf5e4a91ba64905d23c536b
+        none.390: 4cd9c193b90068223e73a7cb80709b2b7f739f03dc921b8b57bccc6396335329
+        guest.1440: 020deb2da8f3690a4b593c644a2f75f3b0d05fe66d85af5ff6b43363fa9c7708
+        guest.390: 6686644c8e3572834705d50f53cd411463dbbf207024977b5ac84bf08c9507b7
+      findings: []
+    - n: 3
+      at: 2026-12-24T12:24:37.889Z
+      shots:
+        lessons.1440: 584484c10c3f5840f5c936d696d374e33e767ce6f3044489033230c5dd6fb346
+        lessons.390: 70cec6ea37c7b81eed232795cde4790fba791de8bfffb329900a78b843cf268a
+        no-match.1440: a9451d655d7ca8870eb262c03d11718786b75bd55e33708d970532f4b750c2b8
+        no-match.390: 1fa6f462369b82d2eca22b30fa1804b2905658b1667b526470f3cc1d01a62972
+        map.1440: caadb501b2d3f35f685748e88cf305a0edf264abfffdc6610e74184c7a6a2140
+        map.390: c7b3471a61f78014949a6e4427cf5b08ea710025a481d7914609de15f3515890
+        none.1440: 48d67e3649b37da4d0bd7eec34900fe661f422913afe8790ea2fdcd5ef121387
+        none.390: abe0ea5088326d92ba28460b3d3137b0f30791705144c5c00021affb040f1089
+        guest.1440: 020deb2da8f3690a4b593c644a2f75f3b0d05fe66d85af5ff6b43363fa9c7708
+        guest.390: 6686644c8e3572834705d50f53cd411463dbbf207024977b5ac84bf08c9507b7
+      findings:
+        - shape: lessons
+          law: PROJECT-GALLERY-12
+          says: Thuật ngữ trên bản đồ là tiếng Việt trong khi hợp đồng đòi từ người làm nghề dùng.
+          root: page
+          verdict: fixed
+        - shape: lessons
+          law: LAYOUT-8
+          says: Hàng "Sắp có" nằm trên nền trắng khi có bài mở, trơ khi không có.
+          root: grammar
+          verdict: kept
+          why: Hàng tự nói bằng chữ và thứ tự giữ nguyên; nền của nhóm là CSS của Grammar, đã ghi cho bản sau.
+    - n: 4
+      at: 2026-12-24T20:30:38.016Z
+      shots:
+        lessons.1440: 4c1ebde0f44e627a3fecffb4dc0067ddaf5a528956e1636e80c124fec3b5cf2c
+        lessons.390: f17632b448c859860635f69c8237ce606c7e285db4fdc4bdfd07b8029cb2f700
+        no-match.1440: a9451d655d7ca8870eb262c03d11718786b75bd55e33708d970532f4b750c2b8
+        no-match.390: 713e59f497a1c727f8b8ac032a7ef37a45c457279ad2e0886c5d87c314e4aa11
+        map.1440: f2bd1b768bcca48b502dfe0b8073acd99fa640d93957936ebd91490d864554af
+        map.390: 65d9c0fe0441f29d1160a4afbcd688533380f4dcb2990a12a8e04ff2486529f0
+        none.1440: 48d67e3649b37da4d0bd7eec34900fe661f422913afe8790ea2fdcd5ef121387
+        none.390: abe0ea5088326d92ba28460b3d3137b0f30791705144c5c00021affb040f1089
+        guest.1440: 020deb2da8f3690a4b593c644a2f75f3b0d05fe66d85af5ff6b43363fa9c7708
+        guest.390: 6686644c8e3572834705d50f53cd411463dbbf207024977b5ac84bf08c9507b7
+      findings:
+        - shape: guest
+          law: contexts/ui/components/button.md
+          says: 'Nút mở trang khác không có mũi tên cuối, trong khi nút cạnh nó hoặc ở hình khác có.'
+          root: page
+          verdict: fixed
+        - shape: none
+          law: contexts/ui/components/empty-state.md
+          says: 'Trang trống chỉ có tiêu đề và nút, không nói vì sao trống.'
+          root: page
+          verdict: fixed
+        - shape: map
+          law: LAYOUT-7
+          says: 'Ở 390 khung bản đồ dính sát dưới thanh tab, không có khoảng cách; ở 1440 có.'
+          root: grammar
+          verdict: open
+          why: Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau.

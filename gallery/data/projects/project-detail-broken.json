@@ -1,5 +1,19 @@
 {
   "mock": {
+    "RelayDevices": {
+      "data": {
+        "relayDevices": [
+          {
+            "id": "d1",
+            "name": "MacBook của An",
+            "platform": "macos",
+            "pairedAt": "2026-12-15T09:40:00.000Z",
+            "lastSeenAt": "2026-12-22T14:05:00.000Z",
+            "online": false
+          }
+        ]
+      }
+    },
     "MyPremium": {
       "data": {
         "myPremium": {

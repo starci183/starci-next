@@ -11,9 +11,7 @@ parts:
   close:
     title: nút đóng ×
   days-choice:
-    title: hàng số ngày 2 đến 7, số đang chọn được đánh dấu
-    was:
-      - days-select
+    title: ô chọn số ngày học mỗi tuần, từ 2 đến 7
   cancel:
     title: nút Huỷ
   save:
@@ -42,38 +40,61 @@ shapes:
     data: learn/learn-hub-goal-refused
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:15.344Z
+      at: 2026-12-24T05:44:14.736Z
       shots:
-        choose.1440: 585104700b714bff58cc0cb104f8d68ca363684ad4c5039bd0670613ef7ce0f5
-        choose.390: 8802959d30d42c875c847693aefc5f1d42d5f2a515138799f5dc509ea266a126
-        refused.1440: f3a1838bb7fd162076bfa032a7518a92d7afeca3ee0bec3b2d2cdf5a6b8b38ae
-        refused.390: 6b9abb42cc6e8f94d8b7801543e741cfdd080214e3276b7e0c61838fce9884d1
-      findings: []
+        choose.1440: 50b3f40551a734ffd644780d3200dcbb2c1651f35e486c694481595636b8f32c
+        choose.390: 29082bbb5976378411ced5b25baef85eb2da8eaca1a2ad808968e69913028bb2
+        refused.1440: fb8a66255adf9e9758b2322dbea6e3b57adfa36b92a9639c7b18685a29aebb0c
+        refused.390: 26cd5d1ed18dca27fd16c6d00c4c45882cd98986c4f6e0877d7f7e230f81f638
+      findings:
+        - shape: choose
+          law: contexts/ui/components/select.md
+          says: '"Số ngày học mỗi tuần" bày sáu ô tròn chỉ có số 2 đến 7 (1440 và 390), trong khi hộp Mục tiêu
+            mỗi ngày của trang Ôn tập dùng ô chọn cho cùng kiểu câu hỏi. Dãy nhãn ngắn chỉ dành cho
+            hai, ba lựa chọn; một con số trong danh sách biết trước là ô chọn (Select).'
+          root: page
+          verdict: fixed
+        - shape: choose
+          law: CTA-5
+          says: Ở 390 hai nút xếp chồng thì "Lưu mục tiêu" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự ở 1440.
+            Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.32, chờ chụp
+            lại trên bản đó."
     - n: 2
-      at: 2026-12-22T22:40:30.174Z
+      at: 2026-12-24T10:58:54.478Z
       shots:
-        choose.1440: 585104700b714bff58cc0cb104f8d68ca363684ad4c5039bd0670613ef7ce0f5
-        choose.390: df6d782019f9a109a6f8a635ab65de149766db5ab3a54f2dde3f74e559c7801d
-        refused.1440: f3a1838bb7fd162076bfa032a7518a92d7afeca3ee0bec3b2d2cdf5a6b8b38ae
-        refused.390: 651d872566a35e9d7250939f61926d4913ca31e347ffd19126c0d6aa4646a6be
-      findings: []
+        choose.1440: af3f74ee7b77866e31a0ba81515934b2cfef42a1e6488b82e2744983d9339114
+        choose.390: 7f157379adf76065c845ae68dca0eca9964fec5ddca2b3d135c9bf3792b44228
+        refused.1440: 7a62ffd66963e0c0b27c7b9214444597110b866734cf96353de13e5d27ac1424
+        refused.390: a8029b97c074c0055989f6d39a8beb82dd43753c1514bcaa87670c8dcef18eaa
+      findings:
+        - shape: choose
+          law: CTA-5
+          says: Ở 390 hai nút xếp chồng thì "Lưu mục tiêu" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự ở 1440.
+            Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.32, chờ chụp
+            lại trên bản đó."
     - n: 3
-      at: 2026-12-23T04:56:31.327Z
+      at: 2026-12-24T20:27:37.570Z
       shots:
-        choose.1440: 585104700b714bff58cc0cb104f8d68ca363684ad4c5039bd0670613ef7ce0f5
-        choose.390: 8802959d30d42c875c847693aefc5f1d42d5f2a515138799f5dc509ea266a126
-        refused.1440: f3a1838bb7fd162076bfa032a7518a92d7afeca3ee0bec3b2d2cdf5a6b8b38ae
-        refused.390: 6b9abb42cc6e8f94d8b7801543e741cfdd080214e3276b7e0c61838fce9884d1
+        choose.1440: af3f74ee7b77866e31a0ba81515934b2cfef42a1e6488b82e2744983d9339114
+        choose.390: 4dc9bd308f3ecda2876ba03f0b39b79a29d1f2435102979853baf42f14e064ac
+        refused.1440: 7a62ffd66963e0c0b27c7b9214444597110b866734cf96353de13e5d27ac1424
+        refused.390: a6b478c02adebb158623c66f804176d1cb507078f1e0ac4a76d6f002eadc0674
       findings: []
     - n: 4
-      at: 2026-12-23T09:57:51.484Z
+      at: 2026-12-24T21:51:42.481Z
       shots:
-        choose.1440: baff3b360280b9f27875fa059db26920ff16d407b09fee3a873ab70e53e18f0c
-        choose.390: f3e414c8231e69b0b8e02c15acc02c3b754521c2693e388f5175844e71b8824a
-        refused.1440: f3a1838bb7fd162076bfa032a7518a92d7afeca3ee0bec3b2d2cdf5a6b8b38ae
-        refused.390: a7513af97271048019da4851f1205f11c1460785f3a1768c11aa8f5e70b66ae1
+        choose.1440: 0f157b720c0da51b1a57a0981452a8e4ad0ee4a4cdc508af8f35af6936bac9c2
+        choose.390: b0cb8f9c95625502022cc7e8ab5ffc783383f6368b46018e12fe08f50a1c262b
+        refused.1440: 8abf25f7a91c01db6dfd5c2b9a08dd2d8f2bf963837937d609a6d2e91c0ebe6c
+        refused.390: 3da493247dafc67dc6b3ee9491018c5814dc62d4a13da529869091eb8085e981
       findings: []

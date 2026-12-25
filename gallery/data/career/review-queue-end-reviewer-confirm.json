@@ -276,7 +276,10 @@
       "click": "role=tab[name=\"Người duyệt\"]"
     },
     {
-      "click": "button:has-text('Kết thúc chỉ định')"
+      "click": "button[aria-label*='Thao tác khác']"
+    },
+    {
+      "click": "[role=menuitem]:has-text('Kết thúc')"
     }
   ]
 }

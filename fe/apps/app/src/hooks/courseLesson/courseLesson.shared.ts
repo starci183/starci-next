@@ -154,6 +154,7 @@ export const viewOf = (params: CourseViewParams): CourseLessonView => {
             total: cases.length,
         }),
         next: next === undefined ? undefined : { label: next, page: pageAfter(route.page) ?? route.page },
+        isDone: route.page === "submit" && params.isPassed,
         missing: missingOf(route.page, cases, params.labPhase, shell),
         hintNotice: hintNoticeOf(params.hints.failure, shell),
         intro: introViewOf(lesson, pages.intro.words, locale, staticsBase(), lessonTitleOf(params)),

@@ -52,8 +52,8 @@ considered:
     chosen: true
     why: Trang đã đúng quy tắc, chỉ đổi dòng rỗng thành thông báo một dòng
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T09:57:31.731Z
@@ -73,3 +73,50 @@ review:
         article.1440: 5704708f4f65e7d6b13725f57d0572ed25bd6c25d93f5889a2c43847eb49d4bb
         article.390: 0fb26c77d862b9a5a620cc2c881492726830583e0001bcbaee1fb39ce6b618eb
       findings: []
+    - n: 3
+      at: 2026-12-24T05:33:41.375Z
+      shots:
+        article.1440: 293253219eb2d908f71c7ed621929ec6aba91ccf040943866d363194fbf2eb47
+        article.390: e7d41f9132cc4735468a15a699e004de48adc2fba64429b7e78a1817d5df685d
+      findings:
+        - shape: article
+          law: contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason
+          says: 'Ở 1440, danh sách "Docs" là cột bên cạnh bài mà nó mở nhưng lại đứng trong khung trắng, còn
+            bài đứng trần trên nền: thứ phụ nổi hơn thứ chính. Cột danh sách cạnh nội dung của nó
+            thì để trần; DocsFrame không báo cho danh sách biết nó là cột bên.'
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: danh sách của DocsFrame đứng trong khung. Đã sửa ở ac8d1bfed cho bản 1.0.32,
+            chờ chụp lại trên bản đó."
+        - shape: article
+          law: RESPONSIVE-1
+          says: 'Ở 390 mất hẳn phần "Trong bài này" mà bản ghi khai: DocsFrame ẩn mục lục khi hẹp và không để
+            lại nút hay thanh nào để nhảy tới mục.'
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: DocsFrame bỏ mục lục khi hẹp. Đã sửa ở ac8d1bfed cho bản 1.0.32, chờ chụp lại
+            trên bản đó."
+        - shape: article
+          law: contexts/ui/presentation.md (T4)
+          says: Danh sách bài mang tiêu đề "Docs" ngay dưới tab "Docs" và đường dẫn "Docs" (ở 390 cách nhau
+            chưa tới 40 px); trang danh sách gọi đúng các hàng này là "Các bài".
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-24T10:55:27.089Z
+      shots:
+        article.1440: b704816dde5e5fcb131d2b89cab0089513498605b433a41b066f98848e7545b5
+        article.390: 240d5be106fb4c764d049964e2307ed73dd297d1fe6b3bb03ffe5565f094596a
+      findings:
+        - shape: article
+          law: "contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason"
+          says: "Ở 1440, danh sách \"Docs\" là cột bên cạnh bài mà nó mở nhưng lại đứng trong khung trắng, còn bài đứng trần trên nền: thứ phụ nổi hơn thứ chính. Cột danh sách cạnh nội dung của nó thì để trần; DocsFrame không báo cho danh sách biết nó là cột bên."
+          root: grammar
+          verdict: fixed
+          why: "Gốc ở Grammar: danh sách của DocsFrame đứng trong khung. Đã sửa ở ac8d1bfed cho bản 1.0.32; chụp lại trên Grammar 0.64.127 ngày 25/12, người đọc độc lập thấy đã hết."
+        - shape: article
+          law: "RESPONSIVE-1"
+          says: "Ở 390 mất hẳn phần \"Trong bài này\" mà bản ghi khai: DocsFrame ẩn mục lục khi hẹp và không để lại nút hay thanh nào để nhảy tới mục."
+          root: grammar
+          verdict: fixed
+          why: "Gốc ở Grammar: DocsFrame bỏ mục lục khi hẹp. Đã sửa ở ac8d1bfed cho bản 1.0.32; chụp lại trên Grammar 0.64.127 ngày 25/12, người đọc độc lập thấy đã hết."

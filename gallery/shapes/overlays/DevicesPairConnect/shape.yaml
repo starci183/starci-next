@@ -12,9 +12,7 @@ parts:
   code-field:
     title: ô mã 8 ký tự
   cancel:
-    title: nút Hủy
-  confirm-disabled:
-    title: nút Xác nhận kết nối đang tắt
+    title: nút Huỷ
   code-filled:
     title: ô mã đã nhập
   machine:
@@ -23,6 +21,8 @@ parts:
     title: câu nhắc kiểm tra
   confirm:
     title: nút Xác nhận kết nối
+    was:
+      - confirm-disabled
   limit-alert:
     title: cảnh báo hết chỗ
   premium:
@@ -35,9 +35,9 @@ shapes:
       - close
       - code-field
       - cancel
-      - confirm-disabled
+      - confirm
     covers:
-      - "mã sai hoặc hết hạn: câu lỗi đứng ngay dưới ô mã, nút xác nhận tắt"
+      - "mã sai hoặc hết hạn: câu lỗi đứng ngay dưới ô mã, nút xác nhận vẫn bấm được"
     data: devices/devices-pair-connect-enter-code
   preview:
     title: Đã thấy máy
@@ -63,8 +63,8 @@ shapes:
     data: devices/devices-pair-connect-limit
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:08.863Z
@@ -102,3 +102,26 @@ review:
         limit.1440: 39e988aad14b49bdd2ed424f98d1124dfb5d1d56e6e9c2b9a581bab649ffb8b5
         limit.390: e1a96467ff403c9c1ea0005ea95ddc8cea61286a57362388d170fda44ce4f153
       findings: []
+    - n: 4
+      at: 2026-12-24T05:43:49.691Z
+      shots:
+        enter-code.1440: 97d46d98fa4beb119f99513b11f79fe739ca964b3001caf8ee1919a1cfa430ba
+        enter-code.390: a49ac2ec0215ba6424483df23d440f204ef991ba5e983bc043fc38ffeb400189
+        preview.1440: 6172648dd9c0535023311a118a0eea2f2c684b8558b1bbc185bd9fbe52582a92
+        preview.390: 74dc878b5bf30ec1e3a50a5c753473b5e1c664dfea9ab1a640f60e7bf4875d81
+        limit.1440: 4ca81056a402c07239582113d64059ef4b21d99261e86a0c33efd7047b90096b
+        limit.390: 3139835760bad84bee7a6a98245acbb4a6a8b78379814a0213fdaa406e29f623
+      findings:
+        - shape: enter-code
+          law: CTA-5
+          says: 'Nút "Xác nhận kết nối" tắt và mờ đi khi ô còn trống (1440 và 390), không nói thiếu gì.
+            Ô trống không làm nút mờ: nút vẫn bấm được và khi bấm thì nói ô nào còn thiếu.'
+          root: page
+          verdict: fixed
+        - shape: enter-code
+          law: CTA-5
+          says: Ở 390 hai nút xếp chồng thì "Xác nhận kết nối" nằm trên, "Huỷ" nằm cuối, ngược với thứ
+            tự ở 1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
+          root: grammar
+          verdict: fixed
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.32; chụp lại trên Grammar 0.64.127 ngày 25/12, người đọc độc lập thấy đã hết."

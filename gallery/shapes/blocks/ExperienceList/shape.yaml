@@ -6,18 +6,17 @@ source: fe/apps/app/src/components/blocks/ExperienceList
 at: /experience
 parts:
   dau-trang:
-    title: đường dẫn Hồ sơ, tên trang, câu số mục đã xác minh
+    title: đường dẫn Hồ sơ, tên trang, câu số mục cần để được giới thiệu việc làm
   tab-trang-thai:
     title: tab trạng thái
   loc-nguon:
-    title: ô chọn nguồn
+    title: ô chọn nguồn, trong đầu trang cạnh tab trạng thái
   viec-cho-ban:
     title: "mục Chờ bạn: mục bị trả (nút Sửa dòng CV và gửi lại, lời thầy), mục AI đã chấm (nút Gửi thầy
       duyệt), ba nhóm bài (nút Nhận kinh nghiệm)"
   kinh-nghiem-cua-ban:
-    title:
-      "mục Kinh nghiệm của bạn: hàng đã xác minh (người ký và ngày ký, mã xác minh trên dòng riêng, công tắc Công khai, nút Sao chép liên kết), hàng
-      chờ thầy duyệt"
+    title: "mục Kinh nghiệm của bạn: hàng đã xác minh (người ký và ngày ký, mã xác minh trên dòng riêng,
+      công tắc Hiện trên CV công khai, nút Sao chép liên kết), hàng chờ thầy duyệt"
   loc-khong-ra:
     title: câu không có mục ở trạng thái này
   nut-xoa-loc:
@@ -77,20 +76,20 @@ shapes:
     data: career/experience-list-claim-refused
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T10:14:35.861Z
+      at: 2026-12-24T20:23:03.212Z
       shots:
-        waiting.1440: 4e92f73936c81ce9e8f13b0c1bcf776e7a19b9cb1bcc989db66fa2e5ed63d1d8
-        waiting.390: 90681eb437373d8bb37cf751f83bd7d225701e6dc0c11daaed6220b166c1ed15
-        settled.1440: 7b3ad7a32c5100545ee640610c7e1264ab35d8bd3a46b9f81c8ea232c1c481fe
-        settled.390: a06e7df9f7ba050a2a250988a0ebea8a78821433329fb26e9de94ed32036b128
-        no-match.1440: 6602284ece8eb762db9698480c7964876982c5db1b98db6a04ab5e0f2421fedd
-        no-match.390: 80f4c8f580f8298a2b66191cfbc3cae035048ac248e3f8a5932b62461480a533
-        first-visit.1440: c0f66bcd55101641bdee242dc3254155b5a99c8fa92a695aa2d0059b5591c59c
-        first-visit.390: e036a8810851de5ac5b3c7f49606dff1efe11b120d17365bea6cfac951c6a28f
-        claim-refused.1440: 51f6f6ad86edd19e3efb9c4063b72a7037d82c0819f0aea677e9cd0419c41243
-        claim-refused.390: da54d05517b5adae67800bd9617bf19b9d189ab124520e1cacfd85a11d8965d0
+        waiting.1440: 1f64ccc8ab93a9fcd167f00635e85a6eae2144826698d3ab5785816d3deb3e12
+        waiting.390: 509c85fa6ea4592f80ef89ad4176b2a566352e5631fd22f59c5e4e2fe6204cc0
+        settled.1440: 79b2671267b63706193a3eb821edfb3b6deef7ce853e8c006641c2342ab80050
+        settled.390: 740e579607b26d7c09babeaf848f7e9b09c981b58b06e4abc3844eb71d0ff833
+        no-match.1440: 8b931b9e46a899de49bd836a238fcf2a1bf8b80a2cb417bb0753c1f8d3cc9f08
+        no-match.390: 034f4b5c4affe4d5d2e3867f2674bcf2bd79c4ab80f72e0f9756ae24ece3a974
+        first-visit.1440: a704d84f0a5f8575f6ef44d91205eef2f8a48c35cfe708e1be06fe1715dc29d9
+        first-visit.390: 2b707ee2a34cc32e1ea030c5604d8cbf7d9ed92344e339083b93d17dddf817c5
+        claim-refused.1440: 88079563b127cebf2c52a591365bd6fd84a178539e6d682dbb11cb69cf416f52
+        claim-refused.390: 258e1e3169892d67e1418b17a43f837d8034dcc8b9cda13d2da42d5f8e9342a5
       findings: []

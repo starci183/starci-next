@@ -24,12 +24,18 @@ shapes:
     data: app/app-global-error-page-dead
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T09:57:56.100Z
       shots:
         dead.1440: b87855068a68508d46802860df1436b5a6c495ed3726b5a42c5226e7a54b9e63
         dead.390: 34f8e910117ae1354f2dfa5178fc3c6b1ed7d3e614e9ecd0f171c3a071f1ed46
+      findings: []
+    - n: 2
+      at: 2026-12-24T20:23:08.117Z
+      shots:
+        dead.1440: b9c4c56ddedd381009e4e08daebb863f1d3a90f8a272d40a852db42ad998ecdd
+        dead.390: 0b7df4ad125521184b464990a0dcd00a6542a3cf369ce3d55dfa53fe532e6d7e
       findings: []

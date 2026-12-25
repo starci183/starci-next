@@ -35,32 +35,35 @@ shapes:
     data: auth/confirm-email-invalid
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:03:09.044Z
-      shots:
-        result.1440: 1942c8c5ba2b86c671e8d87ef2ce3ddc4317d5420833c1f52c7d060d1ca9ef2c
-        result.390: fb2364e306ffccd86f957afb6f3df3ab1fe7523cfbe419d67c1f00c6b5d7903e
-      findings: []
-    - n: 2
-      at: 2026-12-22T18:34:31.157Z
-      shots:
-        result.1440: 1942c8c5ba2b86c671e8d87ef2ce3ddc4317d5420833c1f52c7d060d1ca9ef2c
-        result.390: 10c38393e3a48a62a40a98479c4ddf9942cf34fa4cc2846556fcefba3697493a
-      findings: []
-    - n: 3
-      at: 2026-12-22T19:02:01.070Z
-      shots:
-        result.1440: 1942c8c5ba2b86c671e8d87ef2ce3ddc4317d5420833c1f52c7d060d1ca9ef2c
-        result.390: 10c38393e3a48a62a40a98479c4ddf9942cf34fa4cc2846556fcefba3697493a
-      findings: []
-    - n: 4
-      at: 2026-12-23T09:59:51.206Z
+      at: 2026-12-24T05:46:02.006Z
       shots:
         result.1440: f1a76d9864e9f83c45adefc6d829167d824f3aef01a457dd3a33e5fea7b840cc
         result.390: 25ac2e8feedac0466e623666289e4b00baa9a8711f7611a45339f775fa30973e
-        invalid.1440: 146f62a566f20118b505ba4b9d5142e5213ee00d3f248be0a83fc36ec15f2ba3
-        invalid.390: 21f6851306a567480977cffa243a2fb66b3a014b580602a6f02a1cf26228aafa
+        invalid.1440: 6acf68a6d8b7d89d7214d6a2783f08828e5bb1631ee10a9f1b3eee0554b9d461
+        invalid.390: 16f7fcd1460e62caf530d32044d1bd011ac96d87ac38d02dcf4fcfe85303646d
+      findings: []
+    - n: 2
+      at: 2026-12-24T20:22:45.761Z
+      shots:
+        result.1440: f1a76d9864e9f83c45adefc6d829167d824f3aef01a457dd3a33e5fea7b840cc
+        result.390: 25ac2e8feedac0466e623666289e4b00baa9a8711f7611a45339f775fa30973e
+        invalid.1440: 5df57512de95581b9b8393ee75222bc3c25b2fc7178c4881924aef5369c0961d
+        invalid.390: 95b42fc912c43768069ff60b7355fbfde47c6636ecca5a4ccd4dfbc60f97da7a
+      findings:
+        - shape: result
+          law: contexts/ui/components/button.md
+          says: Nút mở trang khác không có mũi tên cuối, trong khi nút cạnh nó hoặc ở hình khác có.
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-24T21:50:58.279Z
+      shots:
+        result.1440: c6c687215f1916502879c3ef6266fb2188804c4787b34e3a90c67749eee4a7d2
+        result.390: 2440cba2b6765273c41e5400aeea0951c7e3421f9237fab897cc341be4d384f0
+        invalid.1440: cf4ba0a824914d860b13ac1add82b64b85c8f2ee450c98db7af01c98103f9163
+        invalid.390: 0fb18fcd3167d6b2ba77f4fae1ce7d2b324e860efe5c39738db09427d8ae390d
       findings: []

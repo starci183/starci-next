@@ -34,37 +34,19 @@ shapes:
     data: app/landing-global-not-found-page-outside
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:05:01.766Z
+      at: 2026-12-24T20:29:20.020Z
       shots:
-        outside.1440: 8141d2fb12230366f814dc1159df40887926a1954710a9b20ee828b8535af299
-        outside.390: b99a47ae722d0dd89608f2397a66de685091559cc8befa8b4c4d80ad8f1361f7
+        outside.1440: 27d3199822ef40cfe1e5d915c4cfbfdc269706b4dd63a58b0557ce742073dc0b
+        outside.390: a2c49b5dbc47298cf9268352264b745338c58d72b93c190effbcbe02332fd42e
       findings: []
     - n: 2
-      at: 2026-12-22T18:36:13.993Z
+      at: 2026-12-24T21:51:59.785Z
       shots:
-        outside.1440: 8141d2fb12230366f814dc1159df40887926a1954710a9b20ee828b8535af299
-        outside.390: b99a47ae722d0dd89608f2397a66de685091559cc8befa8b4c4d80ad8f1361f7
-      findings: []
-    - n: 3
-      at: 2026-12-22T19:02:38.292Z
-      shots:
-        outside.1440: 8141d2fb12230366f814dc1159df40887926a1954710a9b20ee828b8535af299
-        outside.390: b99a47ae722d0dd89608f2397a66de685091559cc8befa8b4c4d80ad8f1361f7
-      findings:
-        - shape: outside
-          law: contexts/ui/components/illustration.md
-          says: Hình minh hoạ có nền trắng ngà đục nên hiện một ô vuông mờ trên nền trang; hình phải có nền
-            trong suốt.
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-23T09:57:46.687Z
-      shots:
-        outside.1440: a626602a123d67879275bdcdcad11b874a8cd8ea59b6033dd466d9c20b9aa6a4
-        outside.390: e4cf6d8325025181b31168c03eff470f7fde0383fc1f282925709a3d694cfb18
+        outside.1440: f5783df88653c78ca4d41c54cbad276b58a5bd317e2ba96db25b07ef078e66db
+        outside.390: a2c49b5dbc47298cf9268352264b745338c58d72b93c190effbcbe02332fd42e
       findings: []
 app: landing

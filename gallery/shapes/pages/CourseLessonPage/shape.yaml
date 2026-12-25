@@ -7,9 +7,9 @@ at: /essentials/[course]/[lesson]?page=
 parts:
   header:
     title: Đầu trang và các tab
-    shows: dấu vết khu học và khóa, tên bài, dòng số liệu (service, số ca, số ca đã qua), tab gạch chân,
-      nút đi tiếp; nút có viền khi trang đang nhắc việc còn thiếu, khi lab chưa dựng xong ở trang
-      Cài đặt, hoặc còn ca chưa qua ở ca bình thường và ca sự cố
+    shows: dấu vết khu học và khóa, tên bài, dòng số liệu (service, số ca, số ca đã qua), bảy tab viên
+      thuốc trong một rãnh xám, nút đi tiếp; nút có viền khi trang đang nhắc việc còn thiếu, khi lab
+      chưa dựng xong ở trang Cài đặt, hoặc còn ca chưa qua ở ca bình thường và ca sự cố
     why: Tên bài, tiến độ, tab trang và một lệnh đi tiếp. Lệnh đi tiếp chỉ tô đặc khi trang không còn
       việc nào đứng trước nó.
     place: frame
@@ -171,7 +171,7 @@ considered:
     chosen: true
     why: Học viên đọc bảng Lab song song khi làm việc, nên nó là phần hỗ trợ có vai trò rõ, không phải
       vùng độc lập.
-  - option: Sáu trang là sáu tab gạch chân thay cho một thanh bước.
+  - option: Bảy trang là bảy tab thay cho một thanh bước.
     chosen: true
     why: Trang đổi theo URL là tab trang; mọi trang vào được, trang đến sớm chỉ nói còn thiếu gì.
   - option: Ba tab nhỏ Đỏ, Hỏi trợ giảng, Đã xanh như bản vẽ.
@@ -223,45 +223,18 @@ considered:
   - option: Gập nội dung trang Kiến trúc (code, tình huống) vào accordion.
     chosen: false
     why: Đó là chính bài học; chỉ service và hạ tầng gập vì sơ đồ đã nói.
+  - option: Cột đọc đứng giữa phần chính, mép trái lệch vào so với tiêu đề và hàng tab ở 1440.
+    chosen: true
+    why: Chủ dự án chốt ngày 2026-11-28.
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:14.641Z
+      at: 2026-12-24T21:51:55.246Z
       shots:
-        split.1440: 1fb3b346c186e917b9dca1cc3bb969a1698532ad8b51aeb9ba697276e7561bdd
-        split.390: 6250e00899b6e8d4d473bc28a9942bdd7fab00e6ee77edca00b2faa8b2ad64e4
-        locked-out.1440: 5501b4dcca3b75e8a5a85f686142c6b6c086f156480b4c0389af793f5cd9bf2e
-        locked-out.390: 7e3674892edab76e03e3e2ad4d5b454940026e89f20365b3b4d5d44cc18cdcaf
-      findings:
-        - shape: split
-          law: LAYOUT-7
-          says: Ở 1440 mép trái của cột đọc lệch vào so với tiêu đề và hàng tab.
-          root: page
-          verdict: kept
-          why: Chủ dự án đã chốt cột đọc đứng giữa phần chính ngày 2026-11-28.
-    - n: 2
-      at: 2026-12-22T22:40:15.611Z
-      shots:
-        split.1440: 1fb3b346c186e917b9dca1cc3bb969a1698532ad8b51aeb9ba697276e7561bdd
-        split.390: 6250e00899b6e8d4d473bc28a9942bdd7fab00e6ee77edca00b2faa8b2ad64e4
-        locked-out.1440: 5501b4dcca3b75e8a5a85f686142c6b6c086f156480b4c0389af793f5cd9bf2e
-        locked-out.390: 12f33c45918d9a6c7edf1aec62e35a49e940a2a851eeea8e5c2e50a8d2398ef6
-      findings: []
-    - n: 3
-      at: 2026-12-23T04:58:37.506Z
-      shots:
-        split.1440: dc00c7b066da06a6863abe6acea089f8a5c43dc628c89ed2695ef9d29c9d1ae1
-        split.390: 4c9d88d81173eb2ff7486ffce89c6b0a40b0d30a22d17be097bf599bab4041e9
-        locked-out.1440: 5501b4dcca3b75e8a5a85f686142c6b6c086f156480b4c0389af793f5cd9bf2e
-        locked-out.390: 12f33c45918d9a6c7edf1aec62e35a49e940a2a851eeea8e5c2e50a8d2398ef6
-      findings: []
-    - n: 4
-      at: 2026-12-23T09:57:33.502Z
-      shots:
-        split.1440: a41432dc7c3dc6ea00ed3885ae36ca36c8c50823b1277510a5636cb0143c7dfd
-        split.390: 78a205f27d1acaeb901ff3546dc9ea923125e6642073034258d3f07e349b961c
-        locked-out.1440: 46ac0c831152a571d65d2261731e7e612d79e577048b5e1972a8bec04b4705c3
-        locked-out.390: c394e6fe4d1ca5e694d4066c3509e2deedc933f69ea5c4791bddb3cef2fcb778
+        split.1440: a8a20cfea7a73ff67eaefbefcc74e4a0f06251e66000942df418b86998d64b95
+        split.390: 00a490e2a5de7c59421361b9b216ad146b9c231f262ef5091b7f1df5f0f49819
+        locked-out.1440: cc7c9637cc98552ff0242941b2a31978bb4ef78897f5469fcd1ba95289552f91
+        locked-out.390: 16854b2c2f39f098616cc04d90459255d991d2a6af94a4216c234ea4913f1064
       findings: []

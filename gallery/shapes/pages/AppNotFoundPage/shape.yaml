@@ -12,7 +12,7 @@ parts:
     actions:
       - Học
       - Essentials
-      - Projects
+      - Dự án
       - Harness
       - Hồ sơ
       - Đổi ngôn ngữ
@@ -34,41 +34,12 @@ shapes:
     data: app/app-not-found-page-missing-address
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:03:05.605Z
+      at: 2026-12-24T21:51:53.618Z
       shots:
-        missing-address.1440: 1679548d7f37fa4af0c6c2747a03c2f2f765d34632c4c294239a56a86833a690
-        missing-address.390: f63f8b8a23480dc05a2d8170efc7c5695dffddd09a3560e10c89db4e2ed659bf
+        missing-address.1440: 92b2350809567883bb8b8bc0088437ff2e9367f286cffbb1f157ad3fa54e7b85
+        missing-address.390: 461852c47ba35cf9543532fd9618f341d9bef52482aba1d22dea91a1c6394c5f
       findings: []
-    - n: 2
-      at: 2026-12-22T18:34:26.363Z
-      shots:
-        missing-address.1440: e6aa56654affd7df81c6497727b6e05e152fc2d17f2350552bb069109615aecf
-        missing-address.390: cc08d59233df09b9d591f0e009c9eeba0d7580c2126085246a302f0ad2a77c67
-      findings: []
-    - n: 3
-      at: 2026-12-22T19:02:30.908Z
-      shots:
-        missing-address.1440: a8eb85c57b5cf6b3b6ccc62ae7e173e4e7fbbebb951b6b57cf6d248869af4eb2
-        missing-address.390: 799584ae34e98c8ac5196ee6afdfec56ce6043efac7780228b883fe183ad5f28
-      findings:
-        - shape: missing-address
-          law: contexts/ui/components/illustration.md
-          says: Hình minh hoạ có nền trắng ngà đục nên hiện một ô vuông mờ trên nền trang; hình phải có nền
-            trong suốt.
-          root: page
-          verdict: open
-    - n: 4
-      at: 2026-12-23T09:59:43.868Z
-      shots:
-        missing-address.1440: 143a46449148a16ab187f09ebaca3ab0419fe283842d06d2f4b5811b247cb4b0
-        missing-address.390: c978f01775b95e0578f8ca8ef4abd6e5c24deae78e0f75876dbfa0d9ab558af4
-      findings:
-        - shape: missing-address
-          law: "contexts/ui/components/illustration.md"
-          says: "Hình minh hoạ có nền trắng ngà đục nên hiện một ô vuông mờ trên nền trang; hình phải có nền trong suốt."
-          root: page
-          verdict: fixed

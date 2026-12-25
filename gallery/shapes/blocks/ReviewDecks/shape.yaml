@@ -29,7 +29,7 @@ parts:
     actions:
       - Bỏ khỏi hàng đợi
   thong-bao:
-    title: Thông báo vừa thêm, có nút Hoàn tác
+    title: Thông báo nổi vừa thêm ở mép dưới khung ứng dụng, có nút Hoàn tác và nút đóng
     actions:
       - Hoàn tác
   rong-loc:
@@ -37,7 +37,7 @@ parts:
     actions:
       - Xem tất cả bộ thẻ
   rong:
-    title: Chưa có bộ thẻ nào
+    title: Chưa có bộ thẻ nào, kèm một dòng giải thích, không có nút vì người học không tự thêm được
 shapes:
   list:
     title: Có bộ thẻ
@@ -53,12 +53,13 @@ shapes:
     title: Vừa thêm một bộ
     has:
       - dau-trang
-      - thong-bao
       - bo-loc
       - danh-sach
       - nut-them
       - nut-bo
+      - thong-bao
     data: review/review-decks-just-added
+    select: body
   none-added:
     title: Lọc đã thêm mà chưa thêm bộ nào
     has:
@@ -67,79 +68,117 @@ shapes:
       - rong-loc
     data: review/review-decks-none-added
   empty:
-    title: Chưa có bộ thẻ nào
+    title: Chưa có bộ thẻ nào, kèm một dòng giải thích, không có nút vì người học không tự thêm được
     has:
       - dau-trang
       - rong
     data: review/review-decks-empty
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:07.334Z
+      at: 2026-12-24T05:40:47.753Z
       shots:
-        list.1440: 1eff31ba24ffcb69fa2bfba4779649988df7d921b7cd9605c804ee89c6690ff4
-        list.390: 8baffc466295c2546d3e3d243987d2f2d56d2ee940eb7c5a49463b9072c683c3
-        just-added.1440: 47c64476dfdb65ebbc6cc55143dd6561d781c6d4d925490771c4ffdcc3537186
-        just-added.390: 9a94b923187717e522ff62f7553c9ae50f91a5da6ce5fc0096fbc1b166bc12e7
-        none-added.1440: 1a7011b655aa4cb5f8cbd0910b95f07df03d71a0fe4c92e62b7908ae18d284aa
-        none-added.390: ca1c168a7a2e1f74e73cbb96e8167e16b215979a209166e7a108a90ae94f48cd
-        empty.1440: 4fc6586e90473df033ec6e4c29f26c04c3a660d06819a909b7dfe6bd2b93b672
-        empty.390: f5b3090ee7b2403b6a78a9803abe8850e2dc2e67b2b4a64fb0594443e0a417a5
-      findings: []
-    - n: 2
-      at: 2026-12-22T22:40:14.227Z
-      shots:
-        list.1440: 1eff31ba24ffcb69fa2bfba4779649988df7d921b7cd9605c804ee89c6690ff4
-        list.390: 8baffc466295c2546d3e3d243987d2f2d56d2ee940eb7c5a49463b9072c683c3
-        just-added.1440: 8c7ebe564c7115cd3138a27ee0e38ed6f317cc7d70485c4032e19c55bb07ad77
-        just-added.390: 9a94b923187717e522ff62f7553c9ae50f91a5da6ce5fc0096fbc1b166bc12e7
-        none-added.1440: 1a7011b655aa4cb5f8cbd0910b95f07df03d71a0fe4c92e62b7908ae18d284aa
-        none-added.390: ca1c168a7a2e1f74e73cbb96e8167e16b215979a209166e7a108a90ae94f48cd
-        empty.1440: 4fc6586e90473df033ec6e4c29f26c04c3a660d06819a909b7dfe6bd2b93b672
-        empty.390: f5b3090ee7b2403b6a78a9803abe8850e2dc2e67b2b4a64fb0594443e0a417a5
-      findings: []
-    - n: 3
-      at: 2026-12-23T04:57:52.408Z
-      shots:
-        list.1440: 1eff31ba24ffcb69fa2bfba4779649988df7d921b7cd9605c804ee89c6690ff4
-        list.390: 84df637329e298b49854c882d7cd4f5cbbb4ee155f48e91f96cb6d8286c77379
-        just-added.1440: 8c7ebe564c7115cd3138a27ee0e38ed6f317cc7d70485c4032e19c55bb07ad77
-        just-added.390: 75bb48d217cd632bc5b372d13d8d62604da94b573c5d8e69daa75bc2cc0c6f56
-        none-added.1440: bf151f442eb61fc3718a8e33f36218fa2d047868ae8d640d1632f1de07511404
-        none-added.390: e8982f4f278e6d61cf2f75639a8d8b8804a31860407df7d1fc24717804c56b37
-        empty.1440: 602d48c054cd1bcbf9ea3eb4ecdab74e11eb62d203f6384d0ea8b3da0dde5dd5
-        empty.390: f5b3090ee7b2403b6a78a9803abe8850e2dc2e67b2b4a64fb0594443e0a417a5
+        list.1440: daaabde987547982a16db761447295b15b6bef53d2153bbf9f438dbf2d3adba9
+        list.390: 87a4b8c2c3d0c7ba7778bc8853db4e928ca2cf8397a2635a3e5eea1e3a7077ca
+        just-added.1440: 8a4a74e44a36e06809bc158f0341ac95369602dad26f286cb7087573efd4c2c2
+        just-added.390: 3247ab08e28516e934c72f2133284fe833e60051d6ff0d38e919323f7c706298
+        none-added.1440: 455d99336aa6454f7dcb52e61c1fd9abfd61c5bc5283cafef61c153f9db80a1b
+        none-added.390: 27bb9853cb88c451815ceb2a93591b3e043f3a4a344d4463d23b8b00d590a51e
+        empty.1440: 7e657a8eab8ac26a5866a8df37c27cbd27576ec923958792a2a8079f7b0c76d4
+        empty.390: 77ff692357efd55cd1730b170a1e182e5c5b70d5e32fc942ee76083cbc10d1a3
       findings:
         - shape: list
-          law: contexts/ui/composition.md (một thứ một tên, tên không lặp lại)
-          says: Tiêu đề Bộ thẻ đứng ngay dưới tên trang Bộ thẻ ôn tập nên cùng một danh sách có hai tên.
+          law: contexts/ui/components/list-table.md
+          says: Ở 1440 ô "Mọi lộ trình" rớt xuống một hàng riêng bên trái, dưới dãy tab, dù bên phải dãy tab
+            còn trống 190px. Tab và ô chọn của một danh sách là một hàng; trang đang bọc hai thứ
+            trong một Cluster riêng nên hàng lọc của Grammar không xếp được.
           root: page
-          verdict: fixed
-          why: Bỏ tiêu đề danh sách, tên trang đã gọi tên nó
+          verdict: open
+          why: Trang đã dùng hàng lọc của Grammar; phần còn lại gốc ở Grammar, ô chọn vẫn rớt dòng ở 1440. Đã
+            sửa ở 8e49fc29a cho bản 1.0.32, chờ chụp lại trên bản đó.
         - shape: just-added
-          law: contexts/ui/composition.md (một thứ một tên, tên không lặp lại)
-          says: Tiêu đề Bộ thẻ đứng ngay dưới tên trang Bộ thẻ ôn tập nên cùng một danh sách có hai tên.
+          law: contexts/ui/components/toast-alert.md
+          says: Vừa thêm một bộ thì một khung thông báo lớn chen vào trên dãy tab, đẩy cả danh sách xuống hơn
+            110px ngay dưới tay người đang bấm (1440 và 390). Lời báo một việc vừa xong có nút Hoàn
+            tác là toast; khung trên trang dành cho điều cần người đọc xử lý.
           root: page
           verdict: fixed
-          why: Bỏ tiêu đề danh sách, tên trang đã gọi tên nó
-        - shape: none-added
-          law: contexts/ui/composition.md (một thứ một tên, tên không lặp lại)
-          says: Tiêu đề Bộ thẻ đứng ngay dưới tên trang Bộ thẻ ôn tập nên cùng một danh sách có hai tên.
+        - shape: list
+          law: contexts/grammars/core/look.md
+          says: 'Mục hiện tại "Bộ thẻ ôn tập" trên đường dẫn đầu trang mang màu tím nhấn ở cả 1440 và 390.
+            Điều hướng không dùng màu nhấn: mục đang đứng là chữ màu thường, để màu tím chỉ còn ở
+            nút chính.'
           root: page
           verdict: fixed
-          why: Bỏ tiêu đề danh sách, tên trang đã gọi tên nó
-    - n: 4
-      at: 2026-12-23T09:57:57.598Z
+    - n: 2
+      at: 2026-12-24T10:57:23.789Z
       shots:
-        list.1440: 643d952b4dec1a955d365c9a9157de469c8a64cfd46e3a4a4134575373256686
-        list.390: 33294e02fef8466e726f7320dcfec838f3e91ff3e94da271571c7891973055b0
-        just-added.1440: 9e386d1636a82e313a06c5d10eb8aa14893f9d0fc7d43964f54ba33c7c8f8ba1
-        just-added.390: e3a57e99c35fc250a3eb3ecb630b4e0b207c2b3a7170a5557f4bbede0c596056
-        none-added.1440: 8319eb768091ce0c66374ba5c0846f1afda49447c178f0256e408b14f4476b48
-        none-added.390: f283565031adda4b1ca96da0a991305d0ec6189ad2bb3adfed2a03f6ff1ec6b9
-        empty.1440: f87e54935f6baf51c38c1245db004e6de5cdea58a365cd8eca775c3b8dcd7617
-        empty.390: 77ff692357efd55cd1730b170a1e182e5c5b70d5e32fc942ee76083cbc10d1a3
+        list.1440: 4f7a96916222d9a5b1ccf7c27277c7d928715711c47eb182a5d70a2990eadb15
+        list.390: bf464a591a66f6e8853c7da182c1cfb1c8535dc0be11e1f3e7b2610db04f9092
+        just-added.1440: 4e85ff0c95ba3ce43631d9e2d7eb3a322e864ee3d6b75c8a6b234e0751ce1d17
+        just-added.390: f86ae875159b9aa85d3d985612175458c85c9ce54ee1501520dcab07c74be318
+        none-added.1440: 239152bd5b407ef69b15f53ad0e74e0a7b155da8008015c0511e8ec306c679c1
+        none-added.390: da4b28b6227106419e6be5e1263e224fc477b6c4f9917c65f59bc3b02b91c0b2
+        empty.1440: 9eee0c02b1d0b0661880791f309362bf96cf8753479d831c77ef989813de61ac
+        empty.390: 1f149af712180cf69c037758cd5e2149a03118c7ff17e6df3e6563462ce8ccda
+      findings:
+        - shape: list
+          law: contexts/ui/components/list-table.md
+          says: Ở 1440 ô "Mọi lộ trình" rớt xuống một hàng riêng bên trái, dưới dãy tab, dù bên phải dãy tab
+            còn trống 190px. Tab và ô chọn của một danh sách là một hàng; trang đang bọc hai thứ
+            trong một Cluster riêng nên hàng lọc của Grammar không xếp được.
+          root: page
+          verdict: open
+          why: Trang đã dùng hàng lọc của Grammar; phần còn lại gốc ở Grammar, ô chọn vẫn rớt dòng ở 1440. Đã
+            sửa ở 8e49fc29a cho bản 1.0.32, chờ chụp lại trên bản đó.
+        - shape: empty
+          law: contexts/ui/components/empty-state.md
+          says: Trang rỗng chỉ có một tiêu đề, không có dòng nào giải thích.
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-24T12:22:43.798Z
+      shots:
+        list.1440: 857eab6b5c05d75b4410534309a73dc87d78a13576e5db44661504094c5bc739
+        list.390: 98882c6282684cb016a089e2bf7f909acbf7cf9c9c38c260f7fdccd120d18aaa
+        just-added.1440: b90c794619242f9c3b6b1e28890588814f82fafa2d6a75fc5b9eb91728bd04eb
+        just-added.390: 9a77a47eaa108f3e0dc35c1214721119143e862ff9c0e73e147b608b27f7e0ce
+        none-added.1440: be0c0ac9449f10ab27961ad0feb0ca9c4ea0db5adff2472c0af877f9f5199b3d
+        none-added.390: 1d5559e4384dc9613d8f33525f141dea508f78b57f005772568cf02f952fc7fc
+        empty.1440: 51e194d3704a204570ee7c28981500cbccd6de471eafffa2d88cc8d5a221d45d
+        empty.390: d01619078b894721f3bc1f381ae6da07bca1fd023eefa865f97418b211cb1717
+      findings:
+        - shape: list
+          law: contexts/ui/components/list-table.md
+          says: Ở 1440 ô "Mọi lộ trình" rớt xuống một hàng riêng bên trái, dưới dãy tab, dù bên phải dãy tab
+            còn trống 190px. Tab và ô chọn của một danh sách là một hàng; trang đang bọc hai thứ
+            trong một Cluster riêng nên hàng lọc của Grammar không xếp được.
+          root: page
+          verdict: open
+          why: Trang đã dùng hàng lọc của Grammar; phần còn lại gốc ở Grammar, ô chọn vẫn rớt dòng ở 1440. Đã
+            sửa ở 8e49fc29a cho bản 1.0.32, chờ chụp lại trên bản đó.
+        - shape: list
+          law: content.md
+          says: 'Bản tiếng Anh: "Overdue 2 days", "Reason for the revoke" sai cách nói.'
+          root: page
+          verdict: fixed
+        - shape: list
+          law: content.md
+          says: "Một lộ trình có ba tên: Backend, Backend fullstack, Backend / Fullstack."
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-24T20:27:13.038Z
+      shots:
+        list.1440: 1773a48588466c6a5499e1acceda5b1704e38c2f868da53e6187f1a33e2f1b45
+        list.390: c97e59e2bdc0a44cf76ff1e86f49bce5641580bc4b0217e20eeff3b6cc91d0bb
+        just-added.1440: d94e3db464a8fe4869e62492d59a597114be8b88757be4042a18cf0411ebe06e
+        just-added.390: cb67117824a2308166937c5a990a767d1d45bc734ba81ee0ae1ad6dbdb029c26
+        none-added.1440: be0c0ac9449f10ab27961ad0feb0ca9c4ea0db5adff2472c0af877f9f5199b3d
+        none-added.390: 1d5559e4384dc9613d8f33525f141dea508f78b57f005772568cf02f952fc7fc
+        empty.1440: 51e194d3704a204570ee7c28981500cbccd6de471eafffa2d88cc8d5a221d45d
+        empty.390: d01619078b894721f3bc1f381ae6da07bca1fd023eefa865f97418b211cb1717
       findings: []

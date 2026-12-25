@@ -6,9 +6,10 @@ source: fe/apps/app/src/components/blocks/ProjectDetail
 at: /projects/[projectId]
 parts:
   question:
-    title: "câu hỏi Đổi bí mật CI?"
+    title: câu hỏi Đổi bí mật CI?
   cost:
-    title: "điều sẽ xảy ra: bí mật cũ hết dùng được ngay, CI báo lỗi cho đến khi lưu bí mật mới vào GitHub Secrets với tên STARCI_PROJECT_SECRET, bí mật mới chỉ hiện một lần"
+    title: "điều sẽ xảy ra: bí mật cũ hết dùng được ngay, CI báo lỗi cho đến khi lưu bí mật mới vào
+      GitHub Secrets với tên STARCI_PROJECT_SECRET, bí mật mới chỉ hiện một lần"
   cancel:
     title: nút Huỷ
   confirm:
@@ -24,4 +25,50 @@ shapes:
     at: /projects/p1
     data: projects/project-detail-secret-rotate
 considered: []
-review: null
+review:
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-24T10:56:50.093Z
+      shots:
+        confirm.1440: aa88d384630c3ea638c8d158dc9e5689b0ad880941efb56e1cea96ff6f64ee81
+        confirm.390: c6940247755e11169c0bbbc729823258cb3571c776cd937e1a803f86d31d4525
+      findings:
+        - shape: confirm
+          law: CTA-4
+          says: Ở 390 hai nút xếp chồng thì nút chính nằm trên, "Huỷ" nằm cuối, ngược thứ tự ở 1440.
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.32, chờ chụp
+            lại trên bản đó."
+    - n: 2
+      at: 2026-12-24T12:22:22.019Z
+      shots:
+        confirm.1440: e3b79f14ec7b84af115633831c0bd774e9862e5605543ee2500061b48b9553a9
+        confirm.390: c6940247755e11169c0bbbc729823258cb3571c776cd937e1a803f86d31d4525
+      findings:
+        - shape: confirm
+          law: CTA-4
+          says: Ở 390 hai nút xếp chồng thì nút chính nằm trên, "Huỷ" nằm cuối, ngược thứ tự ở 1440.
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.32, chờ chụp
+            lại trên bản đó."
+        - shape: confirm
+          law: content.md
+          says: Nói bí mật CI "chỉ hiện một lần" trong khi nó luôn bị che và chỉ chép được.
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-24T20:27:47.381Z
+      shots:
+        confirm.1440: f019dd4ee81cf40a5e1522b4a981a32809057d852441a8e825c557b23970a2a1
+        confirm.390: 7fae46ea3a9f28561fac7c2c1a5176914fef5b0dbefb52c7d3545c9f316512df
+      findings: []
+    - n: 4
+      at: 2026-12-24T21:51:47.228Z
+      shots:
+        confirm.1440: 8605f332e990ce7693a2e0817b1721e76592795a2ed2f22200d76189ba931ac3
+        confirm.390: 169bdbbebd20ef924fd2a8d3c5cf124bc901c7ee2366d1652182a7144b6fb03c
+      findings: []

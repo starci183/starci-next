@@ -12,9 +12,9 @@ parts:
   failure-alert:
     title: dải nói cái gì trượt và câu thầy hỏi, kèm nút Chạy probe
   evidence-failing:
-    title:
-      "Bằng chứng: hàng test và nhãn; hàng probe, câu lỗi và nhãn (lệnh và câu lỗi đã nói ở dải thì không lặp); hàng AI đọc
-      code, nhãn và nút Gửi đoạn code; hàng Code nằm ở (kèm endpoint probe gọi) và nút Đổi; hàng Học ở và nút Mở bài"
+    title: "Bằng chứng: Test và Probe là chữ trên nền kèm nhãn (lệnh và câu lỗi đã nói ở dải thì không
+      lặp); rồi một danh sách: AI đọc code và nút Gửi đoạn code, Code nằm ở (kèm endpoint probe gọi)
+      và nút Đổi, Học ở và nút Mở bài"
   folds-all:
     title: "bốn hàng gập kèm câu trả lời: probe trên địa chỉ deploy, CI GitHub, thang chấm, dòng CV"
   rubric-open:
@@ -22,14 +22,17 @@ parts:
   folds-without-rubric:
     title: "ba hàng gập: probe, CI GitHub, dòng CV"
   evidence:
-    title: "Bằng chứng: hàng test và nhãn; hàng probe, nhãn và nút Chạy probe; hàng AI đọc code, số tiêu
-      chí đạt, nhãn và nút Gửi đoạn code; hàng Code nằm ở (kèm endpoint probe gọi) và nút Đổi; hàng Học ở và nút Mở bài"
+    title: "Bằng chứng: Test là chữ trên nền kèm nhãn; rồi một danh sách: Probe và nút Chạy probe, AI
+      đọc code, số tiêu chí đạt và nút Gửi đoạn code, Code nằm ở (kèm endpoint probe gọi) và nút
+      Đổi, Học ở và nút Mở bài"
   folds:
     title: "bốn hàng gập: probe, CI GitHub, thang chấm, dòng CV"
   not-counted-note:
     title: một dòng nói concept chưa tính vào milestone
   evidence-without-probe:
-    title: "Bằng chứng: hàng test và nhãn; hàng AI đọc code và nhãn; hàng Học ở, không nút"
+    title: "Bằng chứng: Test, AI đọc code và Học ở là chữ trên nền, không nút"
+  header-not-listed:
+    title: "đường dẫn: Dự án, tên dự án, milestone, Concept; tiêu đề Concept"
   not-listed-notice:
     title: dấu không tìm thấy, tiêu đề và một câu
   milestone-link:
@@ -84,14 +87,15 @@ shapes:
   not-listed:
     title: Milestone không liệt kê concept này
     has:
+      - header-not-listed
       - not-listed-notice
       - milestone-link
     at: /projects/p1/m1/c1
     data: projects/project-concept-not-listed
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T10:14:34.660Z
@@ -107,3 +111,112 @@ review:
         not-listed.1440: f184f2a93a9d10ad367e6284503a2aa60309d3f9591231ca62665beb21567561
         not-listed.390: bc5686a10903a8807a61318ca85a5c86cd82d054316209b203922440388a9345
       findings: []
+    - n: 2
+      at: 2026-12-24T05:33:08.821Z
+      shots:
+        failing.1440: c55eb2c886f91b1746a00edaa1a5d80670b2ef1a7107829fef4a59e71f134ea3
+        failing.390: afb6794caefdb306a95ae464fb665ed264a9d6a12a772adb506a45b9e1a969fc
+        gaps.1440: ed6dd8c51bc20393a5efc5467ca002c2dfdcec22671d18e7036b26a1b2b717ab
+        gaps.390: 4867ac8de02cecf51fb5b426b46f1444f3fa8ef9a6752109c3c4b53e8e085dd4
+        steady.1440: 5bd9a86d6b01ef461a953d3388a024395351a35b2ad19f2c2dd7473976d88370
+        steady.390: 21eb7808331a68a10ee4085a11ae88ed97ab1cb084154eeac26ef74081f94930
+        coming-soon.1440: 53c8ca904ee70cfaf2346e84bd2dd02cb5c9a5c0d091c1d33c8143b64efe0eac
+        coming-soon.390: a7444826ae3255c9b6cacd28ea36d3565cec8483bb939de0f3191a43517fa4bc
+        not-listed.1440: f184f2a93a9d10ad367e6284503a2aa60309d3f9591231ca62665beb21567561
+        not-listed.390: bc5686a10903a8807a61318ca85a5c86cd82d054316209b203922440388a9345
+      findings:
+        - shape: failing
+          law: contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason
+          says: 'Khung "Bằng chứng" xếp hàng chỉ đọc "test" và "probe" (chỉ có nhãn kết quả) chung với các
+            hàng có nút Gửi đoạn code, Đổi, Mở bài. Hàng không nút lẫn hàng có nút thì tách: kết quả
+            chỉ đọc đứng trên nền, phần đổi được vào một khung.'
+          root: page
+          verdict: fixed
+        - shape: not-listed
+          law: contexts/ui/components/empty-state.md
+          says: Khi milestone không có concept này, trang mất luôn đường dẫn và tiêu đề, chỉ còn lời báo.
+            Trang milestone bị khoá thì giữ cả hai. Tiêu đề trang phải ở lại để người đọc biết mình
+            đang ở đâu.
+          root: page
+          verdict: fixed
+        - shape: failing
+          law: contexts/ui/content.md
+          says: Tên hàng "test" và "probe" viết thường, các hàng cùng khung viết hoa đầu câu ("AI đọc code",
+            "Code nằm ở", "Học ở"), hàng gập dưới lại ghi "Probe trên địa chỉ deploy". Đọc như mã
+            lọt ra màn hình.
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-24T10:54:37.827Z
+      shots:
+        failing.1440: 4169ec4d5beca74812118507ce6c4b9cdfaa40140fff62f0f7c57ca132c98b2a
+        failing.390: 2b549a05db95bd1d278bf4d5d7b5b6631713e0e49fa86d6e78cbea9f22cf15a8
+        gaps.1440: 7b62539bf315314f5f8550466d41cf832833ba00dbc7b307a76de03aa1527338
+        gaps.390: 7d4fd93ff602d5fe47a16e912cd1dacb267ac659300aac2fd53f5914b4dffd4b
+        steady.1440: 8ba9028fee4ef0995d721e1b4b90483f4621282514e392fe54ae7585c5a1c858
+        steady.390: 208587cd8161b143f4d889d34bf928b6450da800833c4105708cdf8e30a24605
+        coming-soon.1440: 03d6f678812fb538c2b691385658941cd1a7eb80d65e33eb5ad47ac6327ad681
+        coming-soon.390: 3476c615a0ff42247b82ab1ba8ee000e6040d09140fd91d5c527d2f6ce25b3b1
+        not-listed.1440: 7328103b8d0a4700065ecc86bb65db27c6da515773d1a6610c2c4962f29727ae
+        not-listed.390: 3676748ecd103da85e2cf42dd6a12598ebe70290680125dd5112ebe6b796291d
+      findings:
+        - shape: not-listed
+          law: contexts/ui/components/page-header.md
+          says: Đường dẫn kết thúc ở tên milestone, vẽ như trang đang đứng, trong khi trang tên là "Concept".
+          root: page
+          verdict: fixed
+        - shape: coming-soon
+          law: LAYOUT-8
+          says: '"Học ở" không có nút vẫn là một hàng danh sách đứng lẻ, lệch 8 px với các chữ chỉ để đọc ngay
+            trên.'
+          root: page
+          verdict: fixed
+        - shape: gaps
+          law: same thing, same look
+          says: Trong thang chấm, nhãn "Một phần" không có dấu, còn "Đạt" và "Chưa đạt" có.
+          root: page
+          verdict: kept
+          why: Dấu của nhãn nói trạng thái chạy; tiêu chí đạt một phần đã chấm xong, không có gì đang chờ, nên
+            chỉ có màu.
+        - shape: failing
+          law: contexts/grammars/core/look.md
+          says: Ở 1440 chữ của tên trong hàng thông tin nằm thấp hơn chữ trong nhãn cạnh nó 2 đến 3 px.
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: DescriptionList có nhãn chip, ghi ở GRAMMAR-FINDINGS-NEXT mục 14, chờ lane
+            Grammar."
+    - n: 4
+      at: 2026-12-24T12:21:02.100Z
+      shots:
+        failing.1440: 4169ec4d5beca74812118507ce6c4b9cdfaa40140fff62f0f7c57ca132c98b2a
+        failing.390: 2b549a05db95bd1d278bf4d5d7b5b6631713e0e49fa86d6e78cbea9f22cf15a8
+        gaps.1440: 09c0417a58b3b4b1802287dd1108e2a5ea438005e5ad335875c3e0f50816ce2b
+        gaps.390: 7d4fd93ff602d5fe47a16e912cd1dacb267ac659300aac2fd53f5914b4dffd4b
+        steady.1440: 6007c502f013e220c416b3449d61fab1bd5ce263841e4a4d03108f580aa3936d
+        steady.390: 208587cd8161b143f4d889d34bf928b6450da800833c4105708cdf8e30a24605
+        coming-soon.1440: 374bbcf9ad9cbe1177b4d59e3026cb592cca9c3efbcbcf1306ff83f4518223f8
+        coming-soon.390: 52bf34591ff45a2c28f6d056c374402843346fd80097740b5e1acbaf58eb0795
+        not-listed.1440: 8b520d292366390e0c83242090fcd8ec867521c1a21e01d98718a1edd0deb15a
+        not-listed.390: 547003d301b0af6ec8a527ea8f6c15016526e70d757f4167c29e121b8398eeec
+      findings:
+        - shape: failing
+          law: "contexts/grammars/core/look.md"
+          says: "Ở 1440 chữ của tên trong hàng thông tin nằm thấp hơn chữ trong nhãn cạnh nó 2 đến 3 px."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: DescriptionList có nhãn chip, ghi ở GRAMMAR-FINDINGS-NEXT mục 14, chờ lane Grammar."
+        - shape: steady
+          law: "content.md"
+          says: "Bằng chứng đã đủ mà hàng CV vẫn ghi điều kiện \"khi đủ bằng chứng\"."
+          root: page
+          verdict: fixed
+        - shape: failing
+          law: "content.md"
+          says: "Bản tiếng Anh: \"Pending\" cho thứ chưa ai gửi; không đạt có ba cách nói trên các trang nối nhau."
+          root: page
+          verdict: fixed
+        - shape: failing
+          law: "content.md"
+          says: "Bản tiếng Anh: bằng chứng là \"Proof\" ở đầu trang, \"Evidence\" ở mục dưới."
+          root: page
+          verdict: fixed

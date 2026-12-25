@@ -10,10 +10,10 @@ parts:
   title-plan:
     title: tiêu đề và dòng gói
   figures:
-    title: "dải con số: khái niệm, chuỗi ngày, bản dựng đã chứng minh"
+    title: "dải con số: concept, chuỗi ngày, build đã chứng minh"
   domain-rows:
-    title: hàng gấp Harness, Dự án, Ôn tập, Luyện code, Hoạt động gần đây, mỗi hàng có câu trả lời và
-      bấm mở được
+    title: hàng gấp Harness, Dự án, Hoạt động gần đây (Ôn tập và Luyện code đang ẩn như ở trang Học),
+      mỗi hàng có câu trả lời và bấm mở được
   first-visit-notice:
     title: biểu tượng, lời mời và lời giải thích
   first-lesson-link:
@@ -41,60 +41,74 @@ shapes:
     data: progress/progress-overview-first-visit
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:05:10.998Z
+      at: 2026-12-24T05:33:05.302Z
       shots:
-        calm.1440: 305d613a1f07902bf65bae84d32fab6c54cb9a1104ed0acdbf9f10421e861113
-        calm.390: 726105bfb245337344971aa0af5eb484778ae3c2e9e8eedc77a4a34f9f2977da
-        first-visit.1440: 7bc1b31662d21e6228b23e82f7d6ccffc42c6b236932e83bb039f9f6510c2f84
-        first-visit.390: f894247dc14565626c2bd8fcf910d3d12a62135b1b0465cc6c42c5eb2bacf53a
+        calm.1440: 489542291b7e515aa8553a51d78fe02b09307745b9b7f1dc94558dd244126fd9
+        calm.390: a7c9e4f86443fba5c7f81e994d0a10e58d7a64c2cd3c4f56cfde702e9890111a
+        first-visit.1440: a1beda9cc610c0f26b65ff045dbfb9465d1a5f82f99d8cfdaa7144169e535e91
+        first-visit.390: 537dddec89a650b11a3df10ac8cc77410e9ee1ef875c2c69c115c991ea6b974b
       findings:
+        - shape: first-visit
+          law: contexts/ui/components/empty-state.md (empty-state.choose.place)
+          says: 'Cả trang chưa có gì ngoài lời báo này, nhưng nó đứng sát dưới tiêu đề và mang cỡ của một vùng
+            (tiêu đề 16) ở cả 1440 và 390. Trang trống của Sự cố và Chọn mục tiêu dùng cỡ trang:
+            tiêu đề lớn, nằm giữa thân trang. Thiếu scope="page".'
+          root: page
+          verdict: fixed
         - shape: calm
           law: contexts/ui/content.md
-          says: 'Số liệu mẫu trái nhau: "Bản dựng đã xong 3" trong khi hàng Harness ghi 0/3 đã chứng minh; đã
-            thêm mẫu cho khớp.'
+          says: Trang này gọi là "bản dựng đã chứng minh" và "khái niệm đã chứng minh"; bấm sang thì tab
+            Harness ghi "Build", trang Dự án ghi "Concept đã chứng minh". Cùng một con số mà mỗi
+            trang một tên, người học không chắc hai số có là một. Một khái niệm giữ một tên.
           root: page
           verdict: fixed
     - n: 2
-      at: 2026-12-22T18:21:18.000Z
+      at: 2026-12-24T10:54:33.462Z
       shots:
-        calm.1440: a17ec28a92ca6a6b6c115c0b2905b2c3116275ffe05d93af2f6dd323d5cc6d7b
-        calm.390: 3e5fcb8632b251b244a7efed76ca120fe607edcd3e1bf15811eb78ce1577c052
-        first-visit.1440: 7bc1b31662d21e6228b23e82f7d6ccffc42c6b236932e83bb039f9f6510c2f84
-        first-visit.390: f894247dc14565626c2bd8fcf910d3d12a62135b1b0465cc6c42c5eb2bacf53a
+        calm.1440: 1fc1439d1e968d284daf90933978b47323da2b2975f779cedc22f6ede54b694e
+        calm.390: 6b9eada5c3833579f313c7df6973196e7580aba4b128010998fa9f609b3878f4
+        first-visit.1440: 4f3464ed93214bc5df97a41ed0fb335acfd8019663bf5cf13ba2c4ef0f8297bd
+        first-visit.390: cffa51c506fbac302b4c7dd71ba9f9f679b5cfd054d75db1dca1e88b1e5edb5a
       findings:
-        - shape: calm
-          law: contexts/ui/content.md
-          says: Số "Bản dựng đã xong" nay khớp hàng Harness.
+        - shape: first-visit
+          law: content.md
+          says: Câu mời "luyện một bài hoặc ôn một thẻ" trong khi app đang ẩn cả hai lối đó, chỉ có nút học
+            bài đầu tiên.
           root: page
           verdict: fixed
-        - shape: calm
-          law: contexts/ui/content.md
-          says: Mẫu gói miễn phí vẫn đếm khái niệm ở hàng Dự án thay vì "Cần Premium"; đã sửa mẫu (sửa ở vòng
-            2).
+        - shape: first-visit
+          law: contexts/ui/components/empty-state.md
+          says: Nút "Học bài đầu tiên" của trang rỗng dẫn sang trang khác mà không có mũi tên cuối, trong khi
+            nút cùng loại ở Sự cố có.
           root: page
           verdict: fixed
     - n: 3
-      at: 2026-12-22T19:02:40.967Z
+      at: 2026-12-24T12:20:59.312Z
       shots:
-        calm.1440: a17ec28a92ca6a6b6c115c0b2905b2c3116275ffe05d93af2f6dd323d5cc6d7b
-        calm.390: 3e5fcb8632b251b244a7efed76ca120fe607edcd3e1bf15811eb78ce1577c052
-        first-visit.1440: 7bc1b31662d21e6228b23e82f7d6ccffc42c6b236932e83bb039f9f6510c2f84
-        first-visit.390: f894247dc14565626c2bd8fcf910d3d12a62135b1b0465cc6c42c5eb2bacf53a
+        calm.1440: 1fc1439d1e968d284daf90933978b47323da2b2975f779cedc22f6ede54b694e
+        calm.390: 6b9eada5c3833579f313c7df6973196e7580aba4b128010998fa9f609b3878f4
+        first-visit.1440: 51baed2d8f05b924196bf781749cfda559343234659a6356f4116a99aff19c6f
+        first-visit.390: b42bf253002d95a6aef82aaeebc6a2be65a8727bb12b2889e63c2da289d1ab98
       findings:
         - shape: calm
-          law: contexts/ui/content.md
-          says: Hàng Dự án của gói miễn phí nay ghi Cần Premium.
+          law: content.md
+          says: Hàng "Ôn tập" và "Luyện code" báo việc cần làm trong khi hai phần đó đang ẩn khỏi thực đơn.
+          root: page
+          verdict: fixed
+        - shape: calm
+          law: content.md
+          says: 'Bản tiếng Anh: "3 milestones" cho ba mốc hoạt động, trong khi milestone là chặng của dự án.'
           root: page
           verdict: fixed
     - n: 4
-      at: 2026-12-23T09:58:23.821Z
+      at: 2026-12-24T20:26:52.863Z
       shots:
-        calm.1440: d3bff420ebd19c35e6916a4c7322f0143551e054806e3bc39a8bc5f5c6c18c6a
-        calm.390: 2fb90a799c7a5c13c1d7fe991a51c596b2380427f9069412f20fa2e6a8da0d1c
-        first-visit.1440: a1beda9cc610c0f26b65ff045dbfb9465d1a5f82f99d8cfdaa7144169e535e91
-        first-visit.390: 537dddec89a650b11a3df10ac8cc77410e9ee1ef875c2c69c115c991ea6b974b
+        calm.1440: 819402839f1a4166ac8e653cf5e4e22776baed6ba1727969e0f583adc779cdce
+        calm.390: b130721b4c490cc4f31ec51a8930d405f4319ec401644919a39d583f791fd472
+        first-visit.1440: 51baed2d8f05b924196bf781749cfda559343234659a6356f4116a99aff19c6f
+        first-visit.390: b42bf253002d95a6aef82aaeebc6a2be65a8727bb12b2889e63c2da289d1ab98
       findings: []

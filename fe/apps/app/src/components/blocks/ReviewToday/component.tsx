@@ -40,7 +40,7 @@ interface HeaderActionProps {
 }
 
 const HeaderAction = (props: HeaderActionProps) => (
-    <Button variant={props.primary.intent === "commit" ? "primary" : "border"} href={props.primary.href}>
+    <Button variant={props.primary.intent === "commit" ? "primary" : "border"} href={props.primary.href} endArrow>
         {props.primary.label}
     </Button>
 )
@@ -142,7 +142,7 @@ const Mine = (props: PieceProps) => {
                           id: "decks",
                           title: labels.decksTitle,
                           description: view.decksAnswer,
-                          action: { label: labels.decksManage, href: decksHref },
+                          action: { label: labels.decksManage, href: decksHref, endArrow: true },
                       },
             ]}
             empty={null}

@@ -13,10 +13,10 @@ parts:
     title: bằng chứng và điểm AI
   note:
     title: ô ghi chú
-  verify:
-    title: nút Xác minh
   return:
-    title: nút Trả lại kèm ghi chú
+    title: nút Trả lại kèm ghi chú, trong thẻ của mục
+  verify:
+    title: nút Xác minh, nút chính đứng sau cùng
   due-line:
     title: lời nhắc hạn duyệt
   details:
@@ -24,7 +24,7 @@ parts:
   revoke-reason:
     title: ô lý do thu hồi
   revoke:
-    title: nút Thu hồi
+    title: nút Thu hồi dòng CV, hỏi lại trước khi làm
   header-plain:
     title: đường dẫn và tên trang
   missing-notice:
@@ -43,8 +43,8 @@ shapes:
       - cv-card
       - evidence-grade
       - note
-      - verify
       - return
+      - verify
       - due-line
       - details
     loading: true
@@ -79,48 +79,73 @@ shapes:
     data: career/review-item-forbidden
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T04:57:49.853Z
+      at: 2026-12-24T10:57:27.168Z
       shots:
-        pending.1440: 09839fab6fe4020d4e45fa16c64d2eaf8e7b32286d58c5355546bd33514bfaae
-        pending.390: d7b12a0f343bdc685bd11b3506c44871bdf76c6d4800a17f615031f99f406c65
-        verified.1440: ba1fb9bf5d5896f11337a6d92c4cc01a7cd986f892a026ab0ad0e60ba963d51d
-        verified.390: 161ca3fa71220c408e71d83c8ef20644be08b3fcad69dc171881f0339ecfcb3c
-        missing.1440: 6908efe55e6f507ae1d23414a8fbb4a422e2356196ee6d501b11ee7a2736e390
-        missing.390: 43aea9c86fa202b8d78c593212d3a82f1c3609637e820425a9c3c87a69a488da
-        forbidden.1440: b2479ffd57b0014b6c983b91d048aeb7b61fae0761014cac749e427e275e928f
-        forbidden.390: e2928142cca7e0cb9c095bd27684d3ff800c8815f36dd4974b88211427712144
-      findings: []
+        pending.1440: f3b6ef0bd0cb0e253097875c6c317216f0d7227b0bf39b04213defd58415d624
+        pending.390: 2ac1eca120d94eebf4d012778249359c71da3a7c5408c10f759a60433bdf8659
+        verified.1440: 0e3f4bea0b4e3e363cee168581ed4af4979b76bde1282ea341c8036678228626
+        verified.390: cfed6c0f1341584c339cfe99f204ff30e269be0ae0d25e4ba6f1c3e7bbad090a
+        missing.1440: f2522e989b8aa85341707d8b4ce649095a556ecd2b470000b69afd9932a625b8
+        missing.390: 1b1b82ac864a8d2c7a5f289e8858707de0f2611298dec50b7b013562bcd89ef4
+        forbidden.1440: 31c4e066c81c72a78e7910f7e70d65751e67c31cd3422d8e269ddf7db9c73f22
+        forbidden.390: 8c6b4519f3a3e53069f2f10526d22d97405af300bdddad602232373cc84e8250
+      findings:
+        - shape: missing
+          law: contexts/ui/components/page-header.md
+          says: Tiêu đề ghi tên trang cha "Duyệt kinh nghiệm" trong khi bước cuối của đường dẫn là "Mục kinh
+            nghiệm".
+          root: page
+          verdict: fixed
+        - shape: pending
+          law: content.md
+          says: '"Đạt đủ 1/2 tiêu chí; chưa đủ: Có số đo" tự trái nhau và đọc ngược được.'
+          root: page
+          verdict: fixed
+        - shape: verified
+          law: content.md
+          says: Mục đã xác minh mà không có người ký và lịch sử chỉ có lần gửi (mẫu).
+          root: page
+          verdict: fixed
     - n: 2
-      at: 2026-12-23T09:57:59.849Z
+      at: 2026-12-24T12:22:46.383Z
       shots:
-        pending.1440: 3560cb65376a0f8642c51c8027cecfcd527b6527a485d3c120519fd3d689a86a
-        pending.390: d34191a7d45c95a877a1ead6ce8bf4bb80919b4cae4f6731787a8ceaa283287f
-        verified.1440: 5f6276980e9fdefedcab135a4bd33d352ff06391181bc939a07254f8a3922641
-        verified.390: d24fb67834aed9fca9f15d64bb436b97a36399d84e15b7f33824ea876344c52f
-        missing.1440: 27a0a45aa39399d78d12c43658cad1a63cfcd0fdc539979e586d685eec83485a
-        missing.390: 57093859392b84c59608fac286e52173a3d418681e15a0e00adb6337d5cf1fac
-        forbidden.1440: dc3aea01f6e18ea0414f192c13c38e4cd67ad4746ca91cea00d5df5a993c3b1f
-        forbidden.390: 9ad9da723bfdf4cabeba11747a82c51d8264c6eee6c1c978346383d0d8358214
+        pending.1440: 87b2c695f28dcf35a3f095793b9232900b113e31ba161d70ada85cdae3d3edb7
+        pending.390: 52003af2933a0041eaf099fe190ae3f098c975f03ccc1ed05d0f86d47e209c54
+        verified.1440: ef70dafd43e6991246e81cdb534f8be0db4e068156fc8f9eccb5115c39807bf1
+        verified.390: 3f5ab020b889951427ea5d708958d08eefc9975617e40ee508085b160323085b
+        missing.1440: a61cafc259450b97800dd86c836b22c0109280ac22e85dfbec5ef21aba08f7ba
+        missing.390: a59f12bb1af92a83825fa1b69296865bc1eb7d21a0de4fea2df216707c1e5cfd
+        forbidden.1440: 8218e930412e3458f463e71c7bc79436936b46243003a4af8dd38a61a377e0b4
+        forbidden.390: 8c6b4519f3a3e53069f2f10526d22d97405af300bdddad602232373cc84e8250
       findings:
         - shape: pending
-          law: contexts/ui/content.md
-          says: "Thẻ ghi Hạn duyệt 24 thg 12, 2026 · Đến hạn hôm nay trong khi ảnh chụp ngày 23/12: còn dưới
-            24 giờ bị tính là hôm nay, nên ngày và lời nói trái nhau (1440 và 390)."
+          law: content.md
+          says: 'Lịch sử ghi "20/12" cạnh thẻ ghi "24 thg 12, 2026": hai kiểu ngày trên một trang.'
+          root: page
+          verdict: fixed
+        - shape: pending
+          law: HIERARCHY-6
+          says: "Bản tiếng Anh: dòng tiếng Việt đứng trước, màu đen, dòng của người đọc nằm dưới màu xám."
+          root: page
+          verdict: fixed
+        - shape: pending
+          law: content.md
+          says: 'Bản tiếng Anh: "Overdue 2 days", "Reason for the revoke" sai cách nói.'
           root: page
           verdict: fixed
     - n: 3
-      at: 2026-12-23T10:12:49.587Z
+      at: 2026-12-24T20:27:15.293Z
       shots:
-        pending.1440: c82e7bb58664c38c1276759d07362c5b3f3c840c5503cb366e12f79502b3b5e8
-        pending.390: 2ec7baf0e9c53b792ee863707bd7364003db16823c17785fb0a9448a9102d52b
-        verified.1440: 5f6276980e9fdefedcab135a4bd33d352ff06391181bc939a07254f8a3922641
-        verified.390: d24fb67834aed9fca9f15d64bb436b97a36399d84e15b7f33824ea876344c52f
-        missing.1440: 27a0a45aa39399d78d12c43658cad1a63cfcd0fdc539979e586d685eec83485a
-        missing.390: 57093859392b84c59608fac286e52173a3d418681e15a0e00adb6337d5cf1fac
-        forbidden.1440: dc3aea01f6e18ea0414f192c13c38e4cd67ad4746ca91cea00d5df5a993c3b1f
-        forbidden.390: 9ad9da723bfdf4cabeba11747a82c51d8264c6eee6c1c978346383d0d8358214
+        pending.1440: 2384185e8b236d3ff22d391a2909620d2dfc59f41710ebc0662336f205b1a146
+        pending.390: 866e4d0383bef4324b236a5e878d4a2346365cd6c517b7fb8dd7efe60772fca0
+        verified.1440: 06f312cc5e95c3493aa8ce64f18c085a7aa1db7c2f1423384edf7f5a490d6006
+        verified.390: 9337e15c3d7ee3e94d74252a906d4ea448d0453e11517dace5df62884b1e6b70
+        missing.1440: a61cafc259450b97800dd86c836b22c0109280ac22e85dfbec5ef21aba08f7ba
+        missing.390: a59f12bb1af92a83825fa1b69296865bc1eb7d21a0de4fea2df216707c1e5cfd
+        forbidden.1440: 8218e930412e3458f463e71c7bc79436936b46243003a4af8dd38a61a377e0b4
+        forbidden.390: 8c6b4519f3a3e53069f2f10526d22d97405af300bdddad602232373cc84e8250
       findings: []

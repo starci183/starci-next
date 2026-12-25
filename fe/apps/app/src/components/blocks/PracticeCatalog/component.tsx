@@ -58,7 +58,7 @@ const rowOf = (item: PracticePatternItemView, isLoading: boolean, isFirstVisit: 
 
 const HeaderAction = (props: HeaderActionProps) =>
     "href" in props.action ? (
-        <Button variant={props.isSecondary ? "border" : "primary"} href={props.action.href}>
+        <Button variant={props.isSecondary ? "border" : "primary"} href={props.action.href} endArrow>
             {props.action.label}
         </Button>
     ) : null
@@ -137,7 +137,7 @@ const Resume = (props: PieceProps) => {
                     id: "resume",
                     title: resume.title,
                     description: resume.description,
-                    action: { label: labels.resumeAction, variant: "primary", href: resume.href },
+                    action: { label: labels.resumeAction, variant: "primary", href: resume.href, endArrow: true },
                 },
             ]}
             empty={null}
@@ -229,6 +229,7 @@ export const PracticeCatalogBase = (props: PracticeCatalogBaseProps) => {
                     slot={slot}
                     emptyIconSource={PracticeGlyph}
                     emptyScope="page"
+                    emptyDescription={labels.emptyText}
                     emptyAction={{ label: labels.emptyAction, href: labels.emptyHref }}
                     render={renderBody}
                 />

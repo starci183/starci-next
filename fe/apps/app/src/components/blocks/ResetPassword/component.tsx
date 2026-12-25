@@ -66,46 +66,44 @@ const NewPasswordForm = (props: ResetPasswordBaseProps) => {
             isPending={props.props.isPending}
             onSubmit={props.on.submit}
         >
-            <Stack gap="row">
-                {props.props.notice === undefined ? null : <Alert tone="negative" title={props.props.notice} />}
-                <Stack gap="identity">
-                    <Input
-                        id="auth-new-password"
-                        name="password"
-                        label={props.props.newPasswordLabel}
-                        placeholder={props.props.passwordPlaceholder}
-                        kind="newPassword"
-                        onValueChange={(value) => setCount(value.length)}
-                        revealLabel={props.props.reveal}
-                        hideLabel={props.props.hide}
-                        isRequired
-                        isInvalid={props.props.passwordError !== undefined}
-                        errorMessage={props.props.passwordError}
-                    />
-                    <AuthPasswordLength
-                        label={length.label}
-                        count={count}
-                        min={length.min}
-                        max={length.max}
-                        reading={props.on.passwordReading(count)}
-                    />
-                </Stack>
+            {props.props.notice === undefined ? null : <Alert tone="negative" title={props.props.notice} />}
+            <Stack gap="identity">
                 <Input
-                    id="auth-new-confirm"
-                    name="confirm"
-                    label={props.props.confirmLabel}
-                    placeholder={props.props.confirmPlaceholder}
+                    id="auth-new-password"
+                    name="password"
+                    label={props.props.newPasswordLabel}
+                    placeholder={props.props.passwordPlaceholder}
                     kind="newPassword"
+                    onValueChange={(value) => setCount(value.length)}
                     revealLabel={props.props.reveal}
                     hideLabel={props.props.hide}
                     isRequired
-                    isInvalid={props.props.confirmError !== undefined}
-                    errorMessage={props.props.confirmError}
+                    isInvalid={props.props.passwordError !== undefined}
+                    errorMessage={props.props.passwordError}
                 />
-                <Button type="submit" variant="primary" width="fill" isPending={props.props.isPending}>
-                    {props.props.submitLabel}
-                </Button>
+                <AuthPasswordLength
+                    label={length.label}
+                    count={count}
+                    min={length.min}
+                    max={length.max}
+                    reading={props.on.passwordReading(count)}
+                />
             </Stack>
+            <Input
+                id="auth-new-confirm"
+                name="confirm"
+                label={props.props.confirmLabel}
+                placeholder={props.props.confirmPlaceholder}
+                kind="newPassword"
+                revealLabel={props.props.reveal}
+                hideLabel={props.props.hide}
+                isRequired
+                isInvalid={props.props.confirmError !== undefined}
+                errorMessage={props.props.confirmError}
+            />
+            <Button type="submit" variant="primary" width="fill" isPending={props.props.isPending}>
+                {props.props.submitLabel}
+            </Button>
         </Form>
     )
 }
@@ -118,7 +116,7 @@ export const ResetPasswordBase = (props: ResetPasswordBaseProps) => {
             <Stack gap="section">
                 <AuthCardHeading title={invalid.title} subtitle={invalid.text} level={1} />
                 <AuthNewLinkForm form={invalid.form} onSubmit={props.on.requestLink} />
-                <Button variant="border" width="fill" href={invalid.signInHref}>
+                <Button variant="border" width="fill" href={invalid.signInHref} endArrow>
                     {invalid.signInLabel}
                 </Button>
             </Stack>

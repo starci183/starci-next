@@ -48,6 +48,8 @@ export interface PracticeCatalogLabels {
     readonly firstTitle: string
     readonly firstText: string
     readonly errorTitle: string
+    /** Under the empty notice: why the list is empty and what the learner can do meanwhile. */
+    readonly emptyText: string
     readonly emptyAction: string
     readonly emptyHref: string
 }

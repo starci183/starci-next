@@ -18,7 +18,7 @@ parts:
   learn-item:
     title: mục Học
   area-group:
-    title: "Nhóm Phần học: Essentials, Projects (có khoá khi chưa có Premium), Harness"
+    title: "Nhóm Phần học: Essentials, Dự án (có khoá khi chưa có Premium), Harness"
     was:
       - projects-co-khoa-khi-chua
       - harness
@@ -40,8 +40,8 @@ shapes:
     data: learn/app-sidebar-drawer-open
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:06.367Z
@@ -58,3 +58,16 @@ review:
       shots:
         open.390: 22c484df42b013a875617a52a534008cc8fdda2ebd297d3a29d978ac55bb6444
       findings: []
+    - n: 4
+      at: 2026-12-24T05:41:54.328Z
+      shots:
+        open.390: ebb44af2acf7f1f980728f2b6730c38dbebb8e3ae5e7eef6523d94b12e824c46
+      findings:
+        - shape: open
+          law: contexts/ui/presentation.md Space
+          says: Ở 390 tên "Điều hướng" bắt đầu ở 24px, còn nút ngôn ngữ và các hàng menu bắt đầu ở 36px;
+            nút đóng cũng kết thúc lệch 12px so với mép phải của hàng. Lề của menu cộng thêm vào lề của
+            ngăn kéo; tên và các hàng phải chung một mép.
+          root: page
+          verdict: open
+          why: "Lề cộng đôi đã bỏ; phần còn lại gốc ở Grammar, Sidebar trong ngăn kéo lệch với tên. Đã sửa ở c20d0e98a cho bản 1.0.32; chụp lại trên Grammar 0.64.127 ngày 25/12 vẫn lệch: nút ngôn ngữ 12, nền hàng 16, tên và biểu tượng 24. Dòng 4 ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau."

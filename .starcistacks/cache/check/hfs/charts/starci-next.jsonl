@@ -18,4 +18,4 @@
 {"data":{},"findings":[],"hash":"b179afd9e81be3e502a673975fe8175d39f9fcfac6f36f6312f4dbcfff41d86c","path":"charts/starci-next/templates/redis-network.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"a53955e2fa2ca1cd2141722e0b0220e783c460ff721f7a3acffdf852620f3d80","path":"charts/starci-next/templates/services.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"570eecd9fe56caf76462387b585330d22429fcbc380c729bd197311216ea079a","path":"charts/starci-next/templates/static-assets.yaml","step":"file-rules"}
-{"data":{},"findings":[],"hash":"25d1e62e0bf29952a770d1bb73559509611de2f3c14b853a9899cd3ea6e904a2","path":"charts/starci-next/values.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"0491c8e35984e8f02700b04eeec1072010f761616583512cd1a4c07935d8ad58","path":"charts/starci-next/values.yaml","step":"file-rules"}

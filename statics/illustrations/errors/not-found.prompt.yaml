@@ -1,4 +1,5 @@
 # Brand basePrompt v3 (owner 2026-11-24): one literal scene, one meaning, the Next helper only where the subject asks. Redrawn 2026-11-25 from the v2 picture; this v3 image awaits the owner's approval.
+# Edited 2026-12-25: the dashed outline and the three marks above it went from #3A3844 to #8B8896, so that they are seen on the dark ground too; nothing else of the picture was touched.
 basePrompt:
   name: illustration
   version: 3

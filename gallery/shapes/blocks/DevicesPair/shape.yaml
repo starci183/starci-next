@@ -6,27 +6,29 @@ source: fe/apps/app/src/components/blocks/DevicesPair
 at: /devices
 parts:
   title-devices:
-    title: Tiêu đề, số máy trên giới hạn và gói
+    title: Đường dẫn Hồ sơ, tiêu đề, số máy trên giới hạn và gói
   connect-button:
     title: Nút Kết nối máy ở đầu trang
     actions:
       - Kết nối máy
   device-list:
-    title: "Danh sách máy: tên, hệ điều hành, trạng thái, nút Thu hồi"
+    title: "Danh sách máy: tên, hệ điều hành, trạng thái, menu của hàng có Thu hồi"
     actions:
       - Thu hồi
+  revoke-running:
+    title: Dòng của máy đang thu hồi nói Đang thu hồi…, mục Thu hồi trong menu tắt
   device-limit:
-    title: Dòng giới hạn số máy
+    title: Câu mô tả nói vì sao chưa nối thêm máy được
   connect-more:
     title: Hàng gấp Kết nối thêm máy
   install-rows:
-    title: Hàng gấp Cài StarCi Relay, Lỗi hay gặp, StarCi Relay làm được gì
+    title: Hàng gấp Quản lý StarCi Relay trên máy, Lỗi hay gặp, StarCi Relay làm được gì
   no-device:
     title: Câu chưa có máy và nút Kết nối máy
     actions:
       - Kết nối máy
   steps:
-    title: Ba bước kết nối mở sẵn kèm lệnh
+    title: Ba bước kết nối là danh sách đánh số, mở sẵn kèm lệnh
   connect-ai:
     title: Hàng dẫn sang trang kết nối Claude, Codex, ChatGPT
     actions:
@@ -44,6 +46,18 @@ shapes:
       - install-rows
     loading: true
     data: devices/devices-pair-devices
+  revoking:
+    title: Một máy đang được thu hồi
+    has:
+      - title-devices
+      - connect-button
+      - device-list
+      - revoke-running
+      - device-limit
+      - connect-ai
+      - connect-more
+      - install-rows
+    data: devices/devices-pair-revoking
   no-device:
     title: Chưa có máy
     has:
@@ -55,56 +69,90 @@ shapes:
     data: devices/devices-pair-no-device
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:30.655Z
+      at: 2026-12-24T10:56:59.789Z
       shots:
-        devices.1440: 89c98817d479008e49f8183bbbcb674e06dc197ba33afc2e87ae88fe989e765a
-        devices.390: dab6f683836213bf58c2671fbb2ae5ebaf131de90d0f2ef83c30a4197df57c7d
-        no-device.1440: 02eb82735b9a5033204e2c15af21d191a1cfb02a4f37d2ab78e6a22bfe303129
-        no-device.390: 521e41d9821b5bdf23ed1402eef5932080cd6e955c7ff6f1e8f31ab67a15dd64
-        mcp-listed.1440: e51ef3412fdf7d299c3191d294f6381cce67c49c3f972925b53dfd997d7a13c3
-        mcp-listed.390: 0e230338b16ae25b52e3db0fc3084bfd6195cfd53b476e36652aaf3f87590849
-        mcp-none-yet.1440: 41ce5271cda41d9aaabcd280f1b292feaa3328db7e1d89d4dc38955826421c6b
-        mcp-none-yet.390: d7dcfdc723f55d3867a5db2049aa594f66f8ddc17f392e2ae5bf4fea1b5611d7
-        mcp-just-created.1440: eb3ad1e5a06d884a6d58667e1e76fd1fe91ef834f52a7a628f74772404f30d69
-        mcp-just-created.390: 9899420680e8e0ecbd5bf0e42c208a728f77c9a3a771def1ab299f9140d60cb8
-      findings: []
-    - n: 2
-      at: 2026-12-23T04:57:31.287Z
-      shots:
-        devices.1440: 289051224978ec5a13c50674dcf371a2e4f629011fd2e71b7066f0a44552fe1f
-        devices.390: dab6f683836213bf58c2671fbb2ae5ebaf131de90d0f2ef83c30a4197df57c7d
-        no-device.1440: 02eb82735b9a5033204e2c15af21d191a1cfb02a4f37d2ab78e6a22bfe303129
-        no-device.390: 521e41d9821b5bdf23ed1402eef5932080cd6e955c7ff6f1e8f31ab67a15dd64
-        mcp-listed.1440: 2fd6373c0262efe0c279114ab6ef1ea7fc697a201505974ccbbe574a40f4184d
-        mcp-listed.390: d32a3f2579244f34e83678ca16bb28ce2512d9d3ebe499e40c2c31f3a3123938
-        mcp-none-yet.1440: 41ce5271cda41d9aaabcd280f1b292feaa3328db7e1d89d4dc38955826421c6b
-        mcp-none-yet.390: d7dcfdc723f55d3867a5db2049aa594f66f8ddc17f392e2ae5bf4fea1b5611d7
-        mcp-just-created.1440: 306e75f3b8fcb5a02e3ac59fd490d0c7be6d15df5f72f2c2ea4ff5e0770e54f3
-        mcp-just-created.390: 5cee4f7e744c75f03e2ed1e73dca70a488d6b09416b07c6052185fbe6f5f2007
+        devices.1440: 8c26b875c820337ef7cd0bfeb41d0835e7c7dc526edbc858ace02af4e49b9206
+        devices.390: 8da4e79b36ce00118954f9061a051b4810d5025eebcdcdf4232693bb02406518
+        no-device.1440: 803f05313cea607d310263b94aa461ecf9db6d8b6249a4df712764775ae0cd59
+        no-device.390: 816c24bded5a9cfbde7649bb16136c07d478c7b56f2e84c540501aa5d61837ce
       findings:
-        - shape: devices
-          law: contexts/ui/composition.md
-          says: Tiêu đề "Máy đã nối" đứng ngay dưới tab đang chọn cũng ghi "Máy đã nối", một tên nói hai lần ở
-            cả 1440 và 390.
+        - shape: no-device
+          law: contexts/ui/components/identity-mark.md
+          says: Ba bước kết nối máy là tiêu đề có số gõ tay "1.", "2.", "3.", xếp bằng tay.
           root: page
           verdict: fixed
-          why: Danh sách bỏ tiêu đề hiện ra, giữ tên cho trình đọc màn hình; tab nói tên phần.
         - shape: devices
-          law: contexts/ui/content.md
-          says: (Ở hình mcp-just-created, nay không còn thuộc bản ghi này.) Ô mã vừa tạo hiện chữ
-            "mau-ma-truy-cap-chi-de-chup-anh", một giá trị mẫu người dùng thật không bao giờ thấy.
+          law: contexts/ui/components/page-header.md
+          says: Trang không có đường dẫn dù thực đơn sáng Hồ sơ; các trang cạnh nó có "Hồ sơ / ...".
           root: page
           verdict: fixed
-          why: Mẫu nay dùng mã giả đúng dạng scmcp_.
-    - n: 3
-      at: 2026-12-23T09:59:33.032Z
+        - shape: devices
+          law: contexts/ui/components/page-header.md
+          says: Câu nói vì sao nút Kết nối máy mờ nằm ở dòng meta 12, chiếm chỗ số máy và gói.
+          root: page
+          verdict: fixed
+        - shape: devices
+          law: HIERARCHY-6
+          says: Hai nút đỏ "Thu hồi" đứng dọc danh sách, cạnh một nút chính đang mờ.
+          root: page
+          verdict: fixed
+        - shape: no-device
+          law: content.md
+          says: '"0 / 2 máy" có khoảng trắng, các nơi khác viết "0/2".'
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-24T12:22:30.320Z
       shots:
-        devices.1440: b22854626b28cb764bee0bd6c65c6659e903f95a91c89fafe904bc21d9f5f22e
-        devices.390: 781b2dfe559852b6cf704b478e71ca64895774e57d751fffcc1707867f2bef54
-        no-device.1440: 86fc8ba03dc4b57f3552a067a9fb9d78be0f087e374159ace0b2a6df599ecc46
-        no-device.390: c9dc2e06026d759db40be1967ccd4cacdd07c2663a4205dd56f818cc96fadb51
+        devices.1440: c521a4d01fda91f03413b98c990443d30773d9cf5acd52f05ee32b9ce8a41bc8
+        devices.390: 08c2dd7f00b0347fc4ec47fde34f814663ff04db10af3bb086dd301f615b5a71
+        revoking.1440: 6aefb1f8946a915007164bd7a7165cb210ae44411141c379ecd24ce0baa7baf8
+        revoking.390: 8beaac511857aacce5e01d065be935b8cf774579aa9fa6fe22a562bf1d5fd277
+        no-device.1440: 169db3f1843d68c9db7f88e354a543786ed1626a56eeb39c0070a6ddbd18743f
+        no-device.390: dbd51c3d0982e7abdd29cf2f84e5147dfbdd3dbaf195c64769c14569be0bd569
+      findings:
+        - shape: no-device
+          law: content.md
+          says: '"Cài một lần rồi làm ba bước": cài chính là bước một.'
+          root: page
+          verdict: fixed
+        - shape: no-device
+          law: contexts/ui/components/markdown.md
+          says: Lệnh trong câu chú thích là chữ thường và gãy giữa "node --version" ở 390.
+          root: page
+          verdict: fixed
+        - shape: no-device
+          law: contexts/ui/components/markdown.md
+          says: Mã trong dòng của Grammar vẫn được phép gãy giữa lệnh ở 390.
+          root: grammar
+          verdict: open
+          why: Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau.
+        - shape: devices
+          law: contexts/ui/components/page-header.md
+          says: Dòng số liệu chứa cả một câu và lặp lại câu ngay trên nó.
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-24T20:23:00.829Z
+      shots:
+        devices.1440: 3395dd418c8fd0ece5f09f43fdab667747566ef724e874566bd73c552fdacf00
+        devices.390: 22187652decb00f48742d1d5d4c5a1b6f10051c2fb7dbe44e3c97635713ca4fc
+        revoking.1440: 0d122e2ae15bec2ba0aa42a26b75675dd414005b4bdbe48689484e387baea1e4
+        revoking.390: 78247d27de20ad6c4cedc85cbd9cea4c3d96d892ef2e4fd89d21d2c8dfc03a2a
+        no-device.1440: 9b91e0e12c3741a36d8d0558e156a039d7d67bb6645d540c01843d9990c14b85
+        no-device.390: 122bddab1afbcf636c088a9e2482da7aa143468a67e7716dc9a4cb86d228dd61
+      findings: []
+    - n: 4
+      at: 2026-12-24T21:51:09.897Z
+      shots:
+        devices.1440: e821433b355e28e01262dbebb01b36db3fa23c4ea95e047d8a84efab1f418727
+        devices.390: c24cc8d363d1b8b365b5568a9e21e038d465b82e585e83a3b79f0aa9dc5b7d8c
+        revoking.1440: 39df80c996d894f0dc651285c96b45a14af27fcaa3f6746afd9a5e81b197290c
+        revoking.390: 454feeba04c452aa5536ff4c093e1d1aaa54848bd1d5db1cfa951678c49255ea
+        no-device.1440: 2c226800ffed6ce7cdf10c74466cc7bf6f43efb9b0960c1b00690c908b7618e5
+        no-device.390: 1e37f056e890fbf04993d43bb6a8dad8f96a2716e45dbb5f53a3b28b1c40baed
       findings: []

@@ -19,7 +19,7 @@ const setupLabelsOf = (t: LabTranslator): LessonLabLabels["setup"] => ({
     pairStep: t("setup.pairStep"),
     codeNote: t("setup.codeNote"),
     newCode: t("setup.newCode"),
-    connected: t("setup.connected"),
+    connected: (machine) => (machine === "" ? t("setup.connected") : t("setup.connectedTo", { machine })),
     notConnected: t("setup.notConnected"),
     notPaired: t("relay.notPaired"),
     relayOn: t("relay.on"),

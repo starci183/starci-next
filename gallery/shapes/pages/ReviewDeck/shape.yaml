@@ -78,46 +78,16 @@ considered:
     chosen: true
     why: Chủ dự án đã duyệt cả bảng; mã đi đúng bản vẽ
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:29.171Z
+      at: 2026-12-24T21:52:17.053Z
       shots:
-        deck.1440: 061ce5a759621a228edb16a359d1fbee616c61599a7b0968577d715f21f74d62
-        deck.390: ac1b1d5f73e91b699f6ffa04c4af2f316af7f9c8348a38e94e4900927107cbe7
-        added.1440: 2a84aa6ae5ba413f546ac5fbc46f6b38fa44c52f7b91d42e7394c54529c9f23b
-        added.390: a1dcb337757a0f6ef47b8551a72e5f6295b42184a575c46574c7969eab81bf2a
-        missing.1440: ba7c800031807b3c6a908da14731ce38a5caf2272d8408620c76e1d1df42b645
-        missing.390: 2a38ddbad9c37536b931170ac8d9d43dbb5fc91b6491c2cfd79c80ff782a0ed1
-      findings: []
-    - n: 2
-      at: 2026-12-22T22:40:24.053Z
-      shots:
-        deck.1440: 061ce5a759621a228edb16a359d1fbee616c61599a7b0968577d715f21f74d62
-        deck.390: ac1b1d5f73e91b699f6ffa04c4af2f316af7f9c8348a38e94e4900927107cbe7
-        added.1440: 2a84aa6ae5ba413f546ac5fbc46f6b38fa44c52f7b91d42e7394c54529c9f23b
-        added.390: fcc4b3488b43c73953269aab7c14548460c47290201aa0cce7f8b41a649264cc
-        missing.1440: ba7c800031807b3c6a908da14731ce38a5caf2272d8408620c76e1d1df42b645
-        missing.390: 2a38ddbad9c37536b931170ac8d9d43dbb5fc91b6491c2cfd79c80ff782a0ed1
-      findings: []
-    - n: 3
-      at: 2026-12-23T04:57:35.467Z
-      shots:
-        deck.1440: d9e0489963a0bf2b3603702186eeabdd6820370aef5fc70a02f22d84bcdead72
-        deck.390: ff32a0b65df2417271ecc833fb30248734b026cf0caa09f895927a47ce09f1c5
-        added.1440: ff69aec6c7a3ee6a6c536e7e6a3012b110af3c0b4dfcb80936c39655ed695767
-        added.390: 417cb7b2257449fdda56849b198731d171ae54448470b5869b5a9d69b85bd55f
-        missing.1440: bcc2990482f834415f8ce28b3f8f33c28fdbfbc195dbd76c7e5be8941f34f49d
-        missing.390: 2a38ddbad9c37536b931170ac8d9d43dbb5fc91b6491c2cfd79c80ff782a0ed1
-      findings: []
-    - n: 4
-      at: 2026-12-23T09:57:56.429Z
-      shots:
-        deck.1440: 9320575715f0f6126035ad55777b603b2f2f60956fde6cf2b576d5e2d12a2a9d
-        deck.390: ae5cfa4ae72e2155514bf116bf3140a071b39fedd63699711be0d696895a3ff2
-        added.1440: 4c44f14637da76529a766bed0f19ae63540a3c274a03c466b9c8fcf61e70ef09
-        added.390: 13969f3477b54bf9a8d629abb9d6175e00f3246f7f8e302c7822a728858234e2
-        missing.1440: a0d226e474f3b0190accb152e6196faefe38a64202531f5568adeb3a54f2ebe3
-        missing.390: 709301db4be0abd5f3e40cfd1b6fe9ef7c725d835386db9494b46ad8b3125802
+        deck.1440: 471c12a66c6b1c74b7e10bbbefd260e0484888470b5f205bb78206568de8355d
+        deck.390: 05c70bf9901b73c3ce48343eb3727ef66e4c60780ec272f33442ca5234bfe52d
+        added.1440: 041d7db9b898cb91ea14e2c30f78a817b0adc598c3346af12b43f6411804af7b
+        added.390: b90f7dcc534fbcd053be8432b8d758a3b9b78ee086fe586f066b55ed2b900784
+        missing.1440: 5eb913539d2ea60ad6a66cb8da4c0ee2ba79a8ad995df55bc2fd718a6b0aada1
+        missing.390: 1778b52d50bf384edb0c030201d6805e35f7388917a0aad29485bad2ff6e24dd
       findings: []

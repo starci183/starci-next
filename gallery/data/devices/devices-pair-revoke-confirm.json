@@ -40,7 +40,10 @@
   },
   "actions": [
     {
-      "click": "button:has-text('Thu hồi')"
+      "click": "button[aria-label*='Thao tác khác']"
+    },
+    {
+      "click": "[role=menuitem]:has-text('Thu hồi')"
     }
   ]
 }

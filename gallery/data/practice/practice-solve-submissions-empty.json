@@ -3,7 +3,7 @@
     "PracticeProblem": {
       "data": {
         "practiceProblem": {
-          "slug": "two-sum",
+          "slug": "container-with-most-water",
           "title": "Chứa nhiều nước nhất",
           "patternId": "two-pointers",
           "patternTitle": "Hai con trỏ",

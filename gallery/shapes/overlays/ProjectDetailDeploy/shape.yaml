@@ -31,8 +31,8 @@ shapes:
     data: projects/project-detail-deploy-editor
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T22:40:32.497Z
@@ -52,3 +52,22 @@ review:
         editor.1440: 41391e8587558ee15d0bcd7afc49789016914d08e1561dd1c78963064ec45aed
         editor.390: 4539284897ce70356573387e97940d35b72234cd7c733de57c97f78a903e2db7
       findings: []
+    - n: 4
+      at: 2026-12-24T05:38:26.990Z
+      shots:
+        editor.1440: c4fa38f094321f9cff2445a40653e2e315cbe4f0d776100cdf0519807336f354
+        editor.390: 4539284897ce70356573387e97940d35b72234cd7c733de57c97f78a903e2db7
+      findings:
+        - shape: editor
+          law: CTA-5
+          says: Ở 390 hai nút xếp chồng thì "Lưu địa chỉ" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự ở
+            1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
+          root: grammar
+          verdict: fixed
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.32; chụp lại trên Grammar 0.64.127 ngày 25/12, người đọc độc lập thấy đã hết."
+        - shape: editor
+          law: contexts/ui/components/field.md
+          says: Lời dặn cách điền nằm trong nhãn "Địa chỉ deploy (http hoặc https công khai)", lại lặp
+            tiêu đề hộp. Cùng ô này ở trang tạo dự án để lời dặn thành dòng nhỏ dưới ô, đúng chỗ của nó.
+          root: page
+          verdict: fixed

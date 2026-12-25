@@ -15,12 +15,13 @@ parts:
     title: Cột danh sách bài
   body:
     title: Nội dung bài theo mục
-  doctor-head:
-    title: Đầu mục kết quả harness doctor
   unmet:
-    title: Điều kiện chưa đạt kèm cách sửa
-  rest:
-    title: Hàng gấp Điều kiện còn lại
+    title: Báo điều kiện chưa đạt mà bài này sửa, nút Xem cách sửa nhảy tới đúng mục của bài
+  doctor:
+    title: "Hàng gấp Kết quả harness doctor: số đã đạt và giờ chạy"
+    was:
+      - doctor-head
+      - rest
   toc:
     title: Mục lục bài
   tool:
@@ -33,10 +34,9 @@ shapes:
       - intro
       - tabs
       - nav
-      - body
-      - doctor-head
       - unmet
-      - rest
+      - body
+      - doctor
       - toc
       - tool
     loading: true
@@ -52,54 +52,36 @@ shapes:
       - body
       - toc
       - tool
-      - doctor-head
-      - rest
+      - doctor
     at: /harness/use/claude/hooks
     data: harness/harness-guide-all-pass
-considered: []
+considered:
+  - option: 'Giữ nguyên dù soát ghi: Ở 390, ô "Lệnh kiểm tra" cắt giữa lệnh thành "starci-relay harness
+      doctor --t…l claude", người đọc không thấy đủ lệnh mình sẽ chạy.'
+    chosen: true
+    why: CopyField giữ một dòng và rút gọn ở giữa theo thiết kế; chép và trình đọc màn hình lấy đủ lệnh.
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:36.344Z
+      at: 2026-12-24T12:20:41.457Z
       shots:
-        attention.1440: 236adbf66f8efdb5ebd8a05002a17e475864ae551231bbd9d42fb8fa95b724bf
-        attention.390: d141f0c4cb09ff2c39187fc616deeca94fc2082857041d967a16338b635b467e
-        all-pass.1440: b1da4b6d64d320a21aeae3723fbbeab362ad86a0a50d6b61072ec99e900f74a4
-        all-pass.390: d2f0784bac1e8ec7e90af2fa0594bb92e62d7e401837909dbcd2900e7f126214
-      findings: []
-    - n: 2
-      at: 2026-12-23T04:56:27.209Z
-      shots:
-        attention.1440: 236adbf66f8efdb5ebd8a05002a17e475864ae551231bbd9d42fb8fa95b724bf
-        attention.390: d141f0c4cb09ff2c39187fc616deeca94fc2082857041d967a16338b635b467e
-        all-pass.1440: 75624550f392441dc03600d3bf14194caf8500cf364e2b8a70f4df7a189792b8
-        all-pass.390: d2f0784bac1e8ec7e90af2fa0594bb92e62d7e401837909dbcd2900e7f126214
+        attention.1440: fe20fc0bdf1dbdd3629ef2c05a75212b62c961474e4107687f44ab48caca2a1e
+        attention.390: c720899e77bdcd982a1caef01e77159a6804089bca9139269a44f99205bafda3
+        all-pass.1440: fa4db25e802c819a589ec135ccf9c1f04df5de94ed6dccfe5b22a2c2e75b832d
+        all-pass.390: d30290165f148504c27b57593716f486ee3ab3e692f592d78420dfdf4752743a
       findings:
         - shape: attention
-          law: contexts/ui/content.md
-          says: Mục "Thêm hook" không có bước thêm hook nào mà đã bảo kiểm tra "hook vừa thêm"; đã sửa câu
-            trong dữ liệu mẫu và chụp lại.
+          law: content.md
+          says: 'Bản tiếng Anh: "Run Dec 21" đọc thành một câu lệnh, ý là lần chạy gần nhất.'
           root: page
           verdict: fixed
-    - n: 3
-      at: 2026-12-23T09:57:35.838Z
+    - n: 2
+      at: 2026-12-24T20:26:29.362Z
       shots:
-        attention.1440: 278f0183460d0b0ca9db202f32a10f9889789fb574f91ee883c7380ce9abd899
-        attention.390: 48a39e236f1a9981af6404b119a0c7fb7f3ad396840bb97c7c6a563d4ee0d11b
-        all-pass.1440: 17ab9f0d47783cb33d5b14efc01f67707ff112970833ca287687a0db7e56b9eb
-        all-pass.390: 876f04164b557f123b5d00c956ab821fe8b2063cb400a64807094bc3270c854c
-      findings:
-        - shape: attention
-          law: contexts/ui/content.md
-          says: "Ở 390, ô \"Lệnh kiểm tra\" cắt giữa lệnh thành \"starci-relay harness doctor --t…l claude\", người đọc không thấy đủ lệnh mình sẽ chạy."
-          root: grammar
-          verdict: kept
-          why: "CopyField giữ một dòng và rút gọn ở giữa theo thiết kế; chép và trình đọc màn hình lấy đủ lệnh."
-        - shape: all-pass
-          law: contexts/ui/content.md
-          says: "Ở 390, ô \"Lệnh kiểm tra\" cắt giữa lệnh thành \"starci-relay harness doctor --t…l claude\", người đọc không thấy đủ lệnh mình sẽ chạy."
-          root: grammar
-          verdict: kept
-          why: "CopyField giữ một dòng và rút gọn ở giữa theo thiết kế; chép và trình đọc màn hình lấy đủ lệnh."
+        attention.1440: 9beb0719d174c68b5b22804185d9baa5392f54f7453119cfd15770ce0df6a466
+        attention.390: 75c6d79a7b3fbd204bd24943637819e7900e994c1cb1309a172bd20e5b6d0dbd
+        all-pass.1440: 994dfe8281047e93a94d2669a6aab6f94c19c0653a54738b3f3390ad56f8850f
+        all-pass.390: 2ee9cb53e6bd77dac6fa58744903679fc4dbcfd99b6a98fc0166110ac2a07196
+      findings: []

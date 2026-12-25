@@ -7,7 +7,8 @@ at: /review-queue
 parts:
   header:
     title: Dải đầu trang
-    why: Tên trang, đường dẫn về hồ sơ và, với thầy, hai tab Hàng đợi và Người duyệt. Câu phụ chỉ hiện khi có mục quá hạn.
+    why: Tên trang, đường dẫn về hồ sơ và, với thầy, hai tab Hàng đợi và Người duyệt. Câu phụ chỉ hiện
+      khi có mục quá hạn.
     place: frame
   filter:
     title: Lọc hàng chờ
@@ -24,8 +25,8 @@ parts:
     place: open
   reviewers:
     title: Người duyệt (thầy)
-    why: "Việc riêng của thầy nên nằm ở tab khác: danh sách người duyệt, mỗi hàng một nút Kết thúc, lệnh
-      chỉ định mở hộp thoại."
+    why: "Việc riêng của thầy nên nằm ở tab khác: danh sách người duyệt, Kết thúc chỉ định nằm trong
+      menu của hàng và hỏi lại, lệnh chỉ định mở hộp thoại."
     place: open
 shapes:
   work:
@@ -53,50 +54,99 @@ considered:
     why: Canvas đã duyệt hiện tên người học cho người duyệt; nếu ẩn danh là luật mới thì cần ghi vào
       screen.yaml.
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:32.129Z
+      at: 2026-12-24T05:41:27.900Z
       shots:
-        work.1440: 1be800dbe34dd91ad72eea82d36805f7c75ec2178cf8cc31a165a0fdc8e0ca39
-        work.390: d21ec2596d04be439c8027d4319d38258657a15ff909e93d88103c6d17f567dc
-        rows.1440: 644e9347bfe57539246dd6014e1e78e545561f97a27a2bb8855e52d4d4ffb840
-        rows.390: d2448db22b718abf4f7bdabc4578f0182efe88e98506e75657b7d79cb272496c
-      findings: []
+        work.1440: 8e778b72393c23447a1c16827c8ea95b0d20b3ac553f6113f592ab5e3334a0e3
+        work.390: d0196acb913787d6ee953149d7ac42945492fff4a63cdc3b684952beffdf8264
+        rows.1440: 4a99aa0ae81cab44374cf3abe664d7ee2bed38ab9a977362feb534dfc35a9064
+        rows.390: 98b7fd0bc307e1ef53b94bf0851385f47d5abb56686066af277fd9b29d19b5e2
+      findings:
+        - shape: rows
+          law: CTA-4
+          says: 'Nút "Kết thúc" ở cuối mỗi hàng người duyệt là nút xám và bấm là chấm dứt quyền duyệt ngay,
+            không hỏi lại, dù người đó còn mục đang mở (1440 và 390). Đây là việc phá bỏ: nút mang
+            màu nguy hiểm, nói rõ kết thúc gì, và mở hộp hỏi lại.'
+          root: page
+          verdict: fixed
+        - shape: work
+          law: CTA-5
+          says: '"Xác minh" (nút tím) đứng trước "Trả lại kèm ghi chú" ở cả 1440 và 390, ngược với mọi hộp
+            thoại của ứng dụng. Nhóm quyết định xếp lựa chọn khác trước, nút chính đứng cuối, ở mọi
+            bề rộng.'
+          root: page
+          verdict: fixed
+        - shape: work
+          law: LAYOUT-8
+          says: Ở 1440 cột hàng đợi bên trái nằm trong một khung trắng cạnh các khung trắng của phần chi tiết,
+            nên hai bên nặng như nhau. Cột danh sách đứng cạnh nội dung nó mở thì để trần trên nền;
+            khung thuộc về nội dung.
+          root: page
+          verdict: fixed
+        - shape: work
+          law: contexts/grammars/core/look.md
+          says: Hàng đang chọn được đánh dấu bằng một vạch tím bên trái (1440 và 390), là dấu dành cho hàng
+            đang chờ xử lý. Hàng đang mở mang nền xám nhạt (isCurrent), không vạch và không màu
+            nhấn.
+          root: page
+          verdict: fixed
+        - shape: work
+          law: contexts/ui/components/action-group.md
+          says: Khung trắng chỉ chứa thông tin để đọc (dòng CV, hạn, bằng chứng, điểm AI), còn ô ghi chú và
+            hai nút quyết định nằm ngoài, trên nền (1440 và 390). Việc chờ một người gật đầu là một
+            thẻ gồm cả thông tin và nhóm nút; nếu chỉ để đọc thì không có khung.
+          root: page
+          verdict: fixed
     - n: 2
-      at: 2026-12-23T04:57:56.118Z
+      at: 2026-12-24T10:58:17.791Z
       shots:
-        work.1440: faf331c30d348b7789091f2a428f3b45790d3d57fd6b31b2bd191cedcf03f189
-        work.390: d5e33f63a17799d3b4f4ad2b1e8058ac81dcc431d23504c642d95ea079e679c5
-        rows.1440: 594528e2500b8dc4fb681f265a4386847727dd7f77e72e8b566b9d3e248ba51c
-        rows.390: d2448db22b718abf4f7bdabc4578f0182efe88e98506e75657b7d79cb272496c
+        work.1440: b289621ff60bc74175d825a1f06b43ba23ea74ffe5c57149be282e1afb27d84f
+        work.390: 0b3cf61693b96a9a80b1efb26a211ad4e507247e452cc071f255be7ba6418f71
+        rows.1440: 55aa7fe5e33fd0c83d68bd6dd6bd7348fdadb1f26c5b2a2e215bb5f6ddbf1353
+        rows.390: fab49cba24c9de97d76309d7af8a6c192c9f10b4f693e858d7b2dd26e4551879
       findings:
         - shape: work
-          law: contexts/ui/composition.md (một thứ một tên, tên không lặp lại)
-          says: Tab Hàng đợi đang chọn rồi ngay dưới lại có tiêu đề Hàng đợi duyệt.
+          law: chip.choose.repeat
+          says: Nhãn "Chờ thầy duyệt" trong mục đang mở nhắc lại điều bộ lọc đang chọn đã nói của mọi hàng.
           root: page
           verdict: fixed
-          why: Danh sách không còn tiêu đề khi tab đã gọi tên; lệnh chỉ định người duyệt lên đầu trang
         - shape: rows
-          law: contexts/ui/composition.md (một thứ một tên, tên không lặp lại)
-          says: Tab Người duyệt đang chọn rồi ngay dưới lại có tiêu đề Người duyệt.
+          law: content.md
+          says: 'Hàng cuối mang tên "Mã 0000AE": mã nội bộ đặt tên cho người, không nói tài khoản không còn.'
           root: page
           verdict: fixed
-          why: Danh sách không còn tiêu đề khi tab đã gọi tên; lệnh chỉ định người duyệt lên đầu trang
+        - shape: rows
+          law: HIERARCHY-6
+          says: Năm nút đỏ "Kết thúc chỉ định" đứng dọc danh sách, to tiếng hơn tên người và hơn nút chính của
+            trang.
+          root: page
+          verdict: fixed
     - n: 3
-      at: 2026-12-23T09:57:32.516Z
+      at: 2026-12-24T12:23:32.325Z
       shots:
-        work.1440: c2b98b649602fde3488aaaa08812f70285a30025c4a4d5c5f461c0c907e76b9d
-        work.390: 75d7922bad7bbc502f9d60d73907f6cd652e2e04c2916a88eefa04a3bbec4e66
-        rows.1440: 2638dd6ae0f38e26b853d29e2ebd48b52817f04e485101b0ecb92a8d8c7e803f
-        rows.390: 2abb9afdfd41042b9295eaeb740832344ecc109d89a96518516a4077362a0a8f
-      findings: []
+        work.1440: 04348399b7ffbee5173d5bbc15c64d8235c688696d9bc58facd846dd46103687
+        work.390: 351d5f6fafbe63a7692386db119425640bc93df12cee48d08a495271977373a3
+        rows.1440: d56209f50508356d808f277a7118bc6fba8bee99623bfa6fade2a6c2416dfd23
+        rows.390: ac00d7854b8182d87317fa32948f167b88755c5b57012e1f9635f2224ba8190d
+      findings:
+        - shape: work
+          law: FLOW-2
+          says: 'Ngày và số gãy ở giữa: "10 thg 12," rồi "2026" xuống dòng.'
+          root: page
+          verdict: fixed
+        - shape: work
+          law: HIERARCHY-6
+          says: "Bản tiếng Anh: dòng tiếng Việt đứng trước, màu đen, dòng của người đọc nằm dưới màu xám."
+          root: page
+          verdict: fixed
     - n: 4
-      at: 2026-12-23T10:12:56.161Z
+      at: 2026-12-24T20:30:07.440Z
       shots:
-        work.1440: d21ac1728b5be188feb0157899990144342d76429fe79fdc842131eb4738aab0
-        work.390: dccd3d1f570852ae7648a8b7e013b7ff218ae66137b6ffa8a91e72a184d967ea
-        rows.1440: 2638dd6ae0f38e26b853d29e2ebd48b52817f04e485101b0ecb92a8d8c7e803f
-        rows.390: 2abb9afdfd41042b9295eaeb740832344ecc109d89a96518516a4077362a0a8f
+        work.1440: 04348399b7ffbee5173d5bbc15c64d8235c688696d9bc58facd846dd46103687
+        work.390: 351d5f6fafbe63a7692386db119425640bc93df12cee48d08a495271977373a3
+        rows.1440: d56209f50508356d808f277a7118bc6fba8bee99623bfa6fade2a6c2416dfd23
+        rows.390: ac00d7854b8182d87317fa32948f167b88755c5b57012e1f9635f2224ba8190d
       findings: []

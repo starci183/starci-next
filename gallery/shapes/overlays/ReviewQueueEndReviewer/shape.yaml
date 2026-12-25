@@ -20,4 +20,32 @@ shapes:
       - keep
     data: career/review-queue-end-reviewer-confirm
 considered: []
-review: null
+review:
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-24T10:59:17.373Z
+      shots:
+        confirm.1440: 594b9ce313104ac9c3489f902daf8a4366b3debe80c8475856314dd7418de8c9
+        confirm.390: 63c3f698dcfadb17687ae02a05e4ccb81cf1e1774105f4723078520110319fc2
+      findings:
+        - shape: confirm
+          law: CTA-4
+          says: Ở 390 hai nút xếp chồng thì nút chính nằm trên, nút thoát nằm cuối, ngược thứ tự ở 1440.
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.32, chờ chụp
+            lại trên bản đó."
+    - n: 2
+      at: 2026-12-24T12:24:17.166Z
+      shots:
+        confirm.1440: e1ce75f5cf2e2bb25bb6f994b39ff04b25dbd506fe7d6516c1b32252f96e487c
+        confirm.390: 2fdd78d8ca975824393b6f7a349331aa12fc53c1ff16e1db71d90bfdbcba248d
+      findings:
+        - shape: confirm
+          law: "CTA-4"
+          says: "Ở 390 hai nút xếp chồng thì nút chính nằm trên, nút thoát nằm cuối, ngược thứ tự ở 1440."
+          root: grammar
+          verdict: fixed
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.32; chụp lại trên Grammar 0.64.127 ngày 25/12, người đọc độc lập thấy đã hết."

@@ -12,8 +12,8 @@ parts:
     place: frame
   panel:
     title: Bảng duyệt
-    why: "Người duyệt đến để quyết định một mục: dòng CV, bằng chứng, điểm AI, ghi chú rồi Xác minh hoặc
-      Trả lại; tiêu chí, câu hỏi bảo vệ và lịch sử gập sẵn."
+    why: "Người duyệt đến để quyết định một mục: dòng CV, bằng chứng, điểm AI, ghi chú rồi Trả lại hoặc
+      Xác minh; tiêu chí, câu hỏi bảo vệ và lịch sử gập sẵn."
     place: open
   missing:
     title: Không còn mục này
@@ -40,36 +40,51 @@ considered:
     chosen: true
     why: Canvas đã duyệt làm vậy; tiêu đề chung không nói đang duyệt mục nào.
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T04:57:51.197Z
+      at: 2026-12-24T10:58:14.386Z
       shots:
-        item.1440: 82499a6d14e3a2163995bd2567b1f4af3d6ce62c218722b32e5ab186e8c9dcab
-        item.390: 4ad5405529d12b229978772f532597c1422296e850151fcc2ba4ad01f329bd48
-        missing.1440: 0f3e8ea07fcb0b52a4f264eef863b1f0b5d162020cc6fa36f303f8aefa1e4d22
-        missing.390: e08e15de194c5d459b8ac23eabac17334c77bd31d60b4f27f5d29fbac0090844
-      findings: []
+        item.1440: 77c131b06aac48b49dd71a5f75818043ed2f652c642809141d27c16e97c48940
+        item.390: 7bad8ea5607bccedfe0828d2e8ffa16d8c1fb404d845f4c40dc77230334f0539
+        missing.1440: 3ed7756247d4868890009c4b362b47083938c888fe8f711902468800c8d407b7
+        missing.390: 619c1e8f6e8ac5db499967a8aa77d5adb601470a83fc04df6012859a15de889e
+      findings:
+        - shape: missing
+          law: contexts/ui/components/page-header.md
+          says: Tiêu đề ghi tên trang cha "Duyệt kinh nghiệm" trong khi bước cuối của đường dẫn là "Mục kinh
+            nghiệm".
+          root: page
+          verdict: fixed
+        - shape: item
+          law: content.md
+          says: '"Đạt đủ 1/2 tiêu chí; chưa đủ: Có số đo" tự trái nhau và đọc ngược được.'
+          root: page
+          verdict: fixed
     - n: 2
-      at: 2026-12-23T09:58:01.123Z
+      at: 2026-12-24T12:23:28.901Z
       shots:
-        item.1440: 506775ba8e7f09b449cdd62eb5b80549522bbb245e451c56b806e851f95ac93c
-        item.390: 28007168099924037920c13fc6a859b5e16590b3dc3fe459efb3a58ff2bc3751
-        missing.1440: 1742b5e9b9335025eb3ec45e8e3abd26e5a7982ab5660aa1727c7b8976d1a78f
-        missing.390: 16336f14f7acdc6bdcd092cdca40c9152b8f88f0cd53c746502f5cc11654712f
+        item.1440: 0ca649cb12f89aae77332698f5f9e60b3c69b136547e895d24d13b38071147f2
+        item.390: 625920ee40b247dd2d520b52439386580c548f9c0179ba893c4c24f0042f8e2e
+        missing.1440: b7a052835d5ccd866f0dfed8ad73375acfb1d3d70a577ce838c46b92cd493dbe
+        missing.390: bb942ae6baa02e98e55e1f2c5144ddf4deddb287710f845c6166d47e2dcc7625
       findings:
         - shape: item
-          law: contexts/ui/content.md
-          says: "Thẻ ghi Hạn duyệt 24 thg 12, 2026 · Đến hạn hôm nay trong khi ảnh chụp ngày 23/12: còn dưới
-            24 giờ bị tính là hôm nay, nên ngày và lời nói trái nhau (1440 và 390)."
+          law: content.md
+          says: 'Lịch sử ghi "20/12" cạnh thẻ ghi "24 thg 12, 2026": hai kiểu ngày trên một trang.'
+          root: page
+          verdict: fixed
+        - shape: item
+          law: HIERARCHY-6
+          says: "Bản tiếng Anh: dòng tiếng Việt đứng trước, màu đen, dòng của người đọc nằm dưới màu xám."
           root: page
           verdict: fixed
     - n: 3
-      at: 2026-12-23T10:12:55.282Z
+      at: 2026-12-24T20:30:05.221Z
       shots:
-        item.1440: 977f188464fd3a28f6165ab38f9c73c06540765c7b849ad8acb2b6a057c9e160
-        item.390: 8b4760e57f62565c4ed89d3d386c7b28cb099389425b8b4af002c7c44a2f495f
-        missing.1440: 1742b5e9b9335025eb3ec45e8e3abd26e5a7982ab5660aa1727c7b8976d1a78f
-        missing.390: 16336f14f7acdc6bdcd092cdca40c9152b8f88f0cd53c746502f5cc11654712f
+        item.1440: ac86ab3f084e173051723cf6d764297b671df6eff274b4de445c078ab966739c
+        item.390: 625920ee40b247dd2d520b52439386580c548f9c0179ba893c4c24f0042f8e2e
+        missing.1440: b7a052835d5ccd866f0dfed8ad73375acfb1d3d70a577ce838c46b92cd493dbe
+        missing.390: bb942ae6baa02e98e55e1f2c5144ddf4deddb287710f845c6166d47e2dcc7625
       findings: []

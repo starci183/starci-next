@@ -24,7 +24,7 @@ parts:
   dau-trang-chon-bo:
     title: đầu trang có nút Chọn bộ thẻ
   trong-khong-den-han:
-    title: trạng thái rỗng có nút Đến Essentials
+    title: trạng thái rỗng có nút Đi tới Essentials
   dau-trang-bo-dau:
     title: đầu trang có nút Chọn bộ thẻ đầu tiên
   doan-giai-thich:
@@ -72,42 +72,91 @@ shapes:
     data: review/review-today-first
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:11.047Z
+      at: 2026-12-24T10:57:37.511Z
       shots:
-        due.1440: eeef0cfddae3488179adc7d5ba89c26ebb3b5ff45c835ecbd5283f0262dbfac4
-        due.390: d6dea92426d322588bb6026ac16a85398012717bd2ece8c394ba2e7c9219165f
-        done.1440: 7f465c787cca419a0be732be90255025cc3f7f09acd286945a060ba67dd07130
-        done.390: c86cdf21d61b0b5d680ea3d28ac05c2349caf9daea29260adbfb1de6eb900399
-        nothing.1440: 0383a03f4cdf62743ca7904318406db8f2e01dc6cccb331b1a3f80b8b978aa9c
-        nothing.390: 33d7db904c43d65fa8e677a73eba7709411a7850bea41ef3a51757cc493d95cc
-        first.1440: ddbaec7ebb440dbc5f0ce1f72b49617d4188f2dfc69e066b5a1d91482a9ae216
-        first.390: 977aaedb6bc17bbd94b3e1872be2cde654893eabe00b3579e16b9b15cba6b7bd
-      findings: []
-    - n: 2
-      at: 2026-12-23T04:56:38.311Z
-      shots:
-        due.1440: 585918972c1a113a253350a7d25724f1b4f0e3b7a95542940fcffd4cb9683d5f
-        due.390: 2ec58169189f87438364b8163d1cff9798656b5ebe0fe034bfde2e3f60e99276
-        done.1440: 5ea061d743d086718cad9b7578ffc3a5d7ea7655ec5d054cbefdda17dbb2da2f
-        done.390: 265808b3d92c3ddcbe197ad8bba871e7120a4e609dc5549c08570f0fc18ddfb1
-        nothing.1440: 681c6869fdbbf6865df4738f8b799961cec7bdbc67c876467e376621104a1ec4
-        nothing.390: f38fdba26aa7fcfd55e4ea97a9da7341e53d10dcc56d33bcece0fffc9d4438b4
-        first.1440: 2874268ac96159ebaf1bcfe816fc46d770b56f3b70207dcdf49b4848c0d9734e
-        first.390: 457bcda9869dd5dc903c22a1e8441aa691970520fdc89e70d9608fb580a2bace
-      findings: []
-    - n: 3
-      at: 2026-12-23T09:57:38.905Z
-      shots:
-        due.1440: 7305a7bced10b38d9047cb01221742dc8a8f1e6fb358aa53f7852fad3a4ee501
-        due.390: 5b34ac26a791126af4701536daeb2114f4a5e86f3976cbac8c592308e451c846
-        done.1440: 68a131115a68d7d113df1aa056e7816b67e03dc18981d49ec4662f0b69993e31
-        done.390: 4e1ea716248531110b84a17e88a826d23165db6e40a16b899908f5b2f6c8683e
-        nothing.1440: 68ade134bf1f59f90c526ad7948c25603eb82120efe980bd8ad0f4943e58db54
-        nothing.390: 78643371c2221809b78193936c129f392b6475d29a6cef9cd605cdc0deeb4762
-        first.1440: be218d05b12e289c069a2f9f332a5ec9040f7ce14bd4b39b48a33bdd6e03de85
+        due.1440: 76b7f665715f0ac56b10b1b42bc208d909768decf203baf357d37c79e5376581
+        due.390: c597d82934aca69174c5f2f55892ea815005653036bda2e4b89ea0597f2fab87
+        done.1440: 63eaa30d6e110d460ee2cb69701eec1ff95cbcf79dfc06f4674ffe8f07e03e0c
+        done.390: d7bea22b08b1958b0aa315293fbdf2301c3102994c3fd5028b5af68cd2615f82
+        nothing.1440: 5bd59ab8882694fbc2d5be35bb445b92cb543592b4eb0e18c63138374ce99148
+        nothing.390: c26857cadfba42b2f3bc7a25b65a7377b65781cea2b59a4d511e2e394b4ddcdb
+        first.1440: 0e31aaa3bfe171711d186234126945de4b92ccc546c753a729703a308a22ccf3
         first.390: edf26df6811f9717fa4a989962f5f403d6f5d7a20bec7fe1a89dbf3e9f7feb70
+      findings:
+        - shape: due
+          law: content.md
+          says: '"62% → 90%" có mũi tên gõ tay và không nói hai con số là gì.'
+          root: page
+          verdict: fixed
+        - shape: due
+          law: contexts/ui/components/page-header.md
+          says: Trang không có đường dẫn dù thực đơn sáng Học, và các trang con bắt đầu ở "Ôn tập" nên không
+            về Học được.
+          root: page
+          verdict: fixed
+        - shape: first
+          law: FIELD-2
+          says: '"Bạn đổi lại được bất cứ lúc nào." là dòng chữ rời dưới ô chọn, không phải chú thích của ô.'
+          root: page
+          verdict: fixed
+        - shape: nothing
+          law: contexts/ui/components/empty-state.md
+          says: '"Đến Essentials" dẫn sang trang khác mà không có mũi tên cuối; ở Sự cố cùng lối đó tên "Đi
+            tới Essentials" và có mũi tên.'
+          root: page
+          verdict: fixed
+        - shape: due
+          law: contexts/ui/components/list-table.md
+          says: Con số "3/10" viết cả cụm cỡ lớn; trang Dự án viết số lớn và tổng nhỏ, mờ.
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-24T12:22:54.340Z
+      shots:
+        due.1440: c9122b106f73fa88eedcf5859e830eb66445191fb5a4912dd5845ed24c116bc6
+        due.390: 95d0c8105f23863dc9331772c4f69f6135005f79fafa04e2dc80f88f7c85baa3
+        done.1440: d8a9c64462d795c9774a4aba69ffbd9c288898e6b659ca02d90b2a73dc46b1bf
+        done.390: 2b896346ce31e86b8c8ae4565ffd4aba7b030bf1288441111486558688525ad5
+        nothing.1440: 1f2650b4c57715b241ff0a2540340aee8ebb071ffc1ddde7fb33cd334e9d94d5
+        nothing.390: be65c5e089fb0a76d8b567b3f886c5e90b9d23143a0fcdf0b4f7294b94777fe2
+        first.1440: d594fb9c0998eb568a05d5e9be6dff118d90a09682217a08b0037193f075ff31
+        first.390: 70ba08d4b7e7836fdab2c5ed73b55c1e2e0448e058b15a0ae12a940e2f3c0a85
+      findings:
+        - shape: due
+          law: content.md
+          says: 'Bản tiếng Anh: "Overdue 2 days", "Reason for the revoke" sai cách nói.'
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-24T20:27:19.804Z
+      shots:
+        due.1440: 13192118f1221f72b878566dd7a257acddc4affcc9555680a15e1dcca98cb3d0
+        due.390: c4328ec607769d27ee8e11777981d2e1ae1f2565b9ea3a7d49a357a220430628
+        done.1440: 22eba7baaa3c000a58f723a2334356a3300822af31fb02fffd21090c1b82b3ce
+        done.390: c4022eb122dc0e78ab4752c530d5cf2779c08b3b9d24975a8cf3ccb0f49bea43
+        nothing.1440: 73338e305bc6fe9e3fbc44fb4d92f922c6ad5f33f8e7f3c40a92624fcf38f7b6
+        nothing.390: 90280a6bfd2ca6d4b159d95a3ea52a50f297e1d10ec0b0c798a5ec7a9f515812
+        first.1440: d594fb9c0998eb568a05d5e9be6dff118d90a09682217a08b0037193f075ff31
+        first.390: 70ba08d4b7e7836fdab2c5ed73b55c1e2e0448e058b15a0ae12a940e2f3c0a85
+      findings:
+        - shape: due
+          law: FLOW-2
+          says: 'Bản tiếng Anh, 390: số 4 của "review 4" rơi một mình xuống dòng hai.'
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-24T21:51:36.196Z
+      shots:
+        due.1440: 30cec568812e09c1c2f47e23d4887dd685fbea71e04029dc831edd20f9bbbc89
+        due.390: 0296fd982ebed56da00146bc4b578cbeaeabf58cb74baee81fa758e172d41a41
+        done.1440: b4be5b3e63c4cabf17fc673c84f2b013ea70ef67236ba94877979b4566e6de34
+        done.390: 91082f24b6b12b83b3b79e8f2726e12ae49705e35f1404f6c9bc6a0f4f69118f
+        nothing.1440: 56364b357ff8b0e8c1f49f3a9553cd690dbba4584690d115ab9e6ce4ed21fe1b
+        nothing.390: 4a467c44c04cc3e01d0868aa98afb388488afd61a1ca1fb05b33c9f1d32516c7
+        first.1440: 9f78fb0f6114cc7172a922570b83b104eabce2b1f38fe70ad5a9320de5313c76
+        first.390: b5b94a429ecf6b514fd7df63aeaa4bb502aa0a6ae6fd0e34fc6c7c31c0ee3255
       findings: []

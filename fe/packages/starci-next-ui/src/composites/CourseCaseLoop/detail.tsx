@@ -156,10 +156,8 @@ type FixBodyProps = { readonly view: CourseCaseBeforeAfterView; readonly labels:
 
 /**
  * What "Sua the nao" holds once the case is revealed (green once, or the solution opened): how the fix goes, the system before and after
- * it side by side, and the idea the case proves as Grammar's quote block, its words plain. Until then the one muted line that says when
- * it opens. The two sides are Grammar's two-column card grid at the tile floor: the
- * part's column at the reading measure (about 30rem) holds two tracks, and only a phone-narrow column (under two 9rem tracks) stacks them,
- * where the pair grid's 33.5rem floor would stack them on every screen.
+ * it, and the idea the case proves as Grammar's quote block, its words plain. Until then the one muted line that says when it opens. The
+ * two sides are Grammar's card grid at its own floor: side by side where the part has room for two readable columns, one under the other where it has not.
  */
 const FixBody = (props: FixBodyProps) => {
     const { view, labels } = props
@@ -171,7 +169,7 @@ const FixBody = (props: FixBodyProps) => {
                     <NarrationText text={view.fix} terms={[]} />
                 </Text>
             )}
-            <Grid kind="cards" columns={2} size="tile" align="start">
+            <Grid kind="cards" columns={2} align="start">
                 <SideColumn title={labels.beforeTitle} side={view.before} isAfter={false} labels={labels} />
                 <SideColumn title={labels.afterTitle} side={view.after} isAfter labels={labels} />
             </Grid>
@@ -368,7 +366,7 @@ const CaseCheckBody = (props: CaseCheckBodyProps) => {
                 <Disclosure
                     kind="quiet"
                     headingLevel={4}
-                    title={labels.stuckTitle}
+                    title={detail.beforeAfter?.after === undefined ? labels.stuckTitle : labels.solutionFileTitle}
                     onExpandedChange={(isExpanded) => {
                         if (isExpanded) props.onSolution?.(detail.id)
                     }}

@@ -8,7 +8,8 @@ parts:
   dau-trang:
     title: Đầu trang
     shows: Đầu trang
-    why: Tên trang, lệnh duy nhất của hôm nay và, khi có thẻ để ôn, số thẻ quá hạn (số đến hạn đã có ở dải số).
+    why: Tên trang, lệnh duy nhất của hôm nay và, khi có thẻ để ôn, số thẻ quá hạn (số đến hạn đã có ở
+      dải số).
     place: frame
     actions:
       - Bắt đầu ôn N thẻ
@@ -106,30 +107,59 @@ considered:
       trong lịch sử git của file này. Mở chu kỳ mới theo đường harness đã duyệt (audit: null, audit
       run)."
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:33.565Z
+      at: 2026-12-24T10:58:24.577Z
       shots:
-        day.1440: 52d9fbe0b4f7e961eec44ba2554d2b0228e2676784e7e578d790795f04172d6a
-        day.390: 2301c817455e924dd98576f4c3fe5c680f876136ea5b5112be46554e62ca00fa
-        first.1440: b8dd51446c9b1a519a151e77e670bb4ff814d37e5d3a0dc150ef02d99b54ff5f
-        first.390: 3d8f8e705b1f0b05f8257b9c4a11e4481af18b3e6ba3e97651b1e5a86d8326eb
-      findings: []
+        day.1440: 0aac89c6cd56cb200cc3faedfef45d4d17cafed83b3f204959c1d4c3369f553f
+        day.390: b3253eadb579ccbf1d9d08a1987433e2303e9092ea4fafe532d6db1f6594f8d1
+        first.1440: 1d3b779e626b1c7fa77a48f2eaa652c3e066e6d665013dd0a58f0bed4be3d006
+        first.390: 6049348d055121e63dc703100da470ec2714a09de74106746592cab1f494975b
+      findings:
+        - shape: day
+          law: content.md
+          says: '"62% → 90%" có mũi tên gõ tay và không nói hai con số là gì.'
+          root: page
+          verdict: fixed
+        - shape: day
+          law: contexts/ui/components/page-header.md
+          says: Trang không có đường dẫn dù thực đơn sáng Học, và các trang con bắt đầu ở "Ôn tập" nên không
+            về Học được.
+          root: page
+          verdict: fixed
+        - shape: day
+          law: contexts/ui/components/list-table.md
+          says: Con số "3/10" viết cả cụm cỡ lớn; trang Dự án viết số lớn và tổng nhỏ, mờ.
+          root: page
+          verdict: fixed
     - n: 2
-      at: 2026-12-23T04:56:39.674Z
+      at: 2026-12-24T12:23:37.664Z
       shots:
-        day.1440: 872c98b227661d603859959428256aa702fbc0eca4847ac40a0b539ac6499dbf
-        day.390: 9f452fb57092b45a3af2095fa9d034ef4a8b5b302380e38ae5d5d8b0890952da
-        first.1440: dedc769a4006efa490f7f6feef25ccec44fc233a67d002faa8ed01c88d3f49a2
-        first.390: 7c57eb85d21ffcc6cffc9a15ecd58e0e3c1d8421d5e5cc76fe2f1074cfc05c97
-      findings: []
+        day.1440: 753e936ab2d8316ca295bc6c623e8e3051887794e86676c0f14492a88395965e
+        day.390: 7bba75903a37f80c53e4fbe7cb843c5a531bcc92ea0fce3b838de3e86c6afc2d
+        first.1440: 6d8b6e726ddd7bcd5ee63e2493ed36237e89da6b0ecd47c3d663b12d4c95e3c7
+        first.390: 7332a59152788bd0de111dcbf718e7e8f13dfc4f5e999b29a919c4f9e9d5cdba
+      findings:
+        - shape: day
+          law: content.md
+          says: 'Bản tiếng Anh: "Overdue 2 days", "Reason for the revoke" sai cách nói.'
+          root: page
+          verdict: fixed
     - n: 3
-      at: 2026-12-23T09:57:40.099Z
+      at: 2026-12-24T20:30:11.822Z
       shots:
-        day.1440: 5e6dd8535a19c5ecc5aaf022eced62aee8e42f654b4726d73d77a5dbce98ecec
-        day.390: 2ab2b32a4feb28f95284fc6d64ac68c7acdaf1e64d6d1a362889e569f5b0f35e
-        first.1440: d9d1f95265326977fa3a965683e3bd903c47a8b37a238605b0dcf13e35603465
-        first.390: 078b95b36f5b9b81dea3a904079715f86b493041f6667277829ff41ae007794d
+        day.1440: 1c1f858733f3e29accd5f317e059afa29f49a61d3d325c86a3800aedbc79eb93
+        day.390: 7bba75903a37f80c53e4fbe7cb843c5a531bcc92ea0fce3b838de3e86c6afc2d
+        first.1440: 6d8b6e726ddd7bcd5ee63e2493ed36237e89da6b0ecd47c3d663b12d4c95e3c7
+        first.390: 7332a59152788bd0de111dcbf718e7e8f13dfc4f5e999b29a919c4f9e9d5cdba
+      findings: []
+    - n: 4
+      at: 2026-12-24T21:52:20.215Z
+      shots:
+        day.1440: cc5ba209cf2c0a99b8538683f9f6820ee7892a7ff588ddd3339492b0716b5fe3
+        day.390: c41350ef36e323513671beec3e780911830f5cbb7fb83ac8fdb02d01b8c58f1e
+        first.1440: 675c711749362f62f97ea95513707150a252920a260965b5df4fff03d6e8f957
+        first.390: 967230b70860a8c77483294feae04e9020a4b7721e840c8dcb59b6699dafc8c6
       findings: []

@@ -27,7 +27,7 @@ parts:
       - Chọn chặng
   cases:
     title: Chặng đang mở và ca e2e
-    why: Ca đỏ kèm lý do là việc phải sửa; bảng để so, không gấp
+    why: Lý do chặng chưa đạt đứng một lần trên bảng; bảng để so các ca, không gấp
     place: open
     was:
       - s5
@@ -96,7 +96,7 @@ shapes:
       - repo-dialog
       - audience
     covers:
-      - "chưa chạy lần nào: lệnh tải source mở sẵn ở đầu; đã gắn repo: thêm Audience; hộp thoại kết
+      - "chưa chạy lần nào: lệnh tải source mở sẵn ở đầu; đã kết nối repo: thêm Audience; hộp thoại kết
         nối repo"
     loading: true
     at: /harness/build/agent
@@ -111,8 +111,8 @@ considered:
     chosen: true
     why: Màn đầu nói đang ở chặng nào, ca nào đỏ, làm gì tiếp
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T09:57:24.827Z
@@ -126,3 +126,47 @@ review:
         build.1440: 7662e4f715d7e1f12332beef0c5e59bf4ac8ac22480ea7d4bbab4c05394ae37c
         build.390: b269a034ea7639ad06fba2802f8652954a2314787f1fc979c0e04a1a1b971170
       findings: []
+    - n: 3
+      at: 2026-12-24T05:33:29.440Z
+      shots:
+        build.1440: 2fd279137d11a3a6db9547a470ad37b1e0d207f9c867e64e6ad48a4a3736797c
+        build.390: 991d4923e4e3c43d666da46d649184e04da34a1bbc686e749b1290c8060bad5c
+      findings:
+        - shape: build
+          law: contexts/ui/content.md
+          says: 'Bảng ca của chặng: "Báo lại khi công cụ lỗi" ghi lý do "Agent gọi công cụ quá 10 vòng mà
+            không dừng.", giống hệt hàng "Dừng khi đã đủ thông tin" ở trên và không ăn nhập với ca.
+            Máy chủ chỉ trả một lý do cho cả chặng, code chép nó vào mọi ca đỏ, nên cột Lý do nói
+            sai.'
+          root: page
+          verdict: fixed
+        - shape: build
+          law: contexts/ui/components/field.md (SWITCH-LABEL-DESCRIPTION)
+          says: Nhãn công tắc "Chỉ ca chưa xanh" vẽ 16/500, bằng đúng tiêu đề mục "Vòng lặp gọi công cụ" ngay
+            trên nó, nên đọc như hai tiêu đề liền nhau của cùng một bảng. Nhãn công tắc là 14.
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: nhãn Switch 16/500. Đã sửa ở 018423700 cho bản 1.0.32, chờ chụp lại trên bản
+            đó."
+    - n: 4
+      at: 2026-12-24T10:55:15.321Z
+      shots:
+        build.1440: d32e62c1c4a64b12d5f2deeba5af39b786a9067ea88d457fb7567b4ffc0c6c76
+        build.390: 00565357a11c15582de3c2f47acda5bb311ace8dbc18c3827e004d4ce1ee9fbe
+      findings:
+        - shape: build
+          law: "contexts/ui/components/field.md (SWITCH-LABEL-DESCRIPTION)"
+          says: "Nhãn công tắc \"Chỉ ca chưa xanh\" vẽ 16/500, bằng đúng tiêu đề mục \"Vòng lặp gọi công cụ\" ngay trên nó, nên đọc như hai tiêu đề liền nhau của cùng một bảng. Nhãn công tắc là 14."
+          root: grammar
+          verdict: fixed
+          why: "Gốc ở Grammar: nhãn Switch 16/500. Đã sửa ở 018423700 cho bản 1.0.32; chụp lại trên Grammar 0.64.127 ngày 25/12, người đọc độc lập thấy đã hết."
+        - shape: build
+          law: "same thing, same look"
+          says: "Cuối hàng chặng đổi thứ tự: \"2 / 2 · Đang luyện\" nhưng \"Chưa chạy · 0 / 2\", nên không so được số theo cột."
+          root: page
+          verdict: fixed
+        - shape: build
+          law: "LAYOUT-8"
+          says: "Mở một build từ danh sách thì tiêu đề và tab nhảy sang trái, bảng hai cột kéo tới 1120 px, kết quả cách ca chừng 1000 px."
+          root: page
+          verdict: fixed

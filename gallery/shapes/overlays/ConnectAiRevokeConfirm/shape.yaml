@@ -24,4 +24,19 @@ shapes:
     loading: false
     data: connect/connect-ai-revoke-confirm-confirm
 considered: []
-review: null
+review:
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-24T11:01:16.433Z
+      shots:
+        confirm.1440: 5ebc5db69f34a5f40f08ec5dd1d7431f8b10cb086d43619156b40479d84d0b0e
+        confirm.390: 3514fb3e00f166e2d9e76eacde8300afca78304175e0aaa9d67dfa6a096c836b
+      findings:
+        - shape: confirm
+          law: CTA-4
+          says: "Ở 390 hai nút xếp chồng thì nút chính nằm trên, nút thoát nằm cuối, ngược thứ tự ở 1440."
+          root: grammar
+          verdict: fixed
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.32; chụp lại trên Grammar 0.64.127 ngày 25/12, người đọc độc lập thấy đã hết."

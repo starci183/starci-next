@@ -39,8 +39,8 @@ shapes:
     data: profile/profile-edit-no-avatar
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T04:56:33.662Z
@@ -57,4 +57,47 @@ review:
         with-avatar.390: fb93517b7726fe79e8a7cd4c8f2a0248063404bca6d7f9659348e3f2d0c9d51a
         no-avatar.1440: d1df46fa15567ed33369c0696bbe9c833da1c0a109aea314c5f2fb641d29c9fd
         no-avatar.390: 13cd258a2878df1b136d44775f02b867f7bdb88ae68556113d33d8e35ecdd658
+      findings: []
+    - n: 3
+      at: 2026-12-24T05:39:59.753Z
+      shots:
+        with-avatar.1440: 884e9d01c32b675b86573d39c13c9dfa41d253db8fc6014c841bd98895bf1ac4
+        with-avatar.390: f4bc5b915da22ee6510d156f068ef50e62e650ee31724ed9e7f74794a7a75fcf
+        no-avatar.1440: 81faf4f5bce46dbdd35229282a57486e8f9db1b31255f03f95fc90a41d2d0448
+        no-avatar.390: 6d1625095591f87d38250ebb6e4de99b578bfa6b0f6b100765a27cfe669fc131
+      findings:
+        - shape: with-avatar
+          law: CTA-4
+          says: Nút "Xoá ảnh" cạnh khung ảnh là nút xám như nút thường (1440 và 390), trong khi nút cùng tên
+            trong hộp hỏi lại màu đỏ. Lệnh xoá mang màu nguy hiểm ngay ở chỗ bắt đầu, không chỉ ở
+            bước hỏi lại.
+          root: page
+          verdict: fixed
+        - shape: with-avatar
+          law: FIELD-3
+          says: Ô "Tên hiển thị" và ô "Lộ trình mục tiêu" chỉ cách nhau 8px (1440 và 390), gần bằng khoảng từ
+            nhãn xuống ô của nó, nên hai ô trông như một khối. Hai ô liền nhau trong một biểu mẫu
+            cách nhau 24px.
+          root: page
+          verdict: fixed
+        - shape: with-avatar
+          law: LAYOUT-7
+          says: Dòng dưới tên trang "Sửa ảnh, tên hiển thị và lộ trình mục tiêu" chỉ kể lại tên ba ô đang bày
+            ngay bên dưới (1440 và 390). Khi chưa có thay đổi thì không cần dòng này; nó chỉ có ích
+            khi nói "Thay đổi chưa lưu".
+          root: page
+          verdict: fixed
+        - shape: with-avatar
+          law: contexts/grammars/core/look.md
+          says: 'Mục hiện tại "Sửa" trên đường dẫn đầu trang mang màu tím nhấn ở cả 1440 và 390. Điều hướng
+            không dùng màu nhấn: mục đang đứng là chữ màu thường, để màu tím chỉ còn ở nút chính.'
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-24T10:57:09.772Z
+      shots:
+        with-avatar.1440: 72e918e1f2b986ded84dfc76e348ecfc00267638d2c8d46f66fd28d7c3c7039a
+        with-avatar.390: fc0775d772ce92b40f9e3f544ffad4acc32aa06a1b20572e2da2c7c1fdb88d02
+        no-avatar.1440: c82d3c0c9c5e4081ba8256f6547c9af5dd302290fa7250d830fc264bf3513d39
+        no-avatar.390: ec75293a1bba0f2a624f78a5f333c2dd9cf901c91ff31293804bb69975241b47
       findings: []

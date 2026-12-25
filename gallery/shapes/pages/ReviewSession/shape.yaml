@@ -80,16 +80,26 @@ considered:
     chosen: true
     why: Chủ dự án đã duyệt cả bảng; mã đi đúng bản vẽ
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T09:57:37.602Z
+      at: 2026-12-24T20:30:09.613Z
       shots:
-        card.1440: d0326b39575f867ce1850651853f9645d56602697b040ea74a61449b52305f75
-        card.390: 181f52ac0f37c1c400222f13e1b70e77785f57b888d88593de2425bb2684e8bd
-        summary.1440: 4f2283c922a8c026ef395497e9d05e0a82a7889eb8b7ec123b8f34d1aca4c1f7
-        summary.390: f332a2175f8da57f28355aa5d97d9f0faf2b0b3654d1df586d734abcd2fb4399
-        empty.1440: 9abc53b0c25a96ffb096eb07533065d39ebd17bb7ec1b50bd7ff696670c01f73
-        empty.390: c4675c9d6d188eb9121ed30ad2eeabedf85b13a4d3073ad2b7ea06ab917a5707
+        card.1440: 7a22ad41e1bc48c87b9c43452348833fced7b61cb1ebf70b246ebddadc2c35d3
+        card.390: 5419ba99e36c5ce17e28dfe721ccb5a824f1e665d4f253ea88d1bab8a5737009
+        summary.1440: c4bd470d92dd3071c10abde1c55032b38cfa4102604b458a62b08d23dec3583d
+        summary.390: 4f4546ce4c13345ddc7361ceca30dda345bcb53b017f35f2fc98034b629c690e
+        empty.1440: 7768b8d7748c11a642fae2af9186c759441234253f64375081d750e831cb4ed5
+        empty.390: bac69e67edacb73b71a3386d44032e0cf90d7d890945a1e062766fbac5f5dad9
+      findings: []
+    - n: 2
+      at: 2026-12-24T21:52:18.560Z
+      shots:
+        card.1440: 7a22ad41e1bc48c87b9c43452348833fced7b61cb1ebf70b246ebddadc2c35d3
+        card.390: 5419ba99e36c5ce17e28dfe721ccb5a824f1e665d4f253ea88d1bab8a5737009
+        summary.1440: f2410d1494554078a2b7a5e7d5389c103db01cbf410decb126f905db69731f83
+        summary.390: 309b9c872f01141ea6d9f42954d95ea28b334e086337f47b225d76ec752ddf6d
+        empty.1440: 7768b8d7748c11a642fae2af9186c759441234253f64375081d750e831cb4ed5
+        empty.390: bac69e67edacb73b71a3386d44032e0cf90d7d890945a1e062766fbac5f5dad9
       findings: []

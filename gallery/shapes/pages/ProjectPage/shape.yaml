@@ -7,7 +7,7 @@ at: /projects/[projectId]
 parts:
   header:
     title: Dải tiêu đề
-    shows: đường dẫn, tên, công nghệ, trạng thái, lệnh Cập nhật kết quả từ máy
+    shows: đường dẫn, tên, công nghệ, trạng thái, lệnh Cập nhật kết quả từ máy khi đã nối máy
     why: trạng thái và lệnh của cả trang
     place: frame
     was:
@@ -16,8 +16,8 @@ parts:
       - Cập nhật kết quả từ máy
   urgent:
     title: Đang sai hoặc chờ
-    shows: lỗi của lệnh vừa bấm, bí mật CI mới chỉ hiện một lần, CI đỏ hoặc probe chưa đạt kèm hậu quả
-      và một lối ra
+    shows: lỗi của lệnh vừa bấm, bí mật CI mới cần chép ngay, CI đỏ hoặc probe chưa đạt kèm hậu quả và
+      một lối ra
     why: sai hoặc sẽ mất nếu không lưu ngay
     place: open
     urgent: true
@@ -38,8 +38,8 @@ parts:
     actions:
       - Mở một milestone
   attestation:
-    title: Chứng thực
-    shows: CI có chữ ký, chữ trên nền
+    title: Kết quả đã nhận
+    shows: CI có chữ ký, thêm kiểm tra từ server khi chưa có lệnh để bấm; chữ trên nền
     why: trạng thái chỉ đọc
     place: open
     was:
@@ -55,10 +55,11 @@ parts:
       - s3
     actions:
       - Đổi repo
+      - Gỡ repo
       - Đổi địa chỉ
       - Lưu địa chỉ
       - Chạy kiểm tra
-      - Kết nối máy
+      - Kết nối máy, hoặc Quản lý máy khi đã nối
       - Đổi bí mật CI
   support:
     title: Chi tiết hỗ trợ
@@ -95,27 +96,51 @@ considered:
     chosen: true
     why: "một cột đo đọc: việc sai, milestone, bằng chứng, rồi phần hỗ trợ gập; bỏ ảnh, thẻ milestone,
       bốn ô trạng thái và cột phải"
+  - option: 'Giữ nguyên dù soát ghi: "1/2 probe đạt" nói hai lần, ở hàng Kiểm tra từ server và ở dòng
+      đóng Kết quả từng probe; giữ vì dòng đóng phải nói sẵn câu trả lời.'
+    chosen: true
+    why: Luật fold-shape bắt mỗi dòng accordion đóng có summary; bỏ đi thì lint lỗi, đổi sang câu khác
+      là đặt thêm chữ mới.
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T04:56:41.399Z
+      at: 2026-12-24T12:21:55.995Z
       shots:
-        project.1440: 0ab3662e6189d099159264d3c2ff7c91bf556712c971fa50a62b13603b8a1c2f
-        project.390: cecc46a24dbeba657b7b369ee0ef587c29e47b9fdf7ab679531a9dd73bdc679f
+        project.1440: 62456f84194f4a4fa9280e7c24a2bf00f5cfc2028ac287570c749344929a8eda
+        project.390: 8a797c9bd564fe614e61b4c6540726022cc6b00cdbd4c076b10e0098495eb40c
       findings:
         - shape: project
-          law: LAYOUT-7
-          says: '"1/2 probe đạt" nói hai lần, ở hàng Kiểm tra từ server và ở dòng đóng Kết quả từng probe; giữ
-            vì dòng đóng phải nói sẵn câu trả lời.'
+          law: content.md
+          says: "Trang không nói máy đã nối hay chưa: đầu trang mời cập nhật kết quả từ máy, hàng máy lại mời
+            kết nối."
           root: page
-          verdict: kept
-          why: Luật fold-shape bắt mỗi dòng accordion đóng có summary; bỏ đi thì lint lỗi, đổi sang câu khác
-            là đặt thêm chữ mới.
+          verdict: fixed
+        - shape: project
+          law: contexts/ui/components/identity-mark.md
+          says: Số thứ tự milestone gõ tay vào tiêu đề hàng.
+          root: page
+          verdict: fixed
+        - shape: project
+          law: content.md
+          says: 'Bản tiếng Anh: "Milestone 3" trên ba hàng đọc thành milestone thứ ba.'
+          root: page
+          verdict: fixed
     - n: 2
-      at: 2026-12-23T09:57:45.056Z
+      at: 2026-12-24T20:29:54.697Z
       shots:
-        project.1440: 9c36b8b0f8fec837312685d383cf735b48e4fc4f39913b1fefa041f2e3e990c3
-        project.390: ab7c4064f40dc5b1d975f6da537c5b408cb762f23dc4d971e6786ebb983b38d4
+        project.1440: 76d011d54582c1bd7e210a0d18f53864704484f4bc8cfa1a74dd2999c83487b8
+        project.390: d1204500ee082f3de144aefa6fc21c3ce70123b6ce34e8244fce34302fefcd7d
       findings: []
+    - n: 3
+      at: 2026-12-24T21:52:13.959Z
+      shots:
+        project.1440: 46d0173379bb2cd146e3945ab87201286e00d778ca8d609697c24ce8d02d902b
+        project.390: d1204500ee082f3de144aefa6fc21c3ce70123b6ce34e8244fce34302fefcd7d
+      findings:
+        - shape: project
+          law: contexts/ui/content.md
+          says: 'Bản tiếng Anh: "Probe from the server: Both requests…" viết hoa sau dấu hai chấm, hai câu ghép làm một.'
+          root: page
+          verdict: fixed

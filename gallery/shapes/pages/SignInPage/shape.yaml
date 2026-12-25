@@ -53,43 +53,16 @@ considered:
   - option: Giữ lens open đến hết vòng 4 rồi chuyển chủ sản phẩm vì khoảng trống Grammar
     chosen: false
     why: Builder không sửa được trong app; chủ sản phẩm đã thấy các khoảng trống trong GRAMMAR-GAPS.
+  - option: Coi logo hỏng trên ảnh cũ là lỗi của trang.
+    chosen: false
+    why: Tệp public/brand/logo.png có thật; công cụ chụp lúc đó không phục vụ thư mục public.
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:03:14.434Z
+      at: 2026-12-24T20:30:14.049Z
       shots:
-        sign-in.1440: 72f63247bf3bb45c6b598a81e439422d031546df926f49b19441cee8012adddc
-        sign-in.390: 50e9b785a01f4d7d7632b470d6c61ae0196394a77fea0b2deb79f25021085981
-      findings:
-        - shape: sign-in
-          law: contexts/ui/content.md
-          says: Logo đầu trang hiện thành ảnh hỏng trên tranh chụp.
-          root: page
-          verdict: kept
-          why: Tệp public/brand/logo.png có thật; công cụ chụp không phục vụ thư mục public (đã ghi
-            SHARED.md).
-    - n: 2
-      at: 2026-12-22T18:34:38.412Z
-      shots:
-        sign-in.1440: 0e7885727599c1b104e0e2c97dfd36983ccd5d5f059d121727fb3cc98eea2c65
-        sign-in.390: 062bd222cbe6f2bca8f32cb7ca885510705aeb32d2b7034d6b88992bd2f2e31e
-      findings:
-        - shape: sign-in
-          law: contexts/ui/content.md
-          says: Logo đầu trang đã hiện đúng trên tranh chụp mới.
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-22T19:02:44.963Z
-      shots:
-        sign-in.1440: 0e7885727599c1b104e0e2c97dfd36983ccd5d5f059d121727fb3cc98eea2c65
-        sign-in.390: 062bd222cbe6f2bca8f32cb7ca885510705aeb32d2b7034d6b88992bd2f2e31e
-      findings: []
-    - n: 4
-      at: 2026-12-23T09:57:45.001Z
-      shots:
-        sign-in.1440: 08acd1489e20e02d64703fa2ff96149a2f9d76633f0c0d9fa9945cfe134fbde3
-        sign-in.390: 657c2619f5861b7d299f3438cf49f1f6a1b337c2f1fd0bb9e3ed4f4209abeda8
+        sign-in.1440: 5522a552b5a49d7671e6c5e80dcd56322863521f7b77ac4e9a1c07a38eee96c6
+        sign-in.390: 5f4508920eababd37be37f04ff8d2c5d962ba3746dddeccd728f70159a1d5582
       findings: []

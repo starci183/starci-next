@@ -21,30 +21,32 @@ shapes:
     data: profile/profile-edit-remove-avatar-confirm
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:05:07.154Z
+      at: 2026-12-24T05:44:21.337Z
       shots:
-        confirm.1440: 2047cd45114b81d614581a8879291093856d366ef6881ce45b7b43126202e633
-        confirm.390: 762f8eecb3db6e0f758c26071b2c321cab3943a2e643b66c02b1a5905a80cc9d
-      findings: []
+        confirm.1440: 7677191ec3d1ab69e7d5ca5cafa278cb093dcd4b4f5ad27183428aa7214da877
+        confirm.390: 0b9ce4af5ad4963cdbcb1bb52514797a88ef0f20ada1cfde7de6a976601b9177
+      findings:
+        - shape: confirm
+          law: CTA-5
+          says: Ở 390 hai nút xếp chồng thì "Xoá ảnh" nằm trên, "Giữ ảnh" nằm cuối, ngược với thứ tự ở 1440.
+            Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.32, chờ chụp
+            lại trên bản đó."
     - n: 2
-      at: 2026-12-22T18:21:18.000Z
+      at: 2026-12-24T10:58:57.655Z
       shots:
-        confirm.1440: 49ff8e01118aadf45b9e280faa00689a88e1d59701af3ff51053735096986746
-        confirm.390: 29312f43823e3dc138de727f631ef5aadac2eb5e4e2584696c492eea055427c7
-      findings: []
-    - n: 3
-      at: 2026-12-22T19:02:13.924Z
-      shots:
-        confirm.1440: 4a8c0a54d672a5fd8b71079d9c55e80ea668dea4d9f3376d37d7ff5e8134a464
-        confirm.390: 29312f43823e3dc138de727f631ef5aadac2eb5e4e2584696c492eea055427c7
-      findings: []
-    - n: 4
-      at: 2026-12-23T09:58:18.909Z
-      shots:
-        confirm.1440: e1fe6b225516cde14897fe7babb6f79eba387edb08430b2b586e3f44a0fed77c
-        confirm.390: 3d7ade4d0360601ded01ffb8f23c867f190ba9e3a5a05231814e8c1ad4b6f1d5
-      findings: []
+        confirm.1440: a165c36d06e696e7029c05874d0116c6441360e21179265a0841927572388c01
+        confirm.390: 2836708c017fdf6fd0f264dd92387d54776fc0d96d41010423552f393e29990d
+      findings:
+        - shape: confirm
+          law: "CTA-5"
+          says: "Ở 390 hai nút xếp chồng thì \"Xoá ảnh\" nằm trên, \"Giữ ảnh\" nằm cuối, ngược với thứ tự ở 1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất."
+          root: grammar
+          verdict: fixed
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.32; chụp lại trên Grammar 0.64.127 ngày 25/12, người đọc độc lập thấy đã hết."

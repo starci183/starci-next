@@ -39,7 +39,7 @@ parts:
       - Sao chép liên kết CV
       - Bật hoặc tắt liên kết CV
       - Bật hoặc tắt từng dòng
-      - Sao chép liên kết xác minh
+      - Sao chép liên kết
       - Xem việc có thể làm
   account:
     title: Mục tiêu, máy và gói
@@ -99,18 +99,54 @@ considered:
     why: Grammar cho phép compact, nhưng công tắc liên kết CV cũng là hàng cài đặt có nhãn và mô tả; hai
       kiểu trên một trang trái luật một kiểu cho mỗi phần tử và trái chính summary.
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T04:56:37.563Z
+      at: 2026-12-24T12:23:14.719Z
       shots:
-        profile.1440: 7f8d7766c202d768a03bc194dfecbb5887b546cb2858349f9193c3227acfb8a1
-        profile.390: dd0db604eb6644c68995d4a6778a8d8d91c805b2f5a988de7027cf269612de65
-      findings: []
+        profile.1440: 1dd363be52641d43b26ca0487b911ad087650ac549697caf505900e90c135143
+        profile.390: b4441f2daaa857a115fa37acc971b92809028fba343b9e8298d25a3dafbf9136
+      findings:
+        - shape: profile
+          law: FLOW-2
+          says: 'Ngày và số gãy ở giữa: "10 thg 12," rồi "2026" xuống dòng.'
+          root: page
+          verdict: fixed
+        - shape: profile
+          law: content.md
+          says: 'Bản tiếng Anh: chữ ký của thầy viết hai kiểu, một kiểu bỏ lửng chữ "Teacher".'
+          root: page
+          verdict: fixed
+        - shape: profile
+          law: content.md
+          says: "Bản tiếng Anh: câu về giới thiệu việc và điểm AI đọc sai nghĩa."
+          root: page
+          verdict: fixed
     - n: 2
-      at: 2026-12-23T09:58:21.407Z
+      at: 2026-12-24T20:29:43.595Z
       shots:
-        profile.1440: ce2225c6cf70e2de40d4871ad0d9f6a8f79f24117ab60173b2ae76921e36932b
-        profile.390: fc5ece6141d3108886ed6f55e41aac45322f6e392c730b1c2df6b64ac4e62be1
+        profile.1440: 80e63186ca64d0b58ca7d7cc77d4d6ecb81b3613d259d1c761e701b0284bccd2
+        profile.390: 3b05bffcfa4e8f1ec7f6d3874894850c6fdcca3df63a3ad4d063efba4c882794
       findings: []
+    - n: 3
+      at: 2026-12-24T21:52:07.545Z
+      shots:
+        profile.1440: 199e9cd9c4b4b2a235ae5354c23a2bb5095f293affcb5fae161003d5edd825f4
+        profile.390: 436704721abd80a367a8ee3094fd9b67b468e711190fbdbe66ecc023c333c0e2
+      findings:
+        - shape: profile
+          law: contexts/ui/content.md
+          says: '"Người duyệt thầy chỉ định" đọc thành một người, thiếu chữ "do".'
+          root: page
+          verdict: fixed
+        - shape: profile
+          law: contexts/ui/content.md
+          says: 'Số đo ghi "Khái niệm đã chứng minh", trang Dự án và Tiến độ ghi "Concept đã chứng minh".'
+          root: page
+          verdict: fixed
+        - shape: profile
+          law: contexts/ui/content.md
+          says: 'Tài khoản là Trần Quốc Bảo nhưng địa chỉ CV công khai là /cv/an.'
+          root: page
+          verdict: fixed

@@ -19,8 +19,10 @@ parts:
     title: đầu mục chặng đang mở kèm thứ tự
   only-open:
     title: công tắc Chỉ ca chưa xanh
+  stage-reason:
+    title: thông báo Lý do chặng chưa đạt, nói một lần trên bảng ca
   cases:
-    title: bảng ca e2e
+    title: bảng ca e2e, không có cột lý do
   steps:
     title: "hướng dẫn từng bước: ba bước đầu mở, khối lệnh có nút Sao chép, bước sau là hàng gấp"
   repo-unbound:
@@ -39,7 +41,7 @@ parts:
     title: thông báo chặng đang khóa
 shapes:
   running:
-    title: Đã chạy, chưa gắn repo
+    title: Đã chạy, chưa kết nối repo
     has:
       - breadcrumbs
       - title
@@ -48,6 +50,7 @@ shapes:
       - stage-rows
       - open-stage
       - only-open
+      - stage-reason
       - cases
       - steps
       - repo-unbound
@@ -73,7 +76,7 @@ shapes:
     at: /harness/build/agent
     data: harness/harness-build-never-run
   bound:
-    title: Đã gắn repo
+    title: Đã kết nối repo
     has:
       - breadcrumbs
       - title
@@ -82,6 +85,7 @@ shapes:
       - stage-rows
       - open-stage
       - only-open
+      - stage-reason
       - cases
       - steps
       - repo-bound
@@ -106,49 +110,50 @@ shapes:
     data: harness/harness-build-locked
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:33.507Z
+      at: 2026-12-24T12:20:32.498Z
       shots:
-        running.1440: 58983cb681276a30fa24a817f521fc25e4c1bdf759da023d23b5b46c8a1a633b
-        running.390: 1d6cfb4ee8c6196d351d3ec0b65bb4625eb4d8a31970da2339d8340bf1de7334
-        never-run.1440: d55d2b13bbb0b3d0ffedf7d979f4d42a5015cfa66a8bd3aad44bfc9c3afdbef8
-        never-run.390: 78ceacc07cff91241429141a686755574e17747f171a039fb92b0a5e368373d5
-        bound.1440: 6d635a0582e1e848b472f055cbeab2c14edcafc037137f89043baef0a34acff1
-        bound.390: 9fe218cdeab79b6c99056e86c87d1306453d24e764071dc9aea572416a06162f
-        locked.1440: 4c6583d74db5a0fb54bf2fe1025dd4a8854a5a36614ea15c3c781a6151aff42e
-        locked.390: 7f39ab799a68ee440ea0b660bcb107dc259c06fd8c7f58a4e16250da6aab8112
-      findings: []
-    - n: 2
-      at: 2026-12-23T09:57:23.477Z
-      shots:
-        running.1440: a08de648dcc441707ec9ba7fb6206a28f7f0902ea9fe457e8d09ecbd7cdc792e
-        running.390: 5308fb18f5851ceab3727d2a8ada0b7273dfc4ce8cc8a920571d4ac157ab57d3
-        never-run.1440: 748ba9678242062cb3147064ee81da4d28e5f60fc9a8682806479bd0be03da0b
-        never-run.390: 363abd6358f01bef72c3f6e92aefa77717446b6f5ab39aa9c91e46cc281f0c05
-        bound.1440: d5cea2b9332c0728a2726da86af15757eb6066a28101dbbb97afc9b1da2fb113
-        bound.390: 7c429c68911ca197526c4491b4092ab906425f942eb3daf498451e53f4a57cc3
-        locked.1440: 6e0b84bfb78b15155dec6c1ccfb31efaeec45f8edc83658216087b6f3ab39a1b
-        locked.390: 6d072388ca432d73a3801735d3f02691cbe32fa5ac04f5c98284a50d0348f24a
+        running.1440: fe278b2e90fbe124d607a80ce3d4a6554207c2cad8a662cfb6c14dc101cf6c1f
+        running.390: 55ee5ce8ad89b81e9a69a8980baa10493fada048ea55c300ee60ee2079fd3fb3
+        never-run.1440: 7186ab784b65fe3e6a6feaea73f1c90a7237e109b309bddf97bf63d1b7cb1acf
+        never-run.390: 429b22d3f5fcbdb12a5ec7f441827a7eb21f7fd7fb462dc75d52806a1d08a41a
+        bound.1440: 2f0883bdb665b5e087663a55258cae3350dad8e40cc714a9bcfac5f72e697ef8
+        bound.390: 00d61f9d080d14d14f2332dbc1204ca9a5685c6c3560d36985d06f5f5e6f06ec
+        locked.1440: 3c804b3624d2744c24bbd6279aba6ee6b29d401fdc310f787d42202cc5f80eef
+        locked.390: 6f46cb39beb2b793d3b92578afaa3b919e3f5d9f5e2ae693f114984b7c965c6b
       findings:
-        - shape: locked
-          law: contexts/ui/content.md
-          says: 'Hàng "Lần chạy e2e gần nhất" ghi "Chưa chạy" trong khi đầu trang cùng ảnh ghi "Chạy lúc 16:40
-            21 thg 12" và "e2e 3 / 7" (1440 và 390): hàng này nói theo chặng đang mở mà tên hàng
-            không nói thế.'
+        - shape: bound
+          law: content.md
+          says: Repo đã kết nối mà tiêu đề vẫn mời "Kết nối repo để chứng minh".
           root: page
           verdict: fixed
-    - n: 3
-      at: 2026-12-23T10:12:51.424Z
+        - shape: locked
+          law: HIERARCHY-6
+          says: Hàng chặng bị khoá chỉ ghi "0/2 · Chưa chạy"; việc nó khoá nằm mãi dưới bảng.
+          root: page
+          verdict: fixed
+        - shape: running
+          law: content.md
+          says: 'Bản tiếng Anh: "Run Dec 21" đọc thành một câu lệnh, ý là lần chạy gần nhất.'
+          root: page
+          verdict: fixed
+        - shape: locked
+          law: content.md
+          says: "Bản tiếng Anh: câu nói khi nào hướng dẫn mở viết ngược, khó hiểu."
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-24T20:23:14.738Z
       shots:
-        running.1440: 7c2027c08751f9103d738d3088fce6a9135d3e68087b83415f586057498ba9d4
-        running.390: 50c47a813981b08f7730795722a101ce5ba0b10f95b7a4b01530fa3d1da2190c
-        never-run.1440: 8f44feddc2983145d50892bbd92721fb3f6639343b9646d26f40e75b16be75ea
-        never-run.390: a439b818b7248babdbd961603d251dedb1cff963270e26fb09f7d7349e8c4523
-        bound.1440: a246dc7fa0c380fb1ca04c1209b77d05207808d2a420203df0d1b15b9e460280
-        bound.390: 103289d53617f029e5a980d289e58e0eb06dff8a79a18597c92f8f60656e26d9
-        locked.1440: d135132b70c51aec85e646e11804bc8818951d16f2bd3c3ae000f8df2e23476b
-        locked.390: 9b07e2edbe925e6381b302585a95dd9a8689edcf6cce2e75fea0de97489df580
+        running.1440: 7a8948ea4fcad879c9072539a1c4ff76cf527f6e1d9b2aa353051a88b5661f40
+        running.390: b0a6c3d4ee5cd4ee6848295a515af8c8c2a63e158ba427f29f7bd320e7195243
+        never-run.1440: e3bb8e1f90272b444403d7272080ad8637aeec5af0f8c63988c699ad65c8e42f
+        never-run.390: ccaa0adec74b238dbabe38d91c4fbd390e19673ca007632af7de0d5d84716f83
+        bound.1440: 319ef4ffaa63c0c1e1779c3048cc71c3cc878e9e175eceb44c4ff9669283fc55
+        bound.390: 2bb59c527acf58c535ef892945caa02becf8a8c868b1c45d2bce5d3c17ece5f7
+        locked.1440: 25980f376abac94c13a4530fd05c5a09437c9264989f816933d29ff08d69e4b3
+        locked.390: 13a1c10bd67addccd4f3168f0825f39b186319c69eddd519f43914a7a9802c11
       findings: []

@@ -161,7 +161,7 @@ const OsTabs = (props: Pick<LabSetupProps, "setup" | "labels" | "on">) => {
 /** Step 2: the pairing command with its one-use code, or the machine once it is paired. */
 const pairStatusOf = (setup: LabSetupView, labels: LabSetupLabels): string => {
     if (!setup.isOnline) return labels.notConnected
-    return setup.machine === "" ? labels.connected : `${labels.connected} ${setup.machine}`
+    return labels.connected(setup.machine)
 }
 
 const PairStep = (props: StepProps) => {

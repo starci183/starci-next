@@ -93,7 +93,7 @@ const headerOf = (
           }),
     ...(metaLine === undefined && identity === undefined ? {} : { meta: metaLine ?? identity?.email }),
     actions: (
-        <Button variant="border" href={labels.editHref}>
+        <Button variant="border" href={labels.editHref} endArrow>
             {labels.edit}
         </Button>
     ),
@@ -187,6 +187,7 @@ const AccountSection = (props: AccountSectionProps) => {
             label: identity.goalTitle === null ? labels.goalChoose : labels.goalChange,
             variant: "border",
             href: labels.goalHref,
+            endArrow: true,
         },
     }))
     const devices = rowOf(views.devices, DEVICES_PLACEHOLDER, props, (list) => ({
@@ -194,14 +195,14 @@ const AccountSection = (props: AccountSectionProps) => {
         title: labels.devicesTitle,
         description: devicesDescriptionOf(list, props),
         leading: { icon: DeviceGlyph },
-        action: { label: labels.devicesManage, variant: "border", href: labels.devicesHref },
+        action: { label: labels.devicesManage, variant: "border", href: labels.devicesHref, endArrow: true },
     }))
     const plan = rowOf(views.plan, PLAN_PLACEHOLDER, props, (value) => ({
         id: "plan",
         title: labels.planTitle,
         description: `${value.status} · ${value.note}`,
         leading: { icon: PlanGlyph },
-        action: { label: labels.planManage, variant: "border", href: labels.planHref },
+        action: { label: labels.planManage, variant: "border", href: labels.planHref, endArrow: true },
     }))
     return (
         <Section

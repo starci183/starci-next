@@ -85,6 +85,7 @@ const machineRowOf = ({ labels, machine }: ProjectStatusProps): ListRowData => (
     action: {
         label: machine?.isPaired === false ? labels.deviceConnect : labels.deviceManage,
         href: labels.devicesHref,
+        endArrow: true,
     },
 })
 

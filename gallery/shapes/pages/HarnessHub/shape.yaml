@@ -60,18 +60,41 @@ considered:
     chosen: true
     why: Lựa chọn một giá trị không cần cả một vùng có tiêu đề và chú thích riêng
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:19.510Z
+      at: 2026-12-24T12:21:29.283Z
       shots:
-        overview.1440: ba90249af7ca11e069cedbc2141b276589c6e17fb0461122a708c8eac99d6a21
-        overview.390: 0a0904cdf74e76ca493d7e71412485668c1648af41d5ae6443822c042311478c
-      findings: []
+        overview.1440: 549e0ba57816d1c2f8adb7d9242522f9b9e6fb10180bc242beee4dff93d4998e
+        overview.390: 08dbc82e6df580d28a833acee41ae881a14e926fad73d9f55ee9fac2f5425631
+      findings:
+        - shape: overview
+          law: RESPONSIVE-1
+          says: Số thứ tự đứng giữa hàng ở 1440 nhưng ngang tiêu đề ở 390.
+          root: grammar
+          verdict: open
+          why: Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau.
+        - shape: overview
+          law: content.md
+          says: 'Bản tiếng Anh: "to the bottom" không phải tiếng Anh; bẫy thử có hai tên.'
+          root: page
+          verdict: fixed
     - n: 2
-      at: 2026-12-23T09:57:40.114Z
+      at: 2026-12-24T20:29:07.152Z
       shots:
-        overview.1440: 5d11bab8132b17a29fd059314e379acbb7cd4767d796f106a0ebccee1fb40b05
-        overview.390: f81feae9d3a0f0ccf64eda65e7a15f912a88dbbb44212b475f8eb288163a5f90
+        overview.1440: 549e0ba57816d1c2f8adb7d9242522f9b9e6fb10180bc242beee4dff93d4998e
+        overview.390: 08dbc82e6df580d28a833acee41ae881a14e926fad73d9f55ee9fac2f5425631
+      findings:
+        - shape: overview
+          law: judge/taste/type
+          says: Cột sự kiện của hàng "Xài" xuống dòng ngay trước dấu chấm cuối, dòng thứ hai mở đầu bằng dấu
+            chấm.
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-24T21:54:12.843Z
+      shots:
+        overview.1440: ca2c0f0e17cc134aa4b3f0e8d36277bcf2cbfb7419c6b7886f675f9ea29d9b60
+        overview.390: 08dbc82e6df580d28a833acee41ae881a14e926fad73d9f55ee9fac2f5425631
       findings: []

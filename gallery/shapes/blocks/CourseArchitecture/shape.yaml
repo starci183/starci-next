@@ -40,62 +40,46 @@ shapes:
     loading: false
     at: /essentials/c1/l1?page=architecture
     data: essentials/course-architecture-architecture
-considered: []
+considered:
+  - option: Mở sơ đồ vừa khung ở 390.
+    chosen: false
+    why: "contexts/ui diagram.md: sơ đồ quá rộng cho điện thoại mở ở cỡ đọc được và kéo để xem tiếp; nút
+      vừa khung hiện cả sơ đồ."
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T22:00:05.437Z
+      at: 2026-12-24T10:59:41.026Z
       shots:
-        architecture.1440: d9bd000715cb253f5deda68cbdcdb34df95046407fc43ce94cf97576ddc84eec
-        architecture.390: 972f48c83527d2a5b35f818fca7905e73ea718e4799d03841c824314a9fd5d4f
-      findings:
-        - shape: architecture
-          law: MermaidDiagram
-          says: Nhãn "3 POST /refund" đè lên mép hộp RabbitMQ; nay nhãn đứng dưới hộp, không còn chạm ở cả hai
-            khổ.
-          root: grammar
-          verdict: fixed
-        - shape: architecture
-          law: MermaidDiagram
-          says: Ở 390 sơ đồ mở ra bị cắt trái, phải và dưới, nhãn "2 POST /reserve" cụt.
-          root: grammar
-          verdict: kept
-          why: "Luật diagram.md: sơ đồ quá rộng cho điện thoại mở ở cỡ đọc được và kéo để xem tiếp; nút vừa
-            khung hiện cả sơ đồ."
+        architecture.1440: 72beecbdbe8ab6449f032c5e92b00eb84a46f5fba12eb7bde641c6697f373bc2
+        architecture.390: f8dcc939ff418a761c87fd1424919d13ff8880fcbb762102563724006d25cad2
+      findings: []
     - n: 2
-      at: 2026-12-23T04:59:01.105Z
+      at: 2026-12-24T12:24:32.476Z
       shots:
-        architecture.1440: 0488e3e077088c514e2952ce942ac05ae70f6fb5d099a24bc746541152a86386
-        architecture.390: 7317d0b5fcb988e5fc89154d7d367070e631d1aebe4953c22144438c3e6746f4
+        architecture.1440: 59f336af6d3f1d4a2b1fc070cd823ec2a74d64fd9e7ff2992b67fd41d418089c
+        architecture.390: c853774f947a56cd7c5085309f04e1eb83c2d27d7213dca8b13fc3359a59005c
       findings:
         - shape: architecture
-          law: MermaidDiagram
-          says: Sơ đồ có một hộp PostgreSQL thứ tư không ghi database hay bảng nào, do dữ liệu mẫu cho Stock
-            Service dùng thêm postgres.
+          law: content.md
+          says: Chú thích lặp lại chú giải; chú giải bản tiếng Việt còn chữ "Messages".
           root: page
           verdict: fixed
         - shape: architecture
-          law: CONTENT-1
-          says: Hàng Hạ tầng đóng ghi mã thô "postgres, redis, queue" trong khi sơ đồ gọi là PostgreSQL,
-            Redis, RabbitMQ, do mẫu thiếu icon.
+          law: PROJECT-GALLERY-12
+          says: "Bản tiếng Anh: một dịch vụ có hai tên trong sơ đồ và trong lời."
           root: page
-          verdict: fixed
-        - shape: architecture
-          law: MermaidDiagram
-          says: Ở 1440 mũi tên /charge và /refund chạy đè lên hộp RabbitMQ rồi bắt chéo nhau, khó biết nhãn
-            nào của đường nào.
-          root: grammar
-          verdict: fixed
-        - shape: architecture
-          law: MermaidDiagram
-          says: Ở 390 sơ đồ mở ra thu nhỏ cả hình, chữ trong hộp và nhãn mũi tên không đọc được.
-          root: grammar
           verdict: fixed
     - n: 3
-      at: 2026-12-23T09:57:23.966Z
+      at: 2026-12-24T20:30:35.770Z
       shots:
-        architecture.1440: b379e2b21873f8dd7a4f4c5c2c7886061c98bb91d9cbd3e8186d3fef4a496ff9
-        architecture.390: 925a8b14ae7ce3531c517105d96b7e1cba8a85142c34430d36c73fcf0e9ac282
+        architecture.1440: ac7209ba11af66d485d0ab65dc22697e13b4a8b2281279d1517f9814ee6cb5c7
+        architecture.390: c0dd42421eac829daca66da1599d34c1fccc5782db8550d028fdbb3ab5f732ee
+      findings: []
+    - n: 4
+      at: 2026-12-24T21:50:59.923Z
+      shots:
+        architecture.1440: 76f7263b8e6f2f70de5ad1e276416a084483a7fcf5e532f099a77d8d9f4bafcb
+        architecture.390: 1ae404b789918fa45e16649c3ffbb365d2024511dff96cde4d1e3e3ee5d13af1
       findings: []

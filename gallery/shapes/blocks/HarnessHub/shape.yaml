@@ -10,13 +10,13 @@ parts:
   tabs:
     title: Bốn tab Tổng quan, Build, Xài, Docs
   figures:
-    title: Bốn ô số liệu
+    title: Ba ô số liệu
   sections:
     title: Danh sách ba phần
   tool:
     title: Hàng chọn công cụ
   empty:
-    title: Biểu tượng và một dòng chưa có nội dung
+    title: Biểu tượng, câu chưa có nội dung, một dòng giải thích và nút Về trang Học
 shapes:
   progress:
     title: Có tiến độ
@@ -38,22 +38,58 @@ shapes:
     data: harness/harness-hub-no-part
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:37.767Z
+      at: 2026-12-24T12:20:44.213Z
       shots:
-        progress.1440: f067bbb89b2d47ff843da0fa3c18112790f358f4a123a5216738b0f9cbb5ad5b
-        progress.390: 039401f2e46c2abbb191bb2de3aea894a7408c5a40c7fdd8e582ba94ccbf6e91
-        no-part.1440: e48a3af0dac974c6d4f2017d5ec4338b821b12ab6f0a3af17fc950dfc3e901f4
-        no-part.390: 0b27fad4f655c27d10ad89fe97376d6d1177bef09998595632c9d517e44f801e
-      findings: []
+        progress.1440: 2dab219ef1697a3f0a14f83a39cc30be66afbad6374b266e139cc66aff93d735
+        progress.390: 4d25a6ba6c3528ca3c3159885363fe50695b8c7f6900b465225aea4eedfa13d0
+        no-part.1440: 48a179c4031e191bc37f0d7321f5e14efb4ea466f03d4d7a7dda6fc46e96345c
+        no-part.390: 99953d438150943b281fe9163a16596907039a7d0ffb8a2e4723f153e21f9213
+      findings:
+        - shape: no-part
+          law: contexts/ui/components/empty-state.md
+          says: Trang trống chỉ có tiêu đề, không có câu nói vì sao trống.
+          root: page
+          verdict: fixed
+        - shape: progress
+          law: RESPONSIVE-1
+          says: Số thứ tự đứng giữa hàng ở 1440 nhưng ngang tiêu đề ở 390.
+          root: grammar
+          verdict: open
+          why: Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau.
+        - shape: progress
+          law: content.md
+          says: 'Bản tiếng Anh: "In practice" nghĩa là trên thực tế; "Concepts practising" thì concept không
+            tự luyện.'
+          root: page
+          verdict: fixed
+        - shape: progress
+          law: content.md
+          says: 'Bản tiếng Anh: "to the bottom" không phải tiếng Anh; bẫy thử có hai tên.'
+          root: page
+          verdict: fixed
     - n: 2
-      at: 2026-12-23T09:57:38.730Z
+      at: 2026-12-24T20:26:31.662Z
       shots:
-        progress.1440: 48a64edf3cfce213f4c96b93cc7160cfdcb7a3e8255565e59aa53c7d89b24bbb
-        progress.390: e994f287ff555ab1fb04fab310412168c1640e62ae8fde783418246139767dd9
-        no-part.1440: 8b361e9726e01d19af0c8653132f4afa9c85a3722f86f35866426b9e70f92606
-        no-part.390: 67a5d13cbbb2a5b6331746e84b755527e7425b93c95d0239904dd3233a3d9ae6
+        progress.1440: 2dab219ef1697a3f0a14f83a39cc30be66afbad6374b266e139cc66aff93d735
+        progress.390: 4d25a6ba6c3528ca3c3159885363fe50695b8c7f6900b465225aea4eedfa13d0
+        no-part.1440: b7714c7f4808cccd78fb563fb312ad0532c1b8e77a5ef444175884f5c9534c15
+        no-part.390: b08a672e6801290514751e4f18990f9aaf067d4b04bfb391b6893a34eea3ee7b
+      findings:
+        - shape: progress
+          law: judge/taste/type
+          says: Cột sự kiện của hàng "Xài" xuống dòng ngay trước dấu chấm cuối, dòng thứ hai mở đầu bằng dấu
+            chấm.
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-24T21:51:13.135Z
+      shots:
+        progress.1440: a0d32447c455be6ddc64eafece4f92309e9b82a8d229e8defd98521a7c282452
+        progress.390: 4d25a6ba6c3528ca3c3159885363fe50695b8c7f6900b465225aea4eedfa13d0
+        no-part.1440: b7714c7f4808cccd78fb563fb312ad0532c1b8e77a5ef444175884f5c9534c15
+        no-part.390: b08a672e6801290514751e4f18990f9aaf067d4b04bfb391b6893a34eea3ee7b
       findings: []

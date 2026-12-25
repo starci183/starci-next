@@ -57,6 +57,8 @@ export type CourseLessonView = {
     readonly description: string
     readonly meta: string
     readonly next: CourseLessonViewNext | undefined
+    /** The submit page of a lesson that passed: what comes next is another lesson. */
+    readonly isDone: boolean
     readonly missing: CourseNoticeView | undefined
     readonly hintNotice: CourseNoticeView | undefined
     readonly intro: CourseIntroView
@@ -99,6 +101,7 @@ export type CourseLessonBlockLabels = {
     readonly pageTabs: ReadonlyArray<CourseLessonBlockLabelsPageTabsItem>
     readonly upgrade: string
     readonly dismiss: string
+    readonly nextLesson: string
     readonly intro: CourseIntroLabels
     readonly pattern: CoursePatternLabels
     readonly architecture: CourseArchitectureLabels
@@ -199,6 +202,7 @@ export const PLACEHOLDER_VIEW: CourseLessonView = {
         depsTitle: "",
         deps: [],
     },
+    isDone: false,
     production: undefined,
     audit: EMPTY_AUDIT,
     auditRail: undefined,

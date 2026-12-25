@@ -51,8 +51,8 @@ shapes:
     data: learn/app-sidebar-collapsed
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T22:39:55.736Z
@@ -70,5 +70,11 @@ review:
       at: 2026-12-23T09:59:45.242Z
       shots:
         rail.1440: 9ede857f4bc41adaaf7e68531b0450354d4a33026f2fcdec5342bc95a01e3419
+        collapsed.1440: 3ccdbb6d4ad8da9ca644249e26b2c562c884800f755101b1bf6304c735f7f604
+      findings: []
+    - n: 4
+      at: 2026-12-24T05:39:49.960Z
+      shots:
+        rail.1440: 173599571ca2fba608e5eecd201e219b7e992f8df1f78dc0c67983824b13a935
         collapsed.1440: 3ccdbb6d4ad8da9ca644249e26b2c562c884800f755101b1bf6304c735f7f604
       findings: []

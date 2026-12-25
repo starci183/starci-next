@@ -40,7 +40,7 @@ parts:
     shows: lệnh thêm thư mục starci/ để sao chép
     why: hỗ trợ, dùng khi thêm repo; dòng đóng nói chính lệnh
     place: accordion
-    answer: starci-relay init my-project
+    answer: starci-relay init
     actions:
       - Sao chép lệnh
   gioi-thieu:
@@ -85,31 +85,52 @@ considered:
     chosen: true
     why: một cột đo đọc; việc sai đứng đầu; lệnh chỉ dùng thỉnh thoảng nên gập lại
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T04:56:44.557Z
+      at: 2026-12-24T12:21:58.825Z
       shots:
-        projects.1440: e0ca1130b482525248036ace95f1d501d97377f0aa74f835667403e938333ed4
-        projects.390: 8e5b24951f84892015e3bd783119de59343ac8f2e989b99cf027dbe01bb8df3c
-        empty.1440: bee0f6540ead88ccea788cd22fb45ad312bdd756e803e22dd55d846432599dad
-        empty.390: 9a8ae7596c467750484f4c4a86ce6d09fd903cfbe6051d9b87295a543c1ff843
-        locked.1440: 40eaa2b4a7e03a419106700dd1e023cf739944efba96d8ea102e2bf5a77e1698
-        locked.390: aff01174ba1c78313d78f91c5543f76001714ad0d6dd7f223d73bcbecaa153c1
+        projects.1440: fb3380a55c59b2fc99588fcf8ec2605db80c7f737487d63fb83089417d8e1ad5
+        projects.390: 78b2a1ea90d0294ae5190dd7b4bfc82d2fcd8850eda54596d785adb60c77ed90
+        empty.1440: 6d93afdd5db0da0d312a2eb40901a8421793ec10bf3beb44f2607ec0d058e78b
+        empty.390: 81f298109ce5076f246c3430559f97e117057604d88011a16ec658aaee02e715
+        locked.1440: a14d1d7487a80022fb5d4206062382451d7d382ce0404c4da9e83f5196325a84
+        locked.390: a17b679cebc4af4e85f3eef797c3676c281beea19750ffbd46126db2315ed95d
       findings:
+        - shape: projects
+          law: content.md
+          says: Cuối hàng là một cái tên trơ, không nói đó là milestone đang làm.
+          root: page
+          verdict: fixed
+        - shape: projects
+          law: content.md
+          says: 'Bản tiếng Anh: "In practice" nghĩa là trên thực tế; "Concepts practising" thì concept không
+            tự luyện.'
+          root: page
+          verdict: fixed
         - shape: locked
-          law: contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason
-          says: Ba bước chỉ để đọc đứng trong ba thẻ trắng riêng; nay là các dòng đánh số trần trên nền.
+          law: content.md
+          says: 'Bản tiếng Anh: "Premium opens" đọc như Premium tự mở.'
           root: page
           verdict: fixed
     - n: 2
-      at: 2026-12-23T09:57:47.725Z
+      at: 2026-12-24T20:29:56.768Z
       shots:
-        projects.1440: e2973a6c7b8b735293c3144d5b8afa62cf65f94cc312252be3237df49a5d2ade
-        projects.390: 9b71b2a6192511246eb449511255601504bae7d0a576017f0ffc2993d9b66979
-        empty.1440: 6e88e5ff46c0a1ecbafeb1b12532f43eda5841c6dced04f129889eeb51cf9bb5
-        empty.390: c53ee9c213d00661741923e5ef699890c20b5ac71fbd44cdaff41eec49cc82e1
-        locked.1440: fdfeaa6c8f1241d4151604c09270b7c05d3a6c272eb4b8a4175fe3264a39f24b
-        locked.390: eff644d0d80d1e1a210f5d84d386c057e023b0040c3ce008b92ab53810639e51
+        projects.1440: 41a877b1592e019d1ec9800098da1d236cffe8716bf240da26130e8c8ca29d97
+        projects.390: 81ba51e26362cd0d8026c2ae6569badff0c36d408b7d3a60c3fd675d5ce1555b
+        empty.1440: 6d93afdd5db0da0d312a2eb40901a8421793ec10bf3beb44f2607ec0d058e78b
+        empty.390: 81f298109ce5076f246c3430559f97e117057604d88011a16ec658aaee02e715
+        locked.1440: a14d1d7487a80022fb5d4206062382451d7d382ce0404c4da9e83f5196325a84
+        locked.390: a17b679cebc4af4e85f3eef797c3676c281beea19750ffbd46126db2315ed95d
+      findings: []
+    - n: 3
+      at: 2026-12-24T21:52:15.514Z
+      shots:
+        projects.1440: f2321746fe5ad0504a037223f361dae4b084ce8adccce127589680c578b965bc
+        projects.390: beddf669a706e6f830e4536dd240184a155537cc59e483564e7c14ffd110809a
+        empty.1440: 6d93afdd5db0da0d312a2eb40901a8421793ec10bf3beb44f2607ec0d058e78b
+        empty.390: 81f298109ce5076f246c3430559f97e117057604d88011a16ec658aaee02e715
+        locked.1440: 2afff3e1a107f90ff8d6c341b4056983d84245effef2b6d1ecff3d43a4d1ff7e
+        locked.390: cadd8920200d2aba25906088283598e9169151c30eefd78571592544e79b421d
       findings: []

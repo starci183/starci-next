@@ -583,6 +583,7 @@
                     "new": "Chưa bắt đầu",
                     "done": "Đã xong"
                 },
+                "emptyText": "Bài đầu tiên sẽ hiện ở đây khi được đăng. Trong lúc chờ, bạn học các khái niệm ở Essentials.",
                 "emptyAction": "Đi tới Essentials",
                 "gradingSummary": "Có test ẩn",
                 "readinessSummary": "Tính theo bài Accepted",
@@ -981,7 +982,7 @@
                 "ciRun": "Lần chạy gần nhất · commit {commit}",
                 "ciPassed": "Đạt",
                 "ciFailed": "Chưa đạt",
-                "probeText": "Ứng dụng HTTP chạy được bằng Docker. StarCi gọi địa chỉ công khai của bạn với health và các probe chung cho từng concept.",
+                "probeText": "Dành cho ứng dụng HTTP chạy được bằng Docker. StarCi xem ứng dụng có đang chạy không, rồi thử từng concept.",
                 "deployedLabel": "Địa chỉ công khai",
                 "saveDeployed": "Lưu địa chỉ",
                 "runProbes": "Chạy kiểm tra",
@@ -1065,7 +1066,7 @@
                 "brokenTitle": "Có bằng chứng chưa đạt",
                 "brokenCi": "Lần chạy CI ở commit {commit} chưa đạt",
                 "brokenCost": "Concept chưa đạt thì chưa tính là Đã chứng minh",
-                "brokenProbe": "Kiểm tra từ server: {reason}",
+                "brokenProbe": "Kiểm tra từ server chưa đạt. {reason}",
                 "probesNone": "Chưa chạy kiểm tra lần nào",
                 "probesSummary": "{passed}/{count} probe đạt",
                 "expSummary": "{proved} đã chứng minh · {practising} đang luyện",
@@ -1094,7 +1095,7 @@
                 "deviceOnline": "Đang kết nối",
                 "deviceManage": "Quản lý máy",
                 "deviceNone": "Chưa kết nối máy nào",
-                "deviceSeen": "{name}, thấy lần cuối {when}",
+                "deviceSeen": "{name}, thấy lần cuối {when}. Chạy starci-relay listen trên máy đó để gửi kết quả mới",
                 "repoMenu": "Thao tác khác với repo"
             },
             "milestone": {
@@ -1568,7 +1569,7 @@
                 },
                 "harness": {
                     "title": "Harness",
-                    "text": "Hoàn thành một bản dựng và kiểm tra"
+                    "text": "Hoàn thành một build và phần kiểm tra của nó"
                 },
                 "practice": {
                     "title": "Luyện code",
@@ -1586,7 +1587,7 @@
                 "failed": "Chưa nhận được kinh nghiệm này."
             },
             "claimText": "{accepted} bài Accepted, chưa nhận kinh nghiệm",
-            "noteVerified": "{role, select, TEACHER {Thầy} other {Người duyệt thầy chỉ định}} ký {date}",
+            "noteVerified": "{role, select, TEACHER {Thầy} other {Người duyệt do thầy chỉ định}} ký {date}",
             "noteSent": "Gửi {date} · hạn trả lời {due}",
             "noteGraded": "Chấm {date}",
             "noteReturned": "Trả {date}",
@@ -1904,13 +1905,13 @@
                 },
                 "parts": {
                     "build": {
-                        "topics": "AI agent · MCP server · Chatbot CSKH"
+                        "topics": "AI agent · MCP server · Chatbot CSKH"
                     },
                     "use": {
-                        "topics": "Claude Code · Codex · harness doctor · bẫy thử"
+                        "topics": "Claude Code · Codex · harness doctor · bẫy thử"
                     },
                     "docs": {
-                        "topics": "Bản chất LLM · Vòng lặp agent · Context · Thiết kế harness",
+                        "topics": "Bản chất LLM · Vòng lặp agent · Context · Thiết kế harness",
                         "progress": "{count} bài"
                     }
                 },
@@ -2122,15 +2123,15 @@
             },
             "cv": {
                 "title": "CV đã xác minh",
-                "signed": "{role, select, TEACHER {Thầy} other {Người duyệt thầy chỉ định}} ký {date}",
-                "empty": "Hoàn thành một bài Essentials, bản dựng Harness, dự án hoặc nhóm bài Luyện code để có dòng đầu tiên. Dòng CV chỉ có khi thầy ký.",
+                "signed": "{role, select, TEACHER {Thầy} other {Người duyệt do thầy chỉ định}} ký {date}",
+                "empty": "Hoàn thành một bài Essentials, build Harness, dự án hoặc nhóm bài Luyện code để có dòng đầu tiên. Dòng CV chỉ có khi thầy ký.",
                 "part": {
                     "essentials": "Essentials",
                     "harness": "Harness",
                     "practice": "Luyện code"
                 },
                 "partProjects": "Dự án",
-                "emptyWays": "Hoàn thành một bài Essentials, một bản dựng Harness, một dự án hoặc một nhóm bài Luyện code để có dòng đầu tiên. Dòng CV chỉ có khi đã được ký.",
+                "emptyWays": "Hoàn thành một bài Essentials, một build Harness, một dự án hoặc một nhóm bài Luyện code để có dòng đầu tiên. Dòng CV chỉ có khi đã được ký.",
                 "lineShown": "Hiện trên CV công khai",
                 "lineShownHint": "Tắt thì CV công khai không có dòng này.",
                 "lineSaving": "Đang lưu…",
@@ -2220,7 +2221,7 @@
             },
             "figures": {
                 "label": "Tiến độ của bạn",
-                "proved": "Khái niệm đã chứng minh",
+                "proved": "Concept đã chứng minh",
                 "accepted": "Bài Accepted",
                 "streak": "Chuỗi ngày",
                 "verified": "Kinh nghiệm xác minh",
@@ -2374,8 +2375,8 @@
                 "other": "Bằng chứng StarCi"
             },
             "signedTeacher": "Thầy ký {date}",
-            "signedReviewer": "Người duyệt thầy chỉ định ký {date}",
-            "signedStepText": "Thầy, hoặc người duyệt thầy chỉ định, đọc bằng chứng và ký từng dòng. Chỉ dòng đã ký mới hiện trên CV.",
+            "signedReviewer": "Người duyệt do thầy chỉ định ký {date}",
+            "signedStepText": "Thầy, hoặc người duyệt do thầy chỉ định, đọc bằng chứng và ký từng dòng. Chỉ dòng đã ký mới hiện trên CV.",
             "linesNote": "Chỉ hiện các dòng đã ký, mới ký trước.",
             "cvLoadFailedTitle": "Không tải được CV này",
             "cvLoadFailedText": "Máy chủ chưa trả lời. Thử lại sau vài giây.",
@@ -2443,6 +2444,7 @@
                 "codeNote": "Mã dùng một lần, hết hạn sau 10 phút.",
                 "newCode": "Lấy mã mới",
                 "connected": "Đã kết nối",
+                "connectedTo": "Đã kết nối {machine}",
                 "notConnected": "Đã kết nối, relay chưa chạy",
                 "waiting": "Đang chờ máy của bạn kết nối…",
                 "dirStep": "Chọn thư mục đặt code",
@@ -2677,7 +2679,8 @@
             "next": {
                 "intro": "Bắt đầu cài đặt",
                 "architecture": "Sang ca bình thường",
-                "happy": "Sang ca sự cố"
+                "happy": "Sang ca sự cố",
+                "lesson": "Chọn bài tiếp theo"
             },
             "intro": {
                 "entry": "Frontend",
@@ -2713,6 +2716,7 @@
                 "situationTitle": "Tình huống",
                 "checkTitle": "Kiểm tra",
                 "stuckTitle": "Kẹt quá? Xem lời giải",
+                "solutionFileTitle": "Lấy file lời giải về máy",
                 "invariantsTitle": "Điều kiện",
                 "noInvariants": "Ca này chỉ cần chạy được.",
                 "chaosTitle": "Sự cố giả lập",
@@ -2929,6 +2933,7 @@
             "pageHeading": "Essentials",
             "pageSub": "Học từng khái niệm bằng một bài lab chạy trên máy bạn: các ca bình thường phải qua, các ca sự cố bạn sửa code tới khi qua.",
             "empty": "Chưa có khoá nào",
+            "emptyText": "Khoá đầu tiên sẽ hiện ở đây khi được đăng. Trong lúc chờ, trang Học cho bạn biết hôm nay làm gì.",
             "lessonsEmpty": "Chưa có bài nào",
             "listLabel": "Các bài Essentials",
             "soon": "Sắp có",

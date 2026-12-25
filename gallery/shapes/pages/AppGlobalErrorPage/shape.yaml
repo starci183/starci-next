@@ -22,41 +22,12 @@ shapes:
     data: app/app-global-error-page-dead
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:03:03.691Z
+      at: 2026-12-24T20:28:29.773Z
       shots:
-        dead.1440: b60d67783b7ddeb448614797d5c322c5fb59b07c385124f4c641a007650b8b56
-        dead.390: 8c0a4fe78e5ac932f5f362d4618ed3b913b0c6d72c35634df097afd9a4229b5d
+        dead.1440: 0bb3e1c8a6713ad83389fb6291500804b9d57fd3b1d617b222fb514249b5d438
+        dead.390: 6171dbaa9e23715b99fdd7d18c8b85388b2ac53f9b2da840e371ce8b4af777d0
       findings: []
-    - n: 2
-      at: 2026-12-22T18:34:23.947Z
-      shots:
-        dead.1440: b60d67783b7ddeb448614797d5c322c5fb59b07c385124f4c641a007650b8b56
-        dead.390: 8c0a4fe78e5ac932f5f362d4618ed3b913b0c6d72c35634df097afd9a4229b5d
-      findings: []
-    - n: 3
-      at: 2026-12-22T19:02:26.901Z
-      shots:
-        dead.1440: b60d67783b7ddeb448614797d5c322c5fb59b07c385124f4c641a007650b8b56
-        dead.390: 8c0a4fe78e5ac932f5f362d4618ed3b913b0c6d72c35634df097afd9a4229b5d
-      findings:
-        - shape: dead
-          law: contexts/ui/components/illustration.md
-          says: Hình minh hoạ có nền trắng ngà đục nên hiện một ô vuông mờ trên nền trang; hình phải có nền
-            trong suốt.
-          root: page
-          verdict: open
-    - n: 4
-      at: 2026-12-23T09:59:36.921Z
-      shots:
-        dead.1440: 5cff2a877bed8936a288922126504c6d61832b8070c2681c5911ff334451c3e8
-        dead.390: f7e826e7e7829b6c661545629f53806e494194166d07c8adeecb1e4015a23759
-      findings:
-        - shape: dead
-          law: "contexts/ui/components/illustration.md"
-          says: "Hình minh hoạ có nền trắng ngà đục nên hiện một ô vuông mờ trên nền trang; hình phải có nền trong suốt."
-          root: page
-          verdict: fixed

@@ -48,7 +48,7 @@
         "home": "Return home"
       },
       "global": {
-        "title": "The application could not continue",
+        "title": "A serious error occurred",
         "retry": "Try again",
         "description": "The application could not continue. Try again, or go back to the home page.",
         "home": "Return home"

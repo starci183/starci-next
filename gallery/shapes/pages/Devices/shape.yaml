@@ -6,14 +6,14 @@ source: fe/apps/app/src/app/[locale]/(pages)/(app)/devices/page.tsx
 at: /devices
 parts:
   header:
-    title: Tên trang, số máy và gói
+    title: Đường dẫn, tên trang, số máy và gói
     why: Số máy trên giới hạn máy chủ cho phép, và gói
     place: frame
     actions:
       - Kết nối máy
   body:
     title: Máy đã nối
-    why: "Việc hay làm: xem máy nào đang nối và thu hồi"
+    why: "Việc hay làm: xem máy nào đang nối; thu hồi nằm trong menu của hàng vì ít dùng"
     place: open
     actions:
       - Thu hồi
@@ -31,10 +31,10 @@ parts:
     actions:
       - Sao chép lệnh
   install:
-    title: Cài StarCi Relay
-    why: Làm một lần cho cả máy
+    title: Quản lý StarCi Relay trên máy
+    why: Chỉ cần khi muốn tự chạy, cập nhật hay gỡ
     place: accordion
-    answer: 6 bước, cần Node.js 22 trở lên
+    answer: Tự chạy khi đăng nhập, cập nhật, gỡ
     actions:
       - Sao chép lệnh
   install-errors:
@@ -73,39 +73,54 @@ considered:
       lại"
     chosen: true
     why: Màn đầu nói máy nào đang nối; sáu bước cài và lỗi hay gặp không chiếm chỗ nữa
+  - option: Coi máy đang kết nối mà thấy 2 ngày trước là lỗi của trang.
+    chosen: false
+    why: Mẫu ghi ngày cố định, công cụ chụp lấy giờ thật nên khoảng cách lớn dần.
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:15.830Z
+      at: 2026-12-24T10:57:49.658Z
       shots:
-        devices.1440: 1b6d3acc414dc8de6390655b6fb58e5859ab25fbcd4d5bf708008fb6458d5e8f
-        devices.390: 6aa1b48f29bf88baca6bd785d6eaf2c1bf325e871b84d11cfff0662a706fe3e3
+        devices.1440: f1f81315571bfcbeffcbba61bdc60f06f11e148c96f6348ee68ee741021ad230
+        devices.390: 767717da10d27508cfbf81afabc1bf01b200f769bc1a4a93593c2647266ebecd
       findings:
         - shape: devices
-          law: contexts/ui/content.md
-          says: Máy ghi đang kết nối mà thấy 2 ngày trước.
-          root: page
-          verdict: kept
-          why: Mẫu ghi ngày cố định, công cụ chụp lấy giờ thật nên khoảng cách lớn dần; không phải lỗi của
-            trang.
-    - n: 2
-      at: 2026-12-23T04:57:30.125Z
-      shots:
-        devices.1440: b5a8936bfc67bee0649eadfb883651142781bf839c3d48164a329cbdb47603eb
-        devices.390: 6aa1b48f29bf88baca6bd785d6eaf2c1bf325e871b84d11cfff0662a706fe3e3
-      findings:
-        - shape: devices
-          law: contexts/ui/composition.md
-          says: Tiêu đề "Máy đã nối" đứng ngay dưới tab đang chọn cũng ghi "Máy đã nối", một tên nói hai lần ở
-            cả 1440 và 390.
+          law: contexts/ui/components/page-header.md
+          says: Trang không có đường dẫn dù thực đơn sáng Hồ sơ; các trang cạnh nó có "Hồ sơ / ...".
           root: page
           verdict: fixed
-          why: Danh sách bỏ tiêu đề hiện ra, giữ tên cho trình đọc màn hình; tab nói tên phần.
-    - n: 3
-      at: 2026-12-23T09:57:36.260Z
+        - shape: devices
+          law: contexts/ui/components/page-header.md
+          says: Câu nói vì sao nút Kết nối máy mờ nằm ở dòng meta 12, chiếm chỗ số máy và gói.
+          root: page
+          verdict: fixed
+        - shape: devices
+          law: HIERARCHY-6
+          says: Hai nút đỏ "Thu hồi" đứng dọc danh sách, cạnh một nút chính đang mờ.
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-24T12:23:03.040Z
       shots:
-        devices.1440: c8a6a3e5ca38b3c4e871742bc82dbdf1afd58c7db344be7b02ead00bdfae8088
-        devices.390: 53feecac023a6fd166765f719bcf11bff712a0828ad00fc28c78c70410a7caf3
+        devices.1440: e69c450b25d761564691a3bfb94c0f548772e529f71887fdeb69debf4e37b129
+        devices.390: 45384acdf16a9742d13e98568466edadfdd7dbcdb10f65aab3f0c71280f793de
+      findings:
+        - shape: devices
+          law: contexts/ui/components/page-header.md
+          says: Dòng số liệu chứa cả một câu và lặp lại câu ngay trên nó.
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-24T20:28:52.911Z
+      shots:
+        devices.1440: 5aadbe3fe15041e40ac072dc352ea7ef313b00b826c72957d7d662ec741d82ba
+        devices.390: c802cb1f8a38214974b23d9df1396089ce7ea106ef6e9896946e3c07717268ae
+      findings: []
+    - n: 4
+      at: 2026-12-24T21:51:56.827Z
+      shots:
+        devices.1440: 524aef30ec63df5b5748e9a2b5854536e3e84259cdcc3f34a1334770db22c0d3
+        devices.390: 0e10daa4112d6303ad236d65adc58ad59f7bbffea47f89d71e70e7e10a7c8181
       findings: []

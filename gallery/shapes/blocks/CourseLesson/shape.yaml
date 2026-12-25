@@ -17,7 +17,7 @@ parts:
     title: "cột tiến độ lab: số ca, thanh tiến độ, ba ca đầu và trạng thái, số ca còn lại, ghi chú;
       không nút"
   bare-header:
-    title: đường dẫn Essentials, tiêu đề Essentials
+    title: tiêu đề Essentials, không có đường dẫn
   forbidden:
     title: "một thông báo cỡ trang: không được xem, nút Đăng nhập nằm trong thông báo"
 shapes:
@@ -41,32 +41,80 @@ shapes:
       - "đã đăng nhập nhưng chưa Premium: nút Xem Premium"
     at: /essentials/c1/l1
     data: essentials/course-lesson-locked-out
-considered: []
+considered:
+  - option: "Kéo cột đọc của trang giới thiệu sang trái cho thẳng với tiêu đề ở 1440."
+    chosen: false
+    why: "Cột đọc đứng giữa ở bề rộng đọc (measure reading của Grammar), còn tiêu đề và thanh tab chạy theo cả trang vì các tab khác dùng hết bề ngang."
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:26.540Z
+      at: 2026-12-24T10:59:54.451Z
       shots:
-        intro.1440: b591d3b8629f8940badcf4e5bd06b7b4702d2129c68f6a962910b009f8b53c35
-        intro.390: b2a46683a4fb4912323255376326ad0acab44b4c3fb7c3f9b0b8db4b34fbd2e8
-        locked-out.1440: 1e73e8b8a2d6c1802b9e10600fde66c68e13988671abd07dd4d2f44962b47f19
-        locked-out.390: a884874dd5f4cfd915846a90c11d359959328b25be89787357a846d002f2d9f1
-      findings: []
+        intro.1440: 055c3481bad04434f0aba6b5f944d6dd8d2ab7f3f21db390301184c98ffb3bc7
+        intro.390: 910c8462cb828c4514f06fa66c4ecbe950ed102a2c5273c38a723cfa822a33a8
+        locked-out.1440: caf0e223bea245414fe0d0f62a79c82e4a69515e3b1c27122702569977d2b383
+        locked-out.390: 03012cdc8fa08b96331d7c6de1fa993dcbbf5b36a2c28ccd840011bab7be00bb
+      findings:
+        - shape: intro
+          law: content.md
+          says: 'Mục tiêu "Trả hàng về kho khi trừ tiền hỏng" trái với bài: bài trừ tiền trước, giữ hàng sau,
+            nên bước hoàn lại là hoàn tiền (mẫu).'
+          root: page
+          verdict: fixed
     - n: 2
-      at: 2026-12-23T04:58:34.949Z
+      at: 2026-12-24T12:24:40.756Z
       shots:
-        intro.1440: acd001b06345d08e103e194d6aa0d916c775e916b28ffa42d37c8097e622007c
-        intro.390: 4949cc711afd854f42df325b1015d7f9d67d040e567782329c80233673ebb167
-        locked-out.1440: 1e73e8b8a2d6c1802b9e10600fde66c68e13988671abd07dd4d2f44962b47f19
-        locked-out.390: a884874dd5f4cfd915846a90c11d359959328b25be89787357a846d002f2d9f1
-      findings: []
+        intro.1440: e1c2419ca68dc1c93919ad7afc5b2dd70ca1f2f9f86e75125a8036414bad1fbf
+        intro.390: 6ee6efe48f01b3350f4e5b5fc2fe4057ad00a48227dbeb86c023b758daad6337
+        locked-out.1440: caf0e223bea245414fe0d0f62a79c82e4a69515e3b1c27122702569977d2b383
+        locked-out.390: 03012cdc8fa08b96331d7c6de1fa993dcbbf5b36a2c28ccd840011bab7be00bb
+      findings:
+        - shape: intro
+          law: PROJECT-GALLERY-12
+          says: 'Bản tiếng Anh: sau "you can" là động từ quá khứ.'
+          root: page
+          verdict: fixed
+        - shape: intro
+          law: RESPONSIVE-1
+          says: "Bản tiếng Anh ở 390: trạng thái của ca thứ ba rơi xuống dưới tên ca."
+          root: page
+          verdict: fixed
+        - shape: intro
+          law: ACCENT-5
+          says: '"Chưa chạy" và "Đã khoá" cùng một dấu.'
+          root: page
+          verdict: fixed
+        - shape: locked-out
+          law: contexts/ui/components/button.md
+          says: Nút mở trang khác không có mũi tên cuối.
+          root: page
+          verdict: fixed
+        - shape: locked-out
+          law: PROJECT-GALLERY-12
+          says: Chữ của phần trong hồ sơ tả thứ ảnh không có.
+          root: page
+          verdict: fixed
     - n: 3
-      at: 2026-12-23T09:57:30.852Z
+      at: 2026-12-24T20:30:40.204Z
       shots:
-        intro.1440: 06d1e3794cd31f798a9fa24ac2b1037fb59d97fab8a9283b16eb13590f234884
-        intro.390: 2805b097e096dabfcd5eba4673132891af5c655dde320c17f983d66fe0fb1f3c
-        locked-out.1440: f7008ce6c4da69d55ccf687a1f681a8082ee3aac60941c8e6321c5cd9a037d26
-        locked-out.390: 5e54b3f6934cf96414304eee51228b9e232e09b7de3f9d72894f8c3b61d9ad0b
+        intro.1440: e09540c5f59a6d0331bd676226c0e93dbd7c313b523098a02117ca92e1ecc2e3
+        intro.390: cf557958b1ad05bebc0a5f6d52150fe5e0bd183cc4f864e5a2393db36184a04e
+        locked-out.1440: caf0e223bea245414fe0d0f62a79c82e4a69515e3b1c27122702569977d2b383
+        locked-out.390: 03012cdc8fa08b96331d7c6de1fa993dcbbf5b36a2c28ccd840011bab7be00bb
       findings: []
+    - n: 4
+      at: 2026-12-24T21:51:04.685Z
+      shots:
+        intro.1440: dfe3c75e04a4567fd2f84e228e0772b8e0b3cfd9f6f5568236edad688abadcbd
+        intro.390: 9c5a95c35dd1776d584b6c607900d2dc533361d772b708d7fa38b3dddbd6b208
+        locked-out.1440: caf0e223bea245414fe0d0f62a79c82e4a69515e3b1c27122702569977d2b383
+        locked-out.390: 03012cdc8fa08b96331d7c6de1fa993dcbbf5b36a2c28ccd840011bab7be00bb
+      findings:
+        - shape: intro
+          law: contexts/ui/presentation.md
+          says: 'Ở 1440 cột đọc lùi vào khoảng 80 px so với tiêu đề và thanh tab.'
+          root: page
+          verdict: kept
+          why: 'Cột đọc đứng giữa ở bề rộng đọc của Grammar; tiêu đề và tab chạy theo cả trang vì các tab khác dùng hết bề ngang.'

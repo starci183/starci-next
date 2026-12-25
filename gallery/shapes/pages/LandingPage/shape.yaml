@@ -59,8 +59,8 @@ considered:
     chosen: true
     why: Trang chỉ có chữ và ba hàng nên tên khu vực và mũi tên nằm trong một lần liếc.
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:25.558Z
@@ -79,4 +79,10 @@ review:
       shots:
         front.1440: ba2e5ddd99e85789b42f47f650052b38cdef167ee40ae7a34f3b27b0cd4a8a4e
         front.390: 49d74f218f81bf290e094ce09fb4906c5a0c85fe25d524b6839847f2692ed2db
+      findings: []
+    - n: 4
+      at: 2026-12-24T21:52:02.995Z
+      shots:
+        front.1440: 669741da4f320c9f3ae4ad727d5296bf2c03ff50ae4d14866ce290de774ac7ae
+        front.390: 724a1bfc948025c6b1fd00bf79c3d17f3babec20614ff1aecf84eec89df476e7
       findings: []
