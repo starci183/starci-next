@@ -1,0 +1,160 @@
+{{- $backup := .Values.backup }}
+{{- if and $backup.enabled (not .Values.dataOnly) }}
+{{- if not (and $backup.repository $backup.user $backup.recipients) }}
+{{- fail "backup needs repository, user and recipients: a dump that stays on the VM is no backup" }}
+{{- end }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ .Release.Name }}-backup
+  labels:
+    app.kubernetes.io/name: backup
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  schedule: {{ $backup.schedule | quote }}
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 21600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec: {{- include "backup.job" (dict "root" . "nightly" true) | nindent 6 }}
+---
+# Before the migrations of each deploy (they start at weight -10). If the copy is not in the registry, the deploy stops here and nothing has changed yet.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-backup-before
+  labels: {app.kubernetes.io/instance: {{ .Release.Name }}}
+  annotations:
+    helm.sh/hook: pre-upgrade
+    helm.sh/hook-weight: "-20"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec: {{- include "backup.job" (dict "root" . "nightly" false) | nindent 2 }}
+{{- end }}
+{{/* One copy: every database and the role names without passwords, nightly also the uploaded files, sealed for the unit's recipients and pushed to the
+registry. Nothing stays on the VM, and neither the VM nor the robot can open or remove a copy. */}}
+{{- define "backup.job" }}
+{{- $root := .root }}
+{{- $backup := $root.Values.backup }}
+{{- $storage := $root.Values.services.storage }}
+{{- $closed := "{allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}" }}
+backoffLimit: {{ ternary 1 0 .nightly }}
+activeDeadlineSeconds: {{ ternary 3600 480 .nightly }}
+template:
+  spec:
+    automountServiceAccountToken: false
+    imagePullSecrets: [{name: registry-deploy}]
+    restartPolicy: Never
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 70
+      runAsGroup: 70
+      fsGroup: 70
+      seccompProfile: {type: RuntimeDefault}
+    initContainers:
+      - name: dump
+        image: {{ include "app.ref" (list $root "db") | quote }}
+        command: ["/bin/sh", "-euc"]
+        args:
+          - |
+            umask 077
+            export PGHOST=db PGUSER=postgres PGPASSWORD="$(cat /run/app/db-admin/POSTGRES_PASSWORD)"
+            out=/work/copy
+            mkdir "$out"
+            databases=$(psql -d postgres -Atc "select datname from pg_database where not datistemplate and datname <> 'postgres' order by 1")
+            tables=0
+            for name in $databases; do
+              count=$(psql -d "$name" -Atc "select count(*) from pg_tables where schemaname not in ('pg_catalog', 'information_schema')")
+              tables=$((tables + count))
+            done
+            if [ "$tables" -eq 0 ]; then
+              {{- if .nightly }}
+              echo 'the databases hold no table: there is nothing to back up, and that is wrong at night' >&2
+              exit 1
+              {{- else }}
+              echo 'the databases hold no table yet: nothing to back up before the first migrations'
+              rmdir "$out"
+              exit 0
+              {{- end }}
+            fi
+            pg_dumpall --roles-only --no-role-passwords > "$out/roles.sql"
+            for name in $databases; do
+              pg_dump -d "$name" --format=custom --file="$out/$name.dump"
+              pg_restore --list "$out/$name.dump" > /dev/null
+              echo "$name: $(du -k "$out/$name.dump" | cut -f1) KiB"
+            done
+        securityContext: {{ $closed }}
+        resources:
+          requests: {cpu: 50m, memory: 64Mi}
+          limits: {cpu: "1", memory: 512Mi}
+        volumeMounts:
+          - {name: work, mountPath: /work}
+          - {name: db-admin, mountPath: /run/app/db-admin, readOnly: true}
+      {{- if .nightly }}
+      # What people uploaded. The statics are left out: the static-assets image holds them.
+      - name: files
+        image: {{ include "app.ref" (list $root "static-assets") | quote }}
+        command: ["/bin/sh", "-euc"]
+        args:
+          - |
+            umask 077
+            export MC_CONFIG_DIR=/work/.mc
+            mc alias set store http://storage:{{ $storage.port }} "$(cat /run/app/storage/STORAGE_ACCESS_KEY_ID)" "$(cat /run/app/storage/STORAGE_SECRET_ACCESS_KEY)" > /dev/null
+            mkdir /work/copy/files
+            mc mirror --quiet --exclude "{{ $storage.env.STATICS_PREFIX }}/*" "store/{{ $storage.env.STATICS_BUCKET }}" /work/copy/files > /dev/null
+            echo "files: $(find /work/copy/files -type f | wc -l)"
+        securityContext: {{ $closed }}
+        resources:
+          requests: {cpu: 25m, memory: 32Mi}
+          limits: {cpu: "1", memory: 256Mi}
+        volumeMounts:
+          - {name: work, mountPath: /work}
+          - {name: storage, mountPath: /run/app/storage, readOnly: true}
+      {{- end }}
+    containers:
+      - name: copy
+        image: {{ include "app.ref" (list $root "dump-copy") | quote }}
+        command: ["/bin/sh", "-euc"]
+        args:
+          - |
+            set -o pipefail
+            umask 077
+            cd /work
+            if [ ! -d copy ]; then
+              echo 'nothing to send'
+              exit 0
+            fi
+            (cd copy && find . -type f ! -name SHA256SUMS -exec sha256sum {} + > SHA256SUMS)
+            at=$(date -u +%Y%m%dT%H%M%SZ)
+            mv copy "$at"
+            tar -cf - "$at" | age{{ range $backup.recipients }} -r {{ . }}{{ end }} -o "$at.tar.age"
+            test "$(head -c 21 "$at.tar.age")" = "age-encryption.org/v1"
+            if ! oras push "{{ $backup.repository }}:$at" "$at.tar.age:application/age" \
+              --artifact-type application/vnd.starci.db-backup --username {{ $backup.user }} --password-stdin \
+              < /run/app/registry-backup/REGISTRY_BACKUP_PASSWORD > push.log 2>&1; then
+              echo "the copy $at did not reach the registry:" >&2
+              tail -n 3 push.log >&2
+              exit 1
+            fi
+            echo "copied $at: $(($(stat -c %s "$at.tar.age") / 1024)) KiB sealed"
+        env:
+          - {name: HOME, value: /work}
+        securityContext: {{ $closed }}
+        resources:
+          requests: {cpu: 50m, memory: 64Mi}
+          limits: {cpu: "1", memory: 256Mi}
+        volumeMounts:
+          - {name: work, mountPath: /work}
+          - {name: registry-backup, mountPath: /run/app/registry-backup, readOnly: true}
+    volumes:
+      - name: work
+        emptyDir: {sizeLimit: {{ $backup.space }}}
+      - name: db-admin
+        secret: {secretName: db-admin, defaultMode: 0440, items: [{key: POSTGRES_PASSWORD, path: POSTGRES_PASSWORD}]}
+      {{- if .nightly }}
+      - name: storage
+        secret: {secretName: storage, defaultMode: 0440, items: [{key: STORAGE_ACCESS_KEY_ID, path: STORAGE_ACCESS_KEY_ID}, {key: STORAGE_SECRET_ACCESS_KEY, path: STORAGE_SECRET_ACCESS_KEY}]}
+      {{- end }}
+      - name: registry-backup
+        secret: {secretName: registry-backup, defaultMode: 0440, items: [{key: REGISTRY_BACKUP_PASSWORD, path: REGISTRY_BACKUP_PASSWORD}]}
+{{- end }}

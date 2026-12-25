@@ -1,6 +1,11 @@
 # next-prod configuration
 
-The service and job keys below are namespace-local Kubernetes Secrets. Provision them before the chart upgrade. No credential is embedded in the values file.
+The service and job keys below are namespace-local Kubernetes Secrets. No credential is embedded in the values file. They come from two places:
+
+- The deploy makes the ones declared under `deploy.k3s.secrets` in [application-stacks.yaml](../../../../application-stacks.yaml) from the sealed files.
+- [`grant.sh`](../../../../../charts/starci-next/ci/deploy-access/grant.sh) makes `db-admin`, `db-app`, `db-migrate` and `db-bootstrap` once, on the machine, with random passwords. They are in no file and nobody has seen them. Never seal a copy: a deploy would put it back after a `rotate-login`. A new machine gets new ones, before the database is restored there.
+
+What each one holds:
 
 - db-app holds IDENTITY_DB_URL, COMMERCE_DB_URL, CORE_DB_URL, CAREER_DB_URL, as identity_app, commerce_app, app_be and career_app
 - auth holds AUTH_JWT_PRIVATE_KEY
@@ -16,6 +21,7 @@ The service and job keys below are namespace-local Kubernetes Secrets. Provision
 - db-migrate holds IDENTITY_DB_URL, COMMERCE_DB_URL, CORE_DB_URL, CAREER_DB_URL, as identity_migrator, commerce_migrator, core_migrator and career_migrator
 - db-bootstrap holds DATABASE_URL (postgres on the same database as db-migrate), CORE_DB_APP_PASSWORD (matches db-app), CORE_DB_READONLY_PASSWORD, IDENTITY_DB_APP_PASSWORD, IDENTITY_DB_READONLY_PASSWORD, COMMERCE_DB_APP_PASSWORD, COMMERCE_DB_READONLY_PASSWORD, CAREER_DB_APP_PASSWORD, and CAREER_DB_READONLY_PASSWORD. Only the bootstrap and grants hooks receive it.
 - registry-deploy holds .dockerconfigjson
+- registry-backup holds REGISTRY_BACKUP_PASSWORD, the login `next-backup` of the registry. Only the backup jobs receive it.
 
 The API uses CORE_DB_URL as app_be, the migration hook as core_migrator. The schema and pool settings are CORE_DB_SCHEMA, CORE_DB_POOL_MAX and CORE_DB_ACQUIRE_TIMEOUT. The only credential mounted on the database server is POSTGRES_PASSWORD. MinIO and the static-assets job use MINIO_ROOT_USER_FILE and MINIO_ROOT_PASSWORD_FILE from the same namespace-local storage mount. Only statics/ is public. Retain the previous Swarm identities solely for rollback until the owner retires them.
 
@@ -82,3 +88,4 @@ Until a payment pair is real, buying is closed. After filling, deploy the unit a
 | `SEPAY_MERCHANT_ID` | Commerce API and worker SePay merchant id |
 | `HOME` | Writable temporary directory of the migration job |
 | `STARCI_DB_ARMED` | Migration job authorization for the cluster database |
+| `REGISTRY_BACKUP_PASSWORD` | Backup jobs: bring the sealed copy to the registry |

@@ -8,8 +8,8 @@
 {"data":["node:child_process","node:crypto","node:fs","node:module","node:path","pg","./dev-stack.mts","socket.io-client"],"findings":[],"hash":"43cee7513f41cff27690fbed791817ad500c20598dfe451e2776db277399f62e","path":"scripts/integration/gallery-seed.mts","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"59b378ff9af52302b53eacb7d5820c542b17f8a51f84708284c8d8704ffc7ee3","path":"scripts/integration/gallery-sign-in.mts","step":"file-rules"}
 {"data":["node:fs","./dev-stack.mts"],"findings":[],"hash":"7a76d6ccec4ddd136fdc853cd2f69b1fdd055e083db92f92b7ae737fca4556d3","path":"scripts/integration/gallery-sign-in.mts","step":"unit:image-inputs-imports"}
-{"data":{},"findings":[],"hash":"709d61df09706f052fd8b3b2bf5a5c0ea95afd04ad16e2a62ca2cf4cb36a6a56","path":"scripts/integration/lesson-type-probe.mts","step":"file-rules"}
-{"data":["node:fs","node:os","node:path","node:url"],"findings":[],"hash":"7fe35c92420121099884ffe7b1efaebd7af1b35bf249d5dcf1424fd52999816f","path":"scripts/integration/lesson-type-probe.mts","step":"unit:image-inputs-imports"}
+{"data":{},"findings":[],"hash":"785423fafe36f27d0d7e6b39fc777bedae423dd5dc94f9d0f6a9e45072bf35ae","path":"scripts/integration/lesson-type-probe.mts","step":"file-rules"}
+{"data":["node:fs","node:os","node:path","node:url"],"findings":[],"hash":"cdba8870cf7112c86d20d0cc2f3b6389b1736472e57c8d7fcb5b91cff62856c1","path":"scripts/integration/lesson-type-probe.mts","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"a315a65c12997e44be6f7ded0fecc8958c8a54ecc3f11d3883f898164dbfe5fc","path":"scripts/integration/relay-manifest-key.mts","step":"file-rules"}
 {"data":["node:crypto","node:fs","node:os","node:path"],"findings":[],"hash":"d2ee6cc7453ac0a0e37269ec9c2f74330124d9aa696e54925a0ed78c52a2cef3","path":"scripts/integration/relay-manifest-key.mts","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"f5616e3a6fbbf63ab8efdd27e444211e89d50dca1af4a3bd970faeb325d9269a","path":"scripts/integration/simulate-sepay-ipn.mts","step":"file-rules"}

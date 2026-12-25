@@ -10,6 +10,7 @@ import { LessonEntitlementService } from "./lesson-entitlement.service"
 import { LessonImportService } from "./lesson-import.service"
 import { LessonLinkService } from "./lesson-link.service"
 import { LessonReadService } from "./lesson-read.service"
+import { LessonRunnableService } from "./lesson-runnable.service"
 import { LessonSourceService } from "./lesson-source.service"
 
 @Module({})
@@ -23,6 +24,7 @@ export class LessonModule extends ConfigurableModuleClass {
             providers: [
                 ...(base.providers ?? []),
                 LessonImportService,
+                LessonRunnableService,
                 LessonCatalogAnnouncementService,
                 LessonEntitlementService,
                 LessonReadService,

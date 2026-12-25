@@ -41,7 +41,7 @@ export interface LessonOpenerStory {
 
 /**
  * A picture of the opener (`illustration: { key, alt }`): the staticsKey of an image the app serves from its own `statics/` (the brand
- * prompt file beside it, PROJECT-BRAND-2), and the words that say what it shows for a reader who cannot see it.
+ * prompt file beside it, contexts/media/brand/prompt-file.yaml), and the words that say what it shows for a reader who cannot see it.
  */
 export interface LessonIllustration {
     /** The path under the app's `statics/` (`art/lessons/distributed-cache/q1-stale-after-del.webp`). */

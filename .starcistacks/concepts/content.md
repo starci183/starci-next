@@ -5,7 +5,7 @@ at bring-up. The app renders and grades that content; it never owns or rewrites 
 
 ## Terms
 - **Seed standard**: the private `starci183/starci-next-seed-standard`. People author under `raw/` (the Essentials courses, labs and
-  concept graph, the Projects check set, the harness); its `adapter/` converts them into `manifest.json`, `data/`, `blobs/` and `index/` (PROJECT-STACKS-13).
+  concept graph, the Projects check set, the harness); its `adapter/` converts them into `manifest.json`, `data/`, `blobs/` and `index/` (`contexts/project/data/adapter-files.yaml`).
 - **Pin**: the commit `data.sets` of `.starcistacks/application-stacks.yaml` names (set `content`). The loader reads the standard at
   that commit only; a moved pin is reported `DATA_STANDARD_CHANGED` until the set declares `force: true`.
 - **Seed door**: `cli data database <verb>`, the `adapter.command` of the `database` store. It serves the store over

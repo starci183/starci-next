@@ -89,7 +89,7 @@ components:
     volumes: [qdrant-data]
     image: qdrant/qdrant:v1.20.1@sha256:d18c8e5061be3eaea2f53fbee1f0bf0382dc59cbb9b7112e41ffcc937ec14220
     purpose: The development vector index of the MCP semantic search (one collection, cosine, 1024 dimensions), on loopback only and never on the tunnel; production uses an owner-provisioned Qdrant (QDRANT_URL, QDRANT_API_KEY) like the database.
-# The stacks of the app (contexts/project/stacks.md PROJECT-STACKS-1): what runs. Each unit below is environments.<env>/<stack>.
+# The stacks of the app (contexts/project/stacks/home.yaml): what runs. Each unit below is environments.<env>/<stack>.
 stacks:
   app: {summary: "Next learning application, split API and worker services, PostgreSQL, NATS JetStream, Redis, and MinIO on a dedicated k3s VM."}
 jobs:
@@ -116,6 +116,7 @@ images:
     visibility: private
   jobs:
     - static-assets
+    - dump-copy
   charts:
     - path: charts/starci-next
       repository: oci://registry.starci.org/next/charts
@@ -233,7 +234,7 @@ environments:
         where: "secrets/github"
         recipientPolicy: "its environment's rule of the app's managed .sops.yaml"
         keyCustody: "SOPS_AGE_KEY in the host's untracked .claude/secret.env"
-    # `starci app stack up --env dev/app --execute` reads this block (PROJECT-STACKS-6): compose runs only the infrastructure (the db, redis, qdrant, the mail sink, the
+    # `starci app stack up --env dev/app --execute` reads this block (contexts/project/dev-stack/dev-up.yaml): compose runs only the infrastructure (the db, redis, qdrant, the mail sink, the
     # dev ingress of infra/compose/compose.yaml); the core api, the product app and the landing run natively, built or served by the steps and processes below.
     local:
       dbUpgrade:
@@ -260,7 +261,7 @@ environments:
         nats: 3296
         qdrant: 3297
       dirs: [relay-dev]
-      # The dev tunnel (PROJECT-STACKS-15): the product is opened on public hosts of the machine's `nivo-dev` tunnel (the hosts nivo-lite routes there stay untouched).
+      # The dev tunnel (contexts/project/dev-stack/publish.yaml): the product is opened on public hosts of the machine's `nivo-dev` tunnel (the hosts nivo-lite routes there stay untouched).
       # `app` and `api` both enter through the dev ingress (Caddyfile), which routes `/auth/*`, `/graphql/*`, `/webhooks/*`, `/api/lessons/*`, `/probe-sink/*`, `/mcp`, `/socket.io/*` and `/api/relay/*`
       # to the owning API service and everything else to the Next app.
       # `stack up --execute` adds the ingress rules to ~/.cloudflared/nivo-dev.yml and the DNS records.
@@ -579,16 +580,37 @@ environments:
       k3s:
         namespace: next-staging
         release: next-staging
+        # The one-off commands `starci app stack run-command` runs in the idle cli pod (contexts/project/stacks/one-off-commands.yaml).
+        commands:
+          account-announce-disabled: {deployment: next-staging-cli, argv: [node, be/dist/apps/cli/src/main.js, account, announce-disabled]}
+          course-announce-labs: {deployment: next-staging-cli, argv: [node, be/dist/apps/cli/src/main.js, course, announce-labs]}
+          career-announce-relay-runs: {deployment: next-staging-cli, argv: [node, be/dist/apps/cli/src/main.js, career, announce-relay-runs]}
+          harness-announce-proved: {deployment: next-staging-cli, argv: [node, be/dist/apps/cli/src/main.js, harness, announce-proved]}
+          lessons-announce-catalog: {deployment: next-staging-cli, argv: [node, be/dist/apps/cli/src/main.js, lessons, announce-catalog]}
+          lessons-announce-progress: {deployment: next-staging-cli, argv: [node, be/dist/apps/cli/src/main.js, lessons, announce-progress]}
+          career-regrade-essentials: {deployment: next-staging-cli, argv: [node, be/dist/apps/cli/src/main.js, career, regrade-essentials]}
+          career-announce-experience: {deployment: next-staging-cli, argv: [node, be/dist/apps/cli/src/main.js, career, announce-experience]}
+          # Parked jobs go back to work: all, or the one of the id. The request reaches the learning worker only (be/apps/cli/src/compose/platform.ts).
+          queues-resume: {deployment: next-staging-cli, argv: [node, be/dist/apps/cli/src/main.js, queues, resume]}
+          queues-resume-job: {deployment: next-staging-cli, argv: [node, be/dist/apps/cli/src/main.js, queues, resume], args: {job: token}}
+        # What the seed step copies its environment and image from, and the database it writes to.
+        seed: {cronJob: next-staging-queues-prune, database: next-staging-db}
         chart: charts/starci-next
         # Rights in this namespace alone (charts/starci-next/ci/deploy-access), never the file of the whole cluster.
         kubeconfig: /etc/starci/kube/next-staging.yaml
         values:
           - infra/k3s/values.yaml
-        # Outside keys that still hold stand-ins (KEYS.md "Chờ điền"): sealed here, made into Secrets by the deploy.
+        # Sealed here, made into Secrets by the deploy; payos, sepay and ai still hold stand-ins (KEYS.md "Chờ điền"). The four db-* Secrets are not here:
+        # charts/starci-next/ci/deploy-access/grant.sh makes them on the machine and nobody sees them. A sealed copy would undo every rotate-login.
         secrets:
           - {name: payos, member: payos, keys: [PAYOS_CHECKSUM_KEY, PAYOS_API_KEY]}
           - {name: sepay, member: sepay, keys: [SEPAY_IPN_SECRET_KEY, SEPAY_SIGNING_SECRET_KEY]}
           - {name: ai, member: ai, keys: [OPENROUTER_API_KEY]}
+          - {name: storage, member: storage, keys: [STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY]}
+          - {name: auth, member: auth, keys: [AUTH_JWT_PRIVATE_KEY]}
+          - {name: google, member: google, keys: [GOOGLE_CLIENT_SECRET]}
+          - {name: github, member: github, keys: [GITHUB_CLIENT_SECRET]}
+          - {name: relay, member: relay, keys: [RELAY_MANIFEST_SIGNING_KEY]}
         preflight:
           image: docker.io/library/busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
           probes:
@@ -664,16 +686,38 @@ environments:
       k3s:
         namespace: next-prod
         release: next-prod
+        # The one-off commands `starci app stack run-command` runs in the idle cli pod (contexts/project/stacks/one-off-commands.yaml).
+        commands:
+          account-announce-disabled: {deployment: next-prod-cli, argv: [node, be/dist/apps/cli/src/main.js, account, announce-disabled]}
+          course-announce-labs: {deployment: next-prod-cli, argv: [node, be/dist/apps/cli/src/main.js, course, announce-labs]}
+          career-announce-relay-runs: {deployment: next-prod-cli, argv: [node, be/dist/apps/cli/src/main.js, career, announce-relay-runs]}
+          harness-announce-proved: {deployment: next-prod-cli, argv: [node, be/dist/apps/cli/src/main.js, harness, announce-proved]}
+          lessons-announce-catalog: {deployment: next-prod-cli, argv: [node, be/dist/apps/cli/src/main.js, lessons, announce-catalog]}
+          lessons-announce-progress: {deployment: next-prod-cli, argv: [node, be/dist/apps/cli/src/main.js, lessons, announce-progress]}
+          career-regrade-essentials: {deployment: next-prod-cli, argv: [node, be/dist/apps/cli/src/main.js, career, regrade-essentials]}
+          career-announce-experience: {deployment: next-prod-cli, argv: [node, be/dist/apps/cli/src/main.js, career, announce-experience]}
+          # Parked jobs go back to work: all, or the one of the id. The request reaches the learning worker only (be/apps/cli/src/compose/platform.ts).
+          queues-resume: {deployment: next-prod-cli, argv: [node, be/dist/apps/cli/src/main.js, queues, resume]}
+          queues-resume-job: {deployment: next-prod-cli, argv: [node, be/dist/apps/cli/src/main.js, queues, resume], args: {job: token}}
+        # What the seed step copies its environment and image from, and the database it writes to.
+        seed: {cronJob: next-prod-queues-prune, database: next-prod-db}
         chart: charts/starci-next
         # Rights in this namespace alone (charts/starci-next/ci/deploy-access), never the file of the whole cluster.
         kubeconfig: /etc/starci/kube/next-prod.yaml
         values:
           - infra/k3s/values.yaml
-        # Outside keys that still hold stand-ins (KEYS.md "Chờ điền"): sealed here, made into Secrets by the deploy.
+        # Sealed here, made into Secrets by the deploy; payos, sepay and ai still hold stand-ins (KEYS.md "Chờ điền"). The four db-* Secrets are not here:
+        # charts/starci-next/ci/deploy-access/grant.sh makes them on the machine and nobody sees them. A sealed copy would undo every rotate-login.
         secrets:
           - {name: payos, member: payos, keys: [PAYOS_CHECKSUM_KEY, PAYOS_API_KEY]}
           - {name: sepay, member: sepay, keys: [SEPAY_IPN_SECRET_KEY, SEPAY_SIGNING_SECRET_KEY]}
           - {name: ai, member: ai, keys: [OPENROUTER_API_KEY]}
+          - {name: storage, member: storage, keys: [STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY]}
+          - {name: auth, member: auth, keys: [AUTH_JWT_PRIVATE_KEY]}
+          - {name: google, member: google, keys: [GOOGLE_CLIENT_SECRET]}
+          - {name: github, member: github, keys: [GITHUB_CLIENT_SECRET]}
+          - {name: relay, member: relay, keys: [RELAY_MANIFEST_SIGNING_KEY]}
+          - {name: mail, member: mail, keys: [MAIL_PASSWORD]}
         preflight:
           image: docker.io/library/busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
           probes:
@@ -756,14 +800,14 @@ database:
 
 data:
   stores:
-    # The seed door of the standard (PROJECT-STACKS-13, "The loader"): `cli data database <verb>` serves the store over starci/data-entries from the compiled cli,
+    # The seed door of the standard (contexts/project/data/seed-door.yaml): `cli data database <verb>` serves the store over starci/data-entries from the compiled cli,
     # run from the app root in the api's environment; each set of the standard is an upsert by natural key through the capability that owns its tables.
     - {id: database, kind: database, level: logical, component: db, adapter: {module: be/src/modules/integrations/seed/database.adapter.ts, command: [node, be/dist/apps/cli/src/main.js, data, database]}}
     # The same database in staging and production, where its swarm service and component are postgres (owner 2026-11-22).
     - {id: swarm-database, kind: database, level: logical, component: postgres, adapter: {module: be/src/modules/integrations/seed/database.adapter.ts, command: [node, be/dist/apps/cli/src/main.js, data, database]}}
   derived:
     # Dev storage-init and the Helm job restore repo-owned statics. Learner uploads (avatars) have no
-    # store adapter yet, so a lost volume loses them (owner follow-up: a storage StoreAdapter like the database's).
+    # store adapter yet: on staging and prod the nightly backup of the chart holds them.
     - {component: storage, rebuild: "storage-init mirrors statics/ at dev startup and static-assets on Helm install and upgrade. Uploaded objects are re-uploaded by their owners"}
     - {component: ingress, rebuild: the ingress re-issues its certificates (ACME)}
     - {component: qdrant, from: database, rebuild: "cli mcp reindex rebuilds the vector index from the database and the content sources; points of removed content are deleted by the same job"}
@@ -797,7 +841,7 @@ k8s:
   status: deferred
   reason: The two deployed units use k3s, with no separate full Kubernetes target.
 
-# The product branch: every landing on dev runs CI under this profile, so each landed lane gets a dev verdict (PROJECT-LINT-2).
+# The product branch: every landing on dev runs CI under this profile, so each landed lane gets a dev verdict.
 branches:
   dev: { gates: { lint: report } }
 
@@ -885,7 +929,17 @@ heavyMemoryMiB:
         90eb58da498a: 1369
         0c69469875fc: 733
         5743d3121fcc: 557
-        65d8591b53bd: 456
+        65d8591b53bd: 311
+        4d60feb6fb53: 1229
+        dde0c8bf16cd: 1229
+        ee6b7edb8d24: 1229
+    fe/packages/starci-next-ui:
+      no-cache:
+        0c69469875fc: 591
+    terraform/app:
+      no-cache:
+        3e6f27d5e1c6: 1229
+        e4253e8f3ec7: 1229
   build:
     root:
       no-cache:
@@ -893,6 +947,7 @@ heavyMemoryMiB:
         79624c9733ce: 371
         a89a99b9f4e2: 353
         "49857e841804": 404
+        c8591c713527: 922
   gate:
     root:
       no-cache: 153
@@ -907,6 +962,10 @@ heavyMemoryMiB:
         c058c6c388b5: 3075
         64bd9dc42589: 362
         b198c7e02dae: 2601
+        9db3f780def6: 2297
+    terraform/app:
+      no-cache:
+        d9d1ceaeadfa: 182
   task:
     root:
       no-cache:
@@ -916,18 +975,44 @@ heavyMemoryMiB:
   tsc:
     be:
       no-cache:
-        3e229be2145c: 1744
+        3e229be2145c: 1912
+        65476429d989: 955
+        7ae17a545392: 665
+        892e3a9b1524: 477
+        d5dec2484a0f: 445
       cache:
         3e229be2145c: 814
     fe/apps/app:
       no-cache:
-        99956cdded3d: 881
+        99956cdded3d: 744
+      cache:
+        99956cdded3d: 766
     fe/apps/landing:
       no-cache:
-        ebd524b78b9c: 587
+        ebd524b78b9c: 377
     fe/packages/starci-next-ui:
       no-cache:
-        473c5c39affb: 604
+        473c5c39affb: 496
+    root:
+      no-cache:
+        26750e62abcc: 435
+        52bef815da81: 1773
+        936be4bc7c5f: 656
+        a496847369fe: 581
+        ab4c06b06e79: 1521
   check:
     root:
-      no-cache: 717
+      no-cache: 893
+  test:
+    be:
+      no-cache:
+        w1.79272f4b1d5f: 609
+  eslint:
+    be:
+      no-cache: 2882
+    fe:
+      no-cache: 3592
+      cache: 3598
+  stylelint:
+    fe:
+      no-cache: 1229

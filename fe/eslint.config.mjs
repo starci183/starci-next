@@ -1,6 +1,6 @@
 import { loadHfs, starciFeConfig } from "@starci/eslint-canon-fe"
-import { coreGrammarConfig } from "@starci/eslint-grammar-core"
+import { grammarConfig } from "@starci/eslint-grammar"
 
 const hfs = loadHfs(import.meta.url)
 
-export default [...starciFeConfig({ hfs }), ...coreGrammarConfig({ hfs })]
+export default [...starciFeConfig({ hfs }), ...grammarConfig({ hfs })]

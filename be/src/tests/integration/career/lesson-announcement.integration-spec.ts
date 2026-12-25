@@ -2,12 +2,13 @@ import { fakeIds } from "@starci/jest-preset"
 import { AttemptProofAnnouncementService } from "@modules/domain/attempt"
 import { EssentialsRegradeService, ExperienceReadService, ExperienceService } from "@modules/domain/career"
 import { LessonCatalogAnnouncementService } from "@modules/domain/lesson"
+import { CareerContentProjection } from "@modules/projections/career-content"
 import { LessonCatalogProjection } from "@modules/projections/lesson-catalog"
 import { LessonProgressProjection } from "@modules/projections/lesson-progress"
 import { persistCareerPremium } from "../../fixtures/builders/career-premium.builder"
 import { produceParamsOf } from "../../fixtures/builders/career.builder"
 import { persistProvedOutcome } from "../../fixtures/builders/lesson-outcome.builder"
-import { persistDemoLesson } from "../../fixtures/builders/lesson.builder"
+import { DEMO_ESSENTIAL, persistDemoLesson, runnableDemoContentOf } from "../../fixtures/builders/lesson.builder"
 import { lessonAnnouncementWorld } from "../../world/cv-announcement-world.options"
 import { drainRunsOf } from "../../world/project-streak-world.options"
 import { useTestWorld } from "../../world/use-test-world"
@@ -77,6 +78,34 @@ describe("announcing the stored lessons and proofs (integration)", () => {
         await transport.redeliver()
 
         expect(await known(learner)).toEqual(first)
+    })
+})
+
+/** The runnable part of a lesson that is older than its event (integration): `cli lessons announce-catalog` brings it to career too. */
+describe("announcing what a stored lesson runs (integration)", () => {
+    const { transport, modules } = lessonAnnouncementWorld()
+    const world = useTestWorld({ modules })
+    const heldByCareer = async () => ({
+        runnable: await world.resolve(CareerContentProjection).getRunnable(LESSON),
+        source: await world.resolve(CareerContentProjection).getSourceArchive(LESSON),
+    })
+
+    it("fills the definition and the source of the live lesson once, and nothing changes when it runs or arrives again", async () => {
+        await persistDemoLesson(world.db.primary, {}, runnableDemoContentOf())
+        expect(await heldByCareer()).toEqual({ runnable: null, source: null })
+
+        await world.resolve(LessonCatalogAnnouncementService).announceAll()
+        await drainRunsOf(world)
+
+        const first = await heldByCareer()
+        expect(first.runnable).toMatchObject({ version: "v1", essential: DEMO_ESSENTIAL, bugs: null })
+        expect(first.source?.content.length).toBeGreaterThan(0)
+
+        await world.resolve(LessonCatalogAnnouncementService).announceAll()
+        await drainRunsOf(world)
+        await transport.redeliver()
+
+        expect(await heldByCareer()).toEqual(first)
     })
 })
 

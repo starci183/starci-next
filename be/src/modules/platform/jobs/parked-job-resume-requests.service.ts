@@ -10,7 +10,7 @@ import type { JobsLocation } from "./jobs.options"
 
 @Injectable()
 /**
- * Asks the running app to resume parked jobs (BE-RESILIENCE-2): one job by id (the owner's "resume now") or every parked job, as one
+ * Asks the running app to resume parked jobs (contexts/code/be/jobs/resume.yaml): one job by id (the owner's "resume now") or every parked job, as one
  * row on the sweep queue written through the queue outbox function, so a process with no Redis (the cli) can ask and the app's workers resume.
  */
 export class ParkedJobResumeRequestsService {

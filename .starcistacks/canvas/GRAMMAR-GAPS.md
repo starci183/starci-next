@@ -1,8 +1,10 @@
 # StarCi Next canvas: Grammar gaps
 
-Checked on 2026-11-17 against `D:/.claude/packages/grammar/src` (core/leaf, branch, composite, frame). The five lanes listed 24 "cần Grammar" items. 13 of them are already covered by an existing element or slot, and the concept notes have been corrected. 10 real gaps remain, plus one that is app-owned rather than a Grammar gap.
+Checked on 2026-11-17 against `D:/.claude/packages/grammar/src` (core/leaf, branch, composite, frame). The five lanes listed 24 "cần Grammar" items. 13 of them are already covered by an existing element or slot, and the concept notes have been corrected. 9 real gaps of that count remain, plus one that is app-owned rather than a Grammar gap.
 
 ## Real gaps (draw now, build in Grammar later)
+
+Number 8 (code editor) is no gap (decided 2026-12-24): Monaco sits inside `Fragment` in one shared composite, with Grammar's label, error and buttons around it.
 
 | # | Gap | Page (gallery id) | Why the current Grammar is not enough | Proposed shape |
 |---|-----|-------------------|----------------------------------------|----------------|
@@ -13,7 +15,6 @@ Checked on 2026-11-17 against `D:/.claude/packages/grammar/src` (core/leaf, bran
 | 5 | **MermaidDiagram vertical at narrow width** | essentials/lesson-source | `frame/MermaidDiagram` renders the author's direction (no `orientation` prop). | A `narrowDirection="TB"` prop that switches LR to TB under a container width. |
 | 6 | **Inline edit row** | projects/milestone | `ListRow` has `detail` and `action` slots, but no edit mode that swaps the row for a form with Save/Cancel. | `ListRow` `isEditing` + `editor` slot, which keeps the row's position and announces the mode. |
 | 7 | **TableOfContents** (scroll-spy) | harness/doc, harness/guide | `MarkdownArticle` has no in-article outline, and nothing tracks the heading being read. | A frame part `TableOfContents` built from article headings, with the current heading marked gray (selection) and a sticky position. |
-| 8 | **Code editor** | practice/problem | `Textarea` is plain. `Markdown` has a highlight slot, but only for read-only fenced blocks. | A `CodeEditor` branch: line numbers, monospaced font, tab indent, highlighter slot (the app brings the highlighter, as with Markdown), `isReadOnly`. |
 | 9 | **GradeButtons** | review/session | `ButtonGroup` + `Kbd` exist, but a button cannot carry a sublabel (the next interval, for example "4 ngày") under its text. | `ButtonGroup` items take `sublabel` and `shortcut`. One item can be `intent="commit"`. |
 | 10 | **Avatar upload ring** | profile/overview | `ProgressCircle` and `Avatar` both exist, but there is no way to compose a ring around an avatar. | An `Avatar` `progress?: number` that draws a ProgressCircle ring with an accessible label. |
 | 11 | **EntryFrame split without artwork** | auth/sign-in, auth/sign-up, auth/confirm, auth/reset (1440) | `EntryFrame` split gives the context pane an artwork that takes the free height (`flex: 1`) and puts the intro under it; it hides the identity on desktop. The approved auth board has no artwork: the logo and name sit at the top leading edge and the intro is centred in the block axis beside the card. The app puts the lockup at the head of the intro, so the whole intro sits at the foot of the pane. | A split variant `context="intro"` (no artwork): identity at the context pane top edge, intro centred in the block axis. |

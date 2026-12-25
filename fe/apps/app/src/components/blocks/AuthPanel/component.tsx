@@ -1,4 +1,3 @@
-import type { SyntheticEvent } from "react"
 import { Alert, Button, Cluster, SocialSignIn, Stack, Text, TextAction } from "@starci/grammar/common"
 import type { AuthNoticeView } from "@/modules/types"
 import { AuthCardHeading, AuthDetailsForm, AuthSentSteps, type AuthDetailsLabels } from "@starci-next/ui"
@@ -73,7 +72,7 @@ export interface AuthPanelData {
 
 /** Actions handled by {@link AuthPanelBase}. */
 export interface AuthPanelHandlers {
-    readonly submitDetails: (input: FormData, event: SyntheticEvent<HTMLFormElement>) => void
+    readonly submitDetails: (input: FormData) => void
     readonly resend: () => void
     readonly anotherEmail: () => void
     readonly forgot: () => void

@@ -99,7 +99,7 @@ Chưa làm microservice, chưa nghe saga, outbox, idempotency key hay compensati
 
 ## 9. Cỡ chữ (probe tự động)
 
-Mỗi lần audit một bài đều chạy probe cỡ chữ trên dev (đăng nhập như `starci app look`, mật khẩu mở từ custody, không bao giờ in ra):
+Mỗi lần audit một bài đều chạy probe cỡ chữ trên dev (đăng nhập như `starci test look`, mật khẩu mở từ custody, không bao giờ in ra):
 
 ```sh
 MSYS_NO_PATHCONV=1 node scripts/integration/lesson-type-probe.mts /essentials/<khóa>/<bài> .cache/lesson-type-probe.md

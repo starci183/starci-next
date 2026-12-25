@@ -12,7 +12,7 @@ export const DEFAULT_LOCALE: ProductI18n["defaultLocale"] = "vi"
 /**
  * The one description of the product's languages, for the proxy, the navigation and the request config of every app: vi default,
  * a prefix only when the locale is not the default, and a fixed time zone so the server and the hydrated client format the same
- * instant the same way. The stack that reads it is `@starci/next-i18n`'s; this package only states the languages (FE-I18N-1).
+ * instant the same way. The stack that reads it is `@starci/next-i18n`'s; this package only states the languages (contexts/code/fe/i18n/stack-owner.yaml).
  */
 export const i18n: ProductI18n = defineI18n({
     locales: LOCALES,

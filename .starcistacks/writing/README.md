@@ -9,7 +9,7 @@ points it here, so a brief for that work names this README explicitly.
 
 ## Precedence
 
-Harness rules first, then the app's concepts (`.starciwork/concepts/`), then this folder. A rule here narrows style and content; it never
+Harness rules first, then the app's concepts (`.starcistacks/concepts/`), then this folder. A rule here narrows style and content; it never
 loosens a harness rule. A sentence here that cannot hold beside a concept or a harness rule is put to the owner with both statements.
 
 Every learner-facing word also obeys [shared/refs.md](shared/refs.md) (owner, 2026-11-25): it names only the lesson's concept, its

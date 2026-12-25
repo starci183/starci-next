@@ -2,14 +2,30 @@ import type { INestApplication } from "@nestjs/common"
 import { Test } from "@nestjs/testing"
 import type { Express, NextFunction, Request, Response } from "express"
 import { mock } from "@starci/jest-preset"
-import { applyHttpSecurity, securityHeaders, validateAllowedOrigins } from "./edge-security.service"
+import {
+    applyHttpSecurity,
+    HTTP_HEADERS_TIMEOUT_MS,
+    HTTP_KEEP_ALIVE_MS,
+    type KeepAliveListener,
+    type ListenerEvents,
+    outlastIngress,
+    type ServerAnswer,
+    type ServerConnection,
+    securityHeaders,
+    validateAllowedOrigins,
+} from "./edge-security.service"
 import type { HttpSecurityOptions } from "./http-security.options"
 
 const HTTP_EDGE = Symbol("HTTP_EDGE")
 
 const buildEdge = async () => {
     const moduleRef = await Test.createTestingModule({
-        providers: [{ provide: HTTP_EDGE, useValue: { applyHttpSecurity, securityHeaders, validateAllowedOrigins } }],
+        providers: [
+            {
+                provide: HTTP_EDGE,
+                useValue: { applyHttpSecurity, outlastIngress, securityHeaders, validateAllowedOrigins },
+            },
+        ],
     }).compile()
     return moduleRef.get<typeof import("./edge-security.service")>(HTTP_EDGE)
 }
@@ -20,12 +36,31 @@ const options: HttpSecurityOptions = {
     webhooks: {},
 }
 
+/** What was asked to hear each event of a server. */
+type Hearers = { [E in keyof ListenerEvents]: Array<(...args: ListenerEvents[E]) => void> }
+
+/** A server that records what is asked of it, and who hears its events. */
+const listenerOf = (listening: boolean) => {
+    const hearers: Hearers = { connection: [], request: [] }
+    const listener = {
+        keepAliveTimeout: 0,
+        headersTimeout: 0,
+        listening,
+        closeIdleConnections: jest.fn(),
+        close: jest.fn<unknown, Parameters<KeepAliveListener["close"]>>(),
+        on: <E extends keyof ListenerEvents>(event: E, told: (...args: ListenerEvents[E]) => void) =>
+            hearers[event].push(told),
+    }
+    return { hearers, listener }
+}
+
 const appWithServer = () => {
     const server = mock<Express>()
     const adapter = mock<ReturnType<INestApplication["getHttpAdapter"]>>()
     adapter.getInstance.mockReturnValue(server)
-    const app = mock<INestApplication>()
+    const app = mock<INestApplication<KeepAliveListener>>()
     app.getHttpAdapter.mockReturnValue(adapter)
+    app.getHttpServer.mockReturnValue(mock<KeepAliveListener>())
     return { app, server }
 }
 
@@ -121,6 +156,62 @@ describe("HTTP edge installation", () => {
             expect(app.enableCors).not.toHaveBeenCalled()
         },
     )
+})
+
+describe("HTTP edge connections", () => {
+    it("keeps an idle connection, used or not, longer than the ingress does, so the server never closes it first", async () => {
+        const moduleRef = await Test.createTestingModule({
+            providers: [
+                {
+                    provide: HTTP_EDGE,
+                    useValue: { applyHttpSecurity, outlastIngress, securityHeaders, validateAllowedOrigins },
+                },
+            ],
+        }).compile()
+        const edge = moduleRef.get<typeof import("./edge-security.service")>(HTTP_EDGE)
+        const app = moduleRef.createNestApplication<INestApplication<KeepAliveListener>>()
+        const ingressIdleMs = 90_000
+        expect(app.getHttpServer().keepAliveTimeout).toBeLessThan(ingressIdleMs)
+        expect(app.getHttpServer().headersTimeout).toBeLessThan(ingressIdleMs)
+        edge.applyHttpSecurity(app, options, { trustProxy: 1 })
+        expect(app.getHttpServer().keepAliveTimeout).toBe(HTTP_KEEP_ALIVE_MS)
+        expect(app.getHttpServer().keepAliveTimeout).toBeGreaterThan(ingressIdleMs)
+        expect(app.getHttpServer().headersTimeout).toBe(HTTP_HEADERS_TIMEOUT_MS)
+        expect(app.getHttpServer().headersTimeout).toBeGreaterThan(ingressIdleMs)
+        await app.close()
+    })
+
+    it.each([
+        ["keeps its connection while the server listens", true, 0],
+        ["closes it once the server is stopping, so the stop ends with the last answer", false, 1],
+    ])("after an answer: %s", async (_name, listening, closed) => {
+        const edge = await buildEdge()
+        const { hearers, listener } = listenerOf(listening)
+        edge.outlastIngress(listener)
+        const response = mock<ServerAnswer>()
+        hearers.request[0]?.(mock<Request>(), response)
+        expect(listener.closeIdleConnections).not.toHaveBeenCalled()
+        response.once.mock.calls[0]?.[1]()
+        expect(listener.closeIdleConnections).toHaveBeenCalledTimes(closed)
+    })
+
+    it("closes a connection that never carried a request when the server is told to stop, and no other", async () => {
+        const edge = await buildEdge()
+        const { hearers, listener } = listenerOf(true)
+        const stop = listener.close
+        edge.outlastIngress(listener)
+        const unused = mock<ServerConnection>({ bytesRead: 0 })
+        const used = mock<ServerConnection>({ bytesRead: 1 })
+        const gone = mock<ServerConnection>({ bytesRead: 0 })
+        for (const connection of [unused, used, gone]) hearers.connection[0]?.(connection)
+        gone.once.mock.calls[0]?.[1]()
+        const ended = jest.fn()
+        listener.close(ended)
+        expect(stop).toHaveBeenCalledWith(ended)
+        expect(unused.destroy).toHaveBeenCalledTimes(1)
+        expect(used.destroy).not.toHaveBeenCalled()
+        expect(gone.destroy).not.toHaveBeenCalled()
+    })
 })
 
 describe("HTTP edge adapter", () => {

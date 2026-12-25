@@ -86,7 +86,7 @@ export const projectRunOf = (request: ProjectRunRequest): ProjectRunManifest | n
     }
 }
 
-/** The push topic of one paired device, inside its learner's prefix (BE-REALTIME-3). */
+/** The push topic of one paired device, inside its learner's prefix (contexts/code/be/realtime/topic.yaml). */
 export const relayDeviceTopic = (learnerId: string, deviceId: string): RealtimeTopic<RelayFrame> => ({
     name: `relay:${learnerId}:${deviceId}`,
 })
