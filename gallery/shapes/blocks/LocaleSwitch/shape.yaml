@@ -4,9 +4,14 @@ title: Nút đổi ngôn ngữ của ứng dụng
 area: auth
 source: fe/apps/app/src/components/blocks/LocaleSwitch
 at: /sign-in
+purpose: "Người dùng muốn đổi ngôn ngữ của ứng dụng sang tiếng mình đọc được."
 parts:
   nut-ngon-ngu:
     title: nút quả cầu mở danh sách ngôn ngữ
+    actions:
+      - "Đổi ngôn ngữ"
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
 shapes:
   globe:
     title: Nút quả cầu

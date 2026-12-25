@@ -4,11 +4,14 @@ title: Concept của dự án
 area: projects
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/projects/[projectId]/[milestoneId]/[conceptId]/page.tsx
 at: /projects/[projectId]/[milestoneId]/[conceptId]
+purpose: "Người học muốn biết một concept trong dự án của mình còn thiếu bằng chứng gì và làm ngay việc để chứng minh nó."
 parts:
   header:
     title: Tên concept và trạng thái
     why: "đường dẫn, tên, loại bằng chứng cần, trạng thái: đang nói về cái gì"
     place: frame
+    component: Page
+    pick: ["page-header.choose.head:page", "chip.choose.repeat:progress"]
   waiting:
     title: Cái đang trượt và câu thầy hỏi
     why: "sai ngay lúc này và đang đợi người học: trên cùng, kèm một nút sửa"
@@ -22,6 +25,8 @@ parts:
       - Chạy probe
       - Gửi đoạn code
       - Học lại bài
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
   evidence:
     title: Bằng chứng
     why: "một hàng mỗi loại bằng chứng: trạng thái, điều thấy được, lệnh của đúng hàng đó (lệnh mà dải
@@ -32,33 +37,45 @@ parts:
       - Gửi đoạn code
       - Đổi chỗ để code
       - Mở bài
+    component: Section
+    pick: ["section.choose.body:facts", "list-table.choose.role:list", "chip.choose.repeat:progress"]
   pointer:
     title: Chỉ code và endpoint
-    why: "ba ô, đổi ít khi: hàng Code nằm ở mở hộp thoại"
+    why: "ba ô, đổi ít khi: nút Đổi ở hàng Code mở hộp thoại"
     place: dialog
     actions:
       - Lưu chỗ để code
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   explain:
     title: Nhờ thầy AI đọc code
     why: hai ô chỉ cần lúc gửi, không đứng mở trên trang đọc bằng chứng
     place: dialog
     actions:
       - Gửi thầy AI đọc
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   rubric:
     title: Thang chấm của AI
     why: đủ thì chỉ cần con số; còn tiêu chí chưa đạt thì thang đứng mở trên các hàng gập
     place: accordion
-    answer: 2/3 tiêu chí đạt
+    answer: 3/3 tiêu chí đạt
+    component: Accordion
+    pick: "section.choose.body:support"
   probe-log:
     title: Nhật ký probe
     why: chi tiết kỹ thuật, câu trượt đã nằm ở hàng Probe
     place: accordion
     answer: 1 đạt, 1 chưa đạt
+    component: Accordion
+    pick: "section.choose.body:support"
   ci:
     title: CI GitHub
     why: chi tiết của lượt chạy, tra khi cần
     place: accordion
     answer: Đạt · 2 giờ trước
+    component: Accordion
+    pick: "section.choose.body:support"
   cv:
     title: Dòng CV
     why: thứ nhận được sau khi đủ bằng chứng, không phải việc đang làm
@@ -66,6 +83,14 @@ parts:
     answer: Bản xem trước
     actions:
       - Hỏi Claude qua MCP
+    component: Accordion
+    pick: "section.choose.body:support"
+  refused:
+    title: Lời chưa lưu được chỗ để code hoặc chưa gửi được đoạn code
+    why: Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói
+    place: open
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
 shapes:
   column:
     title: Một cột đọc
@@ -79,6 +104,7 @@ shapes:
       - probe-log
       - ci
       - cv
+      - refused
     loading: true
     at: /projects/p1/m1/c1
     data: projects/project-concept-column

@@ -1,4 +1,4 @@
-import { Alert, Button, Dialog, Form, Input, Textarea } from "@starci/grammar/common"
+import { Button, Dialog, Form, Input, Textarea } from "@starci/grammar/common"
 import type { ConceptDraftView } from "../ConceptDrawer/types"
 
 /** The fixed words of the two editors of a concept page. */
@@ -29,6 +29,12 @@ type ConceptCodeReadPropsOn = {
     readonly close: () => void
 }
 
+/** The field of the editor the server refused, and why in words. */
+export type ConceptFieldProblem = {
+    readonly field: keyof ConceptDraftView
+    readonly words: string
+}
+
 /** What the editors need: the concept they belong to, which one is open, the draft and the commands. */
 type ConceptCodeReadProps = {
     readonly conceptId: string
@@ -37,8 +43,8 @@ type ConceptCodeReadProps = {
     readonly labels: ConceptCodeReadLabels
     readonly draft: ConceptDraftView
     readonly isBusy: boolean
-    /** The words of the last refusal of a command; empty for none. */
-    readonly issueWords: string
+    /** The field the server refused in the last send, and why; undefined for none. */
+    readonly problem: ConceptFieldProblem | undefined
     readonly on: ConceptCodeReadPropsOn
 }
 
@@ -49,12 +55,16 @@ type FieldProps = {
     /** How to fill the field, said under it: never inside the label. */
     readonly description?: string
     readonly rows?: number
+    /** The text is source code or data. */
+    readonly isCode?: boolean
     readonly props: ConceptCodeReadProps
 }
 
 /** One field of the concept's forms: a line, or a text area when it has rows. */
 const Field = (props: FieldProps) => {
     const help = props.description === undefined ? {} : { description: props.description }
+    const { problem } = props.props
+    const refused = problem?.field === props.field ? { isInvalid: true, errorMessage: problem.words } : {}
     return props.rows === undefined ? (
         <Input
             id={`${props.props.conceptId}-${props.field}`}
@@ -65,6 +75,7 @@ const Field = (props: FieldProps) => {
             isDisabled={props.props.isBusy}
             onValueChange={(value) => props.props.on.write(props.field, value)}
             {...help}
+            {...refused}
         />
     ) : (
         <Textarea
@@ -74,7 +85,10 @@ const Field = (props: FieldProps) => {
             rows={props.rows}
             value={props.props.draft[props.field]}
             isDisabled={props.props.isBusy}
+            isCode={props.isCode === true}
             onValueChange={(value) => props.props.on.write(props.field, value)}
+            {...help}
+            {...refused}
         />
     )
 }
@@ -92,7 +106,12 @@ const EditorFooter = (props: EditorFooterProps) => (
         <Button variant="border" onPress={props.props.on.close}>
             {props.props.labels.cancel}
         </Button>
-        <Button variant="primary" isPending={props.props.isBusy} isDisabled={props.props.isBusy} onPress={props.onPress}>
+        <Button
+            variant="primary"
+            isPending={props.props.isBusy}
+            isDisabled={props.props.isBusy}
+            onPress={props.onPress}
+        >
             {props.props.isBusy ? props.pending : props.command}
         </Button>
     </>
@@ -101,7 +120,6 @@ const EditorFooter = (props: EditorFooterProps) => (
 /** The two editors of a concept: where the code lives, and the excerpt the AI teacher reads. */
 export const ConceptCodeRead = (props: ConceptCodeReadProps) => {
     const { labels } = props
-    const issue = props.issueWords === "" ? null : <Alert tone="negative" title={props.issueWords} />
     const onOpenChange = (isOpen: boolean): void => {
         if (!isOpen) props.on.close()
     }
@@ -128,9 +146,10 @@ export const ConceptCodeRead = (props: ConceptCodeReadProps) => {
                         field="sampleBody"
                         label={labels.sampleBody}
                         description={labels.sampleBodyHint}
+                        rows={4}
+                        isCode
                         props={props}
                     />
-                    {issue}
                 </Form>
             </Dialog>
             <Dialog
@@ -149,9 +168,8 @@ export const ConceptCodeRead = (props: ConceptCodeReadProps) => {
                 }
             >
                 <Form label={labels.explainTitle} onSubmit={() => props.on.explain()} isPending={props.isBusy}>
-                    <Field field="excerpt" label={labels.excerpt} rows={8} props={props} />
+                    <Field field="excerpt" label={labels.excerpt} rows={8} isCode props={props} />
                     <Field field="explanation" label={labels.explanation} rows={3} props={props} />
-                    {issue}
                 </Form>
             </Dialog>
         </>

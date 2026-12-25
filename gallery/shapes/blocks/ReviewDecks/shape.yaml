@@ -4,40 +4,59 @@ title: Danh sách bộ thẻ
 area: review
 source: fe/apps/app/src/components/blocks/ReviewDecks
 at: /review/decks
+purpose: "Người học muốn chọn bộ thẻ để đưa vào hàng ôn của mình, bỏ bộ không muốn ôn nữa hoặc mở một bộ ra xem."
 parts:
   dau-trang:
     title: Đường dẫn, tên trang và mục tiêu thẻ mỗi ngày
     actions:
       - Ôn tập
+    component: Page
+    pick: "page-header.choose.head:page"
   bo-loc:
     title: Tab lọc và ô chọn lộ trình
     actions:
       - Lọc đã thêm
       - Chọn lộ trình
+    component: Tabs
+    pick: ["tabs.choose.role:filter", "select.choose.role:view"]
   danh-sach:
     title: Danh sách bộ thẻ bấm mở được
     actions:
       - Mở bộ thẻ
+    component: Section
+    pick: "list-table.choose.role:list"
   nut-them:
     title: Nút Thêm bộ thẻ
     actions:
       - Thêm bộ thẻ
+    component: Button
+    pick: "menu.choose.placement:visible"
+    why: "Section vẽ nút này từ `action` của hàng."
   nut-bo:
     title: Nút Bỏ khỏi hàng đợi, cũng là dấu bộ đã thêm
     was:
       - nhan-da-them
     actions:
       - Bỏ khỏi hàng đợi
+    component: Button
+    pick: "menu.choose.placement:overflow"
+    why: "Mã vẽ khác: bỏ khỏi hàng đợi là nút hiện ngay trên hàng (`action` của Section), không nằm trong menu của hàng."
   thong-bao:
     title: Thông báo nổi vừa thêm ở mép dưới khung ứng dụng, có nút Hoàn tác và nút đóng
     actions:
       - Hoàn tác
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
   rong-loc:
-    title: Chưa thêm bộ nào, có nút xem tất cả
+    title: "Chưa thêm bộ nào: một dòng và nút xem tất cả"
     actions:
       - Xem tất cả bộ thẻ
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:filtered"
   rong:
     title: Chưa có bộ thẻ nào, kèm một dòng giải thích, không có nút vì người học không tự thêm được
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:not-mine"
 shapes:
   list:
     title: Có bộ thẻ

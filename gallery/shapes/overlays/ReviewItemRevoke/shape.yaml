@@ -4,20 +4,29 @@ title: Hỏi thu hồi dòng CV
 area: career
 source: fe/apps/app/src/components/blocks/ReviewItem
 at: /review-queue/[itemId]
+purpose: "Giảng viên muốn chắc trước khi thu hồi một dòng CV đã xác minh của học viên."
 parts:
   question:
     title: câu hỏi và hậu quả
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
   revoke:
     title: nút Thu hồi dòng CV
+    actions: [Thu hồi dòng CV]
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
   keep:
     title: nút Giữ dòng CV
+    actions: [Giữ dòng CV]
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
 shapes:
   confirm:
     title: Hỏi trước khi thu hồi dòng CV
     has:
       - question
-      - revoke
       - keep
+      - revoke
     data: career/review-item-revoke-confirm
     at: /review-queue/abc
 considered: []

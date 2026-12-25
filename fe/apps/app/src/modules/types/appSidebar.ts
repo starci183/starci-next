@@ -21,7 +21,7 @@ export interface AppSidebarGroupShape {
     readonly items: ReadonlyArray<AppSidebarEntry>
 }
 
-/** The sidebar's collapse command and words (the wide rail collapses to icons only; the drawer never does). */
+/** The sidebar's collapse command and words (the wide rail collapses to icons only). */
 export interface AppSidebarCollapse {
     readonly isCollapsed: boolean
     readonly collapseLabel: string
@@ -29,34 +29,17 @@ export interface AppSidebarCollapse {
     readonly onChange: (collapsed: boolean) => void
 }
 
-type AppSidebarControlsLocaleOptionsItem = { readonly value: string; readonly label: string; readonly name: string }
-
-/** The language and appearance controls the drawer carries above the destinations, as the NIVO console drawer. */
-export interface AppSidebarControls {
-    readonly languageLabel: string
-    readonly locale: string
-    readonly isLocalePending: boolean
-    readonly localeOptions: ReadonlyArray<AppSidebarControlsLocaleOptionsItem>
-    readonly themeLabel: string
-    readonly isDark: boolean
-    readonly onChooseLocale: (locale: string) => void
-    readonly onChooseDark: (isDark: boolean) => void
+type AppSidebarBasePropsOn = {
+    readonly go: (id: string) => void
 }
 
-type AppSidebarBasePropsOn = {
-        readonly go: (id: string) => void
-    }
-
 type AppSidebarBasePropsProps = {
-        readonly label: string
-        readonly groups: ReadonlyArray<AppSidebarGroupShape>
-        readonly selectedKey: string | undefined
-        readonly presentation: "rail" | "drawer"
-        /** The rail collapse (rail only). */
-        readonly collapse?: AppSidebarCollapse
-        /** The drawer language and appearance controls (drawer only). */
-        readonly controls?: AppSidebarControls
-    }
+    readonly label: string
+    readonly groups: ReadonlyArray<AppSidebarGroupShape>
+    readonly selectedKey: string | undefined
+    /** The rail collapse. */
+    readonly collapse: AppSidebarCollapse
+}
 
 /** Copy, state and actions supplied by the connected sidebar block. */
 export interface AppSidebarBaseProps {

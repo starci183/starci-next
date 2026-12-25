@@ -2,7 +2,7 @@ import { Alert, EmptyNotice, Section, Stack, Text } from "@starci/grammar/common
 import { EssentialsGlyph } from "../../leaves/Icon"
 import { CourseFacts } from "../CourseArchitectureRail"
 import { NarrationText } from "../Narration"
-import { AllFindings, Cases, FindingRow, PathsTable, VerdictLine } from "./parts"
+import { AllFindings, Cases, findingRowOf, PathsTable, VerdictLine } from "./parts"
 import type { CourseAuditLabels, CourseAuditRailView, CourseAuditView } from "./types"
 
 export type {
@@ -44,7 +44,6 @@ export const CourseAudit = (props: CourseAuditProps) => {
             </Stack>
         )
     }
-    const [firstTop, ...restTop] = view.top
     // When every finding is ranked, the list by page would count the same ones again (each ranked row already names its page).
     const topIds = new Set(view.top.map((finding) => finding.id))
     const isAllRanked =
@@ -73,16 +72,18 @@ export const CourseAudit = (props: CourseAuditProps) => {
                     }
                 />
             )}
-            {firstTop === undefined ? null : (
-                // The findings are groups of their own: they stand a section step apart, the first under the heading.
-                <Stack gap="section">
-                    <Section title={labels.topTitle} headingLevel={2}>
-                        <FindingRow finding={firstTop} labels={labels} withPage />
-                    </Section>
-                    {restTop.map((finding) => (
-                        <FindingRow key={finding.id} finding={finding} labels={labels} withPage />
-                    ))}
-                </Stack>
+            {view.top.length === 0 ? null : (
+                <Section
+                    kind="list"
+                    title={labels.topTitle}
+                    headingLevel={2}
+                    empty={
+                        <Text as="p" tone="muted">
+                            {labels.findingsEmpty}
+                        </Text>
+                    }
+                    items={view.top.map((finding) => findingRowOf(finding, labels, true))}
+                />
             )}
             {view.paths.length === 0 ? null : (
                 <Section title={labels.pathsTitle} headingLevel={2} isLoading={isLoading}>

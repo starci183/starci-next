@@ -4,13 +4,16 @@ title: Ứng dụng, địa chỉ ngoài mọi ngôn ngữ
 area: app
 source: fe/apps/app/src/features/pages/AppGlobalNotFoundPage
 at: /sys-globalnotfound
+purpose: "Người dùng mở một địa chỉ nằm ngoài mọi ngôn ngữ muốn biết trang không có và quay về trang chủ."
 parts:
   thong-bao:
     title: Hình 404, tiêu đề, câu giải thích và lối ra
     place: open
-    why: Địa chỉ nằm ngoài mọi ngôn ngữ, chỉ còn thông báo và lối về.
+    why: Địa chỉ nằm ngoài mọi ngôn ngữ, chỉ còn thông báo và lối về. EmptyNotice tự vẽ tiêu đề, câu giải thích và lối ra từ props.
     actions:
       - Về trang chủ
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:system-page"
 shapes:
   outside:
     title: Ngoài mọi ngôn ngữ

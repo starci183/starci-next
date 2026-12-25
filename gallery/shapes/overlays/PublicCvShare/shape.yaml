@@ -4,15 +4,21 @@ title: Chia sẻ CV
 area: cv
 source: fe/apps/app/src/components/blocks/PublicCv
 at: /cv/{slug}
+purpose: "Người học muốn đưa CV của mình cho người khác xem, bằng liên kết hoặc qua một mạng xã hội."
 parts:
   title-close:
     title: Tiêu đề; trên điện thoại có nút đóng
     actions:
       - Đóng
+    component: Drawer
+    pick: "dialog-drawer.choose.role:short"
+    why: "Mã vẽ khác, chia sẻ là một việc ngắn không cần trang phía sau, mã vẽ Drawer ở điện thoại và Popover ở màn rộng."
   link:
     title: Liên kết và nút sao chép
     actions:
       - Sao chép
+    component: CopyField
+    pick: "text-field.choose.role:copy"
   targets:
     title: Nút LinkedIn, Facebook, Zalo, Ứng dụng khác
     actions:
@@ -20,16 +26,20 @@ parts:
       - Facebook
       - Zalo
       - Ứng dụng khác
+    component: ShareTargets
+    pick: "button.choose.role:share"
   preview:
-    title: Khung ảnh xem trước
+    title: "Khung ảnh xem trước, tên miền và tiêu đề của liên kết"
+    component: Image
+    pick: ["image.choose.element:content", "text.choose.role:copy"]
 shapes:
   share:
     title: Bảng chia sẻ
     has:
       - title-close
-      - link
-      - targets
       - preview
+      - targets
+      - link
     at: /cv/an
     data: cv/public-cv-share-share
 considered: []

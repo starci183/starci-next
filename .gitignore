@@ -1,6 +1,8 @@
 # >>> starci managed block >>>
 # Build output and tool output the tools need in place.
 node_modules/
+# An install that was set aside while npm ran, or is on its way out: the next `starci npm ci` finishes it.
+node_modules.starci-*/
 dist/
 coverage/
 reports/
@@ -57,6 +59,7 @@ fe/apps/*/AGENTS.md
 !.starcistacks/concepts/**/*.md
 !.starcistacks/concepts/**/index.yaml
 !.starcistacks/writing/**/*.md
+!.starcistacks/uat/*.yaml
 !.starcistacks/security/audit-exceptions.yaml
 !.starcistacks/images/*/Dockerfile
 !.starcistacks/images/*/Dockerfile.dockerignore

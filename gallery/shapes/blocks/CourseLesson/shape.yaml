@@ -4,31 +4,57 @@ title: Bài lab
 area: essentials
 source: fe/apps/app/src/components/blocks/CourseLesson
 at: /essentials/[course]/[lesson]?page=
+purpose: "Học viên muốn biết bài lab bắt mình giải quyết chuyện gì, làm xong thì làm được gì và mình đang ở đâu, rồi bắt đầu cài đặt."
 parts:
   header:
     title: đường dẫn Essentials và khóa học, tiêu đề, dòng số liệu, bảy tab kèm mô tả bài
+    component: Page
+    pick: ["page-header.choose.head:page", "tabs.choose.role:panels"]
   start:
     title: nút Bắt đầu cài đặt tô đặc
+    component: Button
+    pick: "button.choose.role:text"
+    actions: ["Bắt đầu cài đặt"]
   story:
     title: người dạy, lời kể, câu hỏi trích, từ có chú giải bấm xem được
+    component: Text
+    pick:
+      - "text.choose.role:lesson-prose"
+      - "quote.choose.words:source"
+      - "lesson.choose.terms:inline"
+      - "identity-mark.choose.role:person"
+    actions: ["Xem chú giải"]
   outcomes:
     title: danh sách việc làm được
+    component: IconTile
+    pick: "list-table.choose.role:checklist"
+    why: "Mã vẽ khác: các dòng IconTile đánh số tự ghép, không phải `CheckList`."
   lab-progress:
     title: "cột tiến độ lab: số ca, thanh tiến độ, ba ca đầu và trạng thái, số ca còn lại, ghi chú;
       không nút"
+    component: Progress
+    pick: "state.choose.progress:count"
   bare-header:
     title: tiêu đề Essentials, không có đường dẫn
+    component: Page
+    pick: "page-header.choose.head:page"
   forbidden:
     title: "một thông báo cỡ trang: không được xem, nút Đăng nhập nằm trong thông báo"
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
+    actions: ["Đăng nhập", "Xem Premium"]
+  anh-giai-thich:
+    title: "tranh giải thích hệ thống đầu bài đọc"
+    component: ArtImage
+    pick: "image.choose.element:content"
+  cau-hoi-phan-bien:
+    title: "câu người phỏng vấn hỏi vặn lại, trích sau câu hỏi đầu"
+    component: Quote
+    pick: "quote.choose.words:source"
 shapes:
   intro:
     title: Giới thiệu
-    has:
-      - header
-      - start
-      - story
-      - outcomes
-      - lab-progress
+    has: [header, start, anh-giai-thich, story, cau-hoi-phan-bien, outcomes, lab-progress]
     loading: true
     at: /essentials/c1/l1?page=intro
     data: essentials/course-lesson-intro

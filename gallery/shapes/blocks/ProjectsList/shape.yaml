@@ -4,32 +4,75 @@ title: Danh sách dự án
 area: projects
 source: fe/apps/app/src/components/blocks/ProjectsList
 at: /projects
+purpose: "Học viên muốn xem các dự án của mình đã chứng minh tới đâu, mở một dự án hoặc mang thêm dự án mới."
 parts:
   header:
     title: tiêu đề, mô tả
+    component: Page
+    pick: "page-header.choose.head:page"
   create-button:
     title: nút chính Tạo dự án
+    actions:
+      - Tạo dự án
+    component: Button
+    pick: "button.choose.role:text"
   project-list:
     title: "danh sách dự án kèm số lượng, mỗi hàng bấm mở dự án: tên, repo và milestone, nhãn loại và
       CI, số concept, thanh tiến độ"
+    actions:
+      - Mở một dự án
+    component: Section
+    pick: ["list-table.choose.role:list", "state.choose.progress:count", "chip.choose.repeat:progress"]
   figures:
     title: bốn số liệu
+    component: Section
+    pick: "data-views.choose.view:figures"
   bring-repo:
     title: hàng đóng Mang repo tiếp theo, tóm tắt là lệnh (mở ra có nút sao chép)
+    actions:
+      - Sao chép lệnh
+    component: Accordion
+    pick: ["section.choose.body:support", "text-field.choose.role:copy"]
   create-button-border:
     title: nút viền Tạo dự án
+    actions:
+      - Tạo dự án
+    component: Button
+    pick: "button.choose.role:text"
   ci-alert:
     title: cảnh báo CI đỏ, hậu quả, nút Mở dự án đang đỏ
+    actions:
+      - Mở dự án đang đỏ
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
   project-rows:
     title: danh sách dự án, mỗi hàng bấm mở dự án
+    actions:
+      - Mở một dự án
+    component: Section
+    pick: ["list-table.choose.role:list", "state.choose.progress:count", "chip.choose.repeat:progress"]
   bring-repo-closed:
     title: hàng đóng Mang repo tiếp theo (mở ra có nút sao chép)
+    actions:
+      - Sao chép lệnh
+    component: Accordion
+    pick: ["section.choose.body:support", "text-field.choose.role:copy"]
   header-no-action:
     title: tiêu đề, mô tả, không nút ở đầu trang
+    component: Page
+    pick: "page-header.choose.head:page"
   empty-notice:
     title: icon Dự án, lời chưa có dự án, liên kết Tạo dự án
+    actions:
+      - Tạo dự án
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:first-run"
   commands:
     title: hàng đóng Lệnh thêm thư mục starci/ (mở ra có nút sao chép)
+    actions:
+      - Sao chép lệnh
+    component: Accordion
+    pick: ["section.choose.body:support", "text-field.choose.role:copy"]
 shapes:
   ready:
     title: Có dự án

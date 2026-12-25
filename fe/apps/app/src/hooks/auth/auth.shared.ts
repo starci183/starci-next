@@ -1,3 +1,5 @@
+import type { useTranslations } from "next-intl"
+import type { GoodNews, Refusal } from "@/modules/toast"
 import { authErrorKey, EMAIL_PATTERN, PASSWORD_MIN_LENGTH } from "@starci/auth/client"
 
 /** The three ways the sign-in screen takes a learner in: password sign-in, sign-up, and a password reset by emailed link. */
@@ -10,7 +12,7 @@ export type AuthStep = "details" | "sent"
 export type SocialProvider = "google" | "github"
 
 /** One-off notices above the form. */
-export type AuthNotice = "signedOut" | "passwordReset" | "linkResent" | "notConfirmed" | "socialFailed" | "unavailable"
+export type AuthNotice = "signedOut" | "passwordReset" | "notConfirmed" | "socialFailed" | "unavailable"
 
 /** The submit of a form as Grammar hands it over: the values. Grammar's `Form` moves the focus to the first wrong field itself. */
 export type FormSubmit = (input: FormData) => void
@@ -129,3 +131,25 @@ export interface ResendCountdown {
 /** A number of seconds as the `m:ss` clock beside the resend button. */
 export const clockOf = (seconds: number): string =>
     `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
+
+/** The translator of the sign-in catalog namespace. */
+export type Translator = ReturnType<typeof useTranslations<"app.auth">>
+
+/** The good news the route brought: the act just ended and no part of the page says how. */
+export const goodNewsOf = (notice: AuthState["notice"], t: Translator): GoodNews | undefined => {
+    if (notice === "signedOut") return { title: t("notice.signedOut") }
+    if (notice !== "passwordReset") return undefined
+    return { title: t("notice.passwordReset"), description: t("notice.passwordResetDetail") }
+}
+
+/** The words of a refused send that names no field: a wrong credential pair, a throttled call or one that did not go. It is told by a toast. */
+export const refusalOf = (change: Partial<AuthState>, t: Translator): Refusal | undefined => {
+    if (change.problem?.kind === "credentials")
+        return { tone: "negative", title: t("notice.credentials"), description: t("notice.credentialsDetail") }
+    if (change.problem?.kind === "rateLimited") return { tone: "cautionary", title: t("notice.rateLimited") }
+    if (change.notice === "notConfirmed")
+        return { tone: "cautionary", title: t("notice.notConfirmed"), description: t("notice.notConfirmedDetail") }
+    if (change.notice === "socialFailed") return { tone: "negative", title: t("notice.socialFailed") }
+    if (change.notice !== "unavailable") return undefined
+    return { tone: "negative", title: t("notice.unavailable") }
+}

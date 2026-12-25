@@ -2,26 +2,25 @@
 
 import { toastQueue } from "@starci/grammar/common"
 import { useTranslations } from "next-intl"
-import { useState } from "react"
 import { useReviewDeckActions } from "@/hooks/review"
+import { useRefusalToast } from "@/modules/toast"
 import type { ReviewDeckSummaryView } from "@/modules/types"
 
-/** The change of a deck the learner presses: whether the last one failed, the deck being changed, and the command. */
+/** The change of a deck the learner presses: the deck being changed and the command. */
 type DeckChange = {
     readonly change: (deck: ReviewDeckSummaryView) => Promise<void>
-    readonly isFailed: boolean
     readonly pendingId: string | undefined
 }
 
-/** Adds or removes a deck; an add that went through answers with a toast that can undo it, a failed change stays on the page. */
+/** Adds or removes a deck; an add that went through answers with a toast that can undo it, a failed change is told by a toast. */
 export const useDeckChange = (): DeckChange => {
     const t = useTranslations("app.review.decks")
     const actions = useReviewDeckActions()
-    const [isFailed, setIsFailed] = useState(false)
+    const { refuse, closeLast } = useRefusalToast()
     const change = async (deck: ReviewDeckSummaryView): Promise<void> => {
-        setIsFailed(false)
+        closeLast()
         const done = await actions.toggle(deck)
-        setIsFailed(done.kind === "failed")
+        if (done.kind === "failed") refuse({ title: t("failed") })
         if (done.kind !== "added") return
         toastQueue.add({
             tone: "affirmative",
@@ -30,5 +29,5 @@ export const useDeckChange = (): DeckChange => {
             action: { label: t("undo"), onAction: () => void change({ ...deck, added: true }) },
         })
     }
-    return { change, isFailed, pendingId: actions.pendingId }
+    return { change, pendingId: actions.pendingId }
 }

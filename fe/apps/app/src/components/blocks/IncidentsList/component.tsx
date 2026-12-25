@@ -1,4 +1,4 @@
-import { Alert, EmptyNotice, Page, Stack, type PageHeaderContent } from "@starci/grammar/common"
+import { EmptyNotice, Page, Stack, Text, type PageHeaderContent } from "@starci/grammar/common"
 import { IncidentGroups, SlotView, type IncidentGroupView } from "@starci-next/ui"
 import { slotFrameOf, type DataSlot, type SlotLabels } from "@/modules/types"
 import { APP_ROUTES } from "@/modules/routes"
@@ -111,9 +111,7 @@ const Body = (props: IncidentsListBaseProps) => {
             labels={slotLabels}
             render={(view, loading) => (
                 <Stack gap="region">
-                    {view.groups.length === 0 ? null : (
-                        <Alert kind="callout" tone="informative" title={labels.runnerNote} />
-                    )}
+                    {view.groups.length === 0 ? null : <Text>{labels.runnerNote}</Text>}
                     <IncidentGroups
                         groups={view.groups}
                         emptyLabel={labels.empty}

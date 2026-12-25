@@ -1,6 +1,5 @@
 import {
     Accordion,
-    Alert,
     AlertDialog,
     Button,
     Cluster,
@@ -33,12 +32,20 @@ const tokenRowOf = (token: ConnectAiToken, props: ConnectAiBaseProps): ListRowDa
     id: token.id,
     title: token.name,
     description: token.detail,
-    action: {
-        label: props.props.labels.revoke,
-        variant: "danger",
-        press: () => props.on.askRevoke(token.id),
-        isPending: token.isRevoking,
+    ...(token.isRevoking ? { badges: [{ label: props.props.labels.revoking, state: "running" }] as const } : {}),
+    menu: {
+        label: props.props.labels.rowMenu(token.name),
+        entries: [
+            {
+                id: "revoke",
+                label: props.props.labels.revoke,
+                tone: "danger",
+                isDisabled: token.isRevoking,
+                onAction: () => props.on.askRevoke(token.id),
+            },
+        ],
     },
+    actionPlacement: "end",
 })
 
 /** The token just created, shown once: it stays until the learner says it is saved, which is the page's main command meanwhile. */
@@ -154,7 +161,7 @@ const CreateDialog = (props: ConnectAiBaseProps) => {
                 placeholder={view.labels.namePlaceholder}
                 value={view.name}
                 onValueChange={props.on.changeName}
-                {...(view.isNameMissing ? { errorMessage: view.labels.createNeedsName } : {})}
+                {...(view.nameProblem === undefined ? {} : { errorMessage: view.nameProblem })}
             />
         </Dialog>
     )
@@ -167,6 +174,7 @@ const RevokeDialog = (props: ConnectAiBaseProps) => {
         <AlertDialog
             title={view.revokeTitle}
             description={view.labels.revokeText}
+            tone="negative"
             confirmLabel={view.labels.revokeConfirm}
             cancelLabel={view.labels.revokeKeep}
             isOpen={view.isRevokeOpen}
@@ -268,7 +276,6 @@ export const ConnectAiBase = (props: ConnectAiBaseProps) => {
                 <Endpoint {...props} />
                 <Stack gap="inline">
                     <Tokens {...props} />
-                    {view.notice === "" ? null : <Alert tone="negative" title={view.notice} />}
                 </Stack>
                 <Support {...props} />
             </Stack>

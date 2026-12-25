@@ -4,13 +4,22 @@ title: Hỏi thu hồi máy
 area: devices
 source: fe/apps/app/src/components/blocks/DevicesPair
 at: /devices
+purpose: "Người học muốn chắc trước khi thu hồi một máy, để không ngắt nhầm máy đang dùng."
 parts:
   question:
     title: câu hỏi và hậu quả
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
   revoke:
     title: nút Thu hồi máy
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
+    actions: ["Thu hồi máy"]
   keep:
     title: nút Giữ máy
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
+    actions: ["Giữ máy"]
 shapes:
   confirm:
     title: Hỏi trước khi thu hồi một máy

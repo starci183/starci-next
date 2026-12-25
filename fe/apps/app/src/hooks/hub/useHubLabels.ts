@@ -7,8 +7,8 @@ import type { HubLabelSet } from "./hub.shared"
 /** The weekly goals the learner may choose, as the back end accepts them. */
 const GOAL_CHOICES: ReadonlyArray<number> = [2, 3, 4, 5, 6, 7]
 
-/** Resolves the fixed words of the hub screen from the `app.hub` catalog; `status` is the result of the last goal save. */
-export const useHubLabels = (status: string): HubLabelSet => {
+/** Resolves the fixed words of the hub screen from the `app.hub` catalog; `problem` is why the chosen goal was refused. */
+export const useHubLabels = (problem: string): HubLabelSet => {
     const t = useTranslations("app.hub")
     return {
         pageTitle: t("pageTitle"),
@@ -46,7 +46,7 @@ export const useHubLabels = (status: string): HubLabelSet => {
             })),
             save: t("streak.goalSave"),
             cancel: t("streak.goalCancel"),
-            status,
+            problem,
         },
         experience: {
             verifiedLabel: t("experience.verified"),

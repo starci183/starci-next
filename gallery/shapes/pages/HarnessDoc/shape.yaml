@@ -5,6 +5,7 @@ area: harness
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/harness/docs/[doc]/page.tsx
 at: /harness/docs/[doc]
 workspace: "Bài đọc ba cột: danh sách bài, nội dung, mục lục"
+purpose: "Người học muốn đọc một bài giải thích về harness, nhảy tới mục cần xem hoặc chuyển sang bài khác."
 parts:
   head:
     title: Đường dẫn, tiêu đề, bốn tab
@@ -12,12 +13,17 @@ parts:
     place: frame
     was:
       - s1
+    component: Page
+    pick: ["page-header.choose.head:page", "tabs.choose.role:panels"]
+    actions: ["Chuyển tab"]
   nav:
     title: Danh sách bài
-    why: Cột chọn
+    why: "Cột chọn. Mã vẽ khác: cột chọn là Section danh sách có `isCurrent` trong DocsFrame, không phải ListBox."
     place: open
     actions:
       - Mở bài khác
+    component: Section
+    pick: "list-table.choose.role:pick"
   body:
     title: Nội dung bài
     why: Việc chính
@@ -26,12 +32,16 @@ parts:
       - s2
     actions:
       - Sao chép lệnh
+    component: Markdown
+    pick: "markdown.choose.renderer:article"
   outline:
     title: Trong bài này
     why: Nhảy tới mục
     place: open
     actions:
       - Nhảy tới mục
+    component: TableOfContents
+    pick: "lesson.choose.outline:long"
 shapes:
   article:
     title: Bài giải thích

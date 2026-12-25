@@ -4,48 +4,94 @@ title: Một mục cần duyệt
 area: career
 source: fe/apps/app/src/components/blocks/ReviewItem
 at: /review-queue/[itemId]
+purpose: "Giảng viên muốn đọc một dòng CV cùng bằng chứng của nó rồi xác minh, trả lại kèm ghi chú hoặc thu hồi."
 parts:
   header:
     title: đường dẫn và đầu trang
+    component: Page
+    pick: "page-header.choose.head:page"
   cv-card:
     title: thẻ dòng CV
+    component: SurfaceCard
+    pick: "card.choose.role:object"
   evidence-grade:
     title: bằng chứng và điểm AI
+    component: DescriptionList
+    pick: "section.choose.body:object"
   note:
     title: ô ghi chú
+    component: Textarea
+    pick: "text-field.choose.role:prose"
   return:
     title: nút Trả lại kèm ghi chú, trong thẻ của mục
+    actions: [Trả lại kèm ghi chú]
+    component: Button
+    pick: "action-group.choose.kind:approval"
   verify:
     title: nút Xác minh, nút chính đứng sau cùng
+    actions: [Xác minh]
+    component: Button
+    pick: "action-group.choose.kind:approval"
   due-line:
     title: lời nhắc hạn duyệt
+    component: Text
+    pick: "text.choose.role:copy"
   details:
     title: "ba hàng gập: tiêu chí, câu hỏi bảo vệ, lịch sử"
+    actions: [Mở hàng]
+    component: Accordion
+    pick: "section.choose.body:support"
   revoke-reason:
     title: ô lý do thu hồi
+    component: Textarea
+    pick: "text-field.choose.role:prose"
   revoke:
     title: nút Thu hồi dòng CV, hỏi lại trước khi làm
+    actions: [Thu hồi dòng CV]
+    component: Button
+    pick:
+      - "button.choose.role:text"
+      - "dialog-drawer.choose.role:confirm"
   header-plain:
     title: đường dẫn và tên trang
+    component: Page
+    pick: "page-header.choose.head:page"
   missing-notice:
     title: trạng thái không tìm thấy
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
   back-to-queue:
     title: nút Về hàng đợi
+    actions: [Về hàng đợi]
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
+    why: "EmptyNotice vẽ nút này từ `actionLabel`."
   forbidden-notice:
     title: trạng thái không được xem
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
   back-to-profile:
     title: nút Về hồ sơ
+    actions: [Về hồ sơ]
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
+    why: "EmptyNotice vẽ nút này từ `actionLabel`."
+  rules:
+    title: câu quy tắc duyệt dưới hai nút
+    component: Text
+    pick: "text.choose.role:copy"
 shapes:
   pending:
     title: Chờ quyết định
     has:
       - header
       - cv-card
+      - due-line
       - evidence-grade
       - note
       - return
       - verify
-      - due-line
+      - rules
       - details
     loading: true
     at: /review-queue/abc

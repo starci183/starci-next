@@ -5,22 +5,47 @@ area: essentials
 source: fe/packages/starci-next-ui/src/composites/CoursePattern
 component: CourseLesson
 at: /essentials/[course]/[lesson]?page=
+purpose: "Học viên muốn nhìn lại mình đã làm gì trong bài lab và trả lời được câu phỏng vấn đã mở đầu bài."
 parts:
   dau-bai-lab:
     title: đường dẫn Essentials và khóa học, tiêu đề, dòng số liệu, bảy tab
+    component: Page
+    pick: "page-header.choose.head:page"
+    actions: ["Chuyển trang bằng tab"]
   bao-con-ca-chua-qua:
     title: thông báo còn ca chưa qua kèm nút Về ca sự cố
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
+    actions: ["Về ca sự cố"]
   loi-ke-nguoi-day:
     title: người dạy, lời kể, câu hỏi trích
+    component: Text
+    pick:
+      - "text.choose.role:lesson-prose"
+      - "quote.choose.words:source"
+      - "identity-mark.choose.role:person"
   ten-cach-lam:
     title: tên cách làm
+    component: Text
+    pick: "text.choose.role:lesson-prose"
+    why: "Hàng này dùng `role=\"reading.title\"`; mã dùng `role=\"title.section\"`."
   cau-hoi-dao-sau:
     title: từng câu hỏi đào sâu và câu trả lời
+    component: IconTile
+    pick: "list-table.choose.role:list"
+    why: "Mã vẽ khác: các dòng IconTile và Text tự ghép, không phải `Section kind=\"list\"`."
   cau-tra-loi:
     title: câu trả lời phỏng vấn
+    component: Text
+    pick: "quote.choose.words:plain"
   cot-san-sang:
     title: "cột Bài lab trên máy bạn (đủ ca qua thì ghi Sẵn sàng nộp bài): thanh tiến độ, nút Sang Nộp
       bài có viền, ghi chú"
+    component: Progress
+    pick:
+      - "state.choose.progress:count"
+      - "button.choose.role:text"
+    actions: ["Sang Nộp bài"]
 shapes:
   pattern:
     title: Tổng kết
@@ -34,7 +59,7 @@ shapes:
       - cot-san-sang
     covers:
       - "mọi ca đã qua: không có thông báo, nút tô đặc"
-    loading: false
+    loading: true
     at: /essentials/c1/l1?page=pattern
     data: essentials/course-pattern-pattern
 considered: []

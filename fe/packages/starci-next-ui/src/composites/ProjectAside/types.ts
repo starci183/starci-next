@@ -21,7 +21,8 @@ export type MilestoneRowView = {
     readonly id: string
     readonly title: string
     readonly meta: string
-    readonly percent: number
+    readonly provedCount: number
+    readonly conceptCount: number
     readonly chip: ChipView
     readonly href: string
 }
@@ -177,13 +178,14 @@ export type RepoDialog = "edit" | "remove" | undefined
 export type ProjectDetailFields = {
     /** The deployed address in the field. */
     readonly deployed: string
+    /** Why the server refused the deployed address last sent, said under its field; typing clears it. */
+    readonly deployedProblem: string | undefined
     /** The repository address in the field. */
     readonly repo: string
-    /** The address last sent is not a GitHub repository; typing clears it. */
+    /** The address last sent was refused as not a GitHub repository; typing clears it. */
     readonly isRepoRefused: boolean
     readonly repoDialog: RepoDialog
     readonly secret: string | undefined
-    readonly issueWords: string
     /** The active language, for the times of the runs. */
     readonly locale: string
 }
@@ -207,7 +209,8 @@ export type CardProps = {
 /** The commands of the deployed-address card. */
 export type DeployCommands = {
     readonly deployed: (value: string) => void
-    readonly saveDeployed: () => void
+    /** Sends the address; true once the server took it. */
+    readonly saveDeployed: () => Promise<boolean>
     readonly runProbes: () => void
 }
 
@@ -221,9 +224,10 @@ export type DeployCardProps = CardProps & {
 /** The commands of the repository editor. */
 export type RepoCommands = {
     readonly repo: (value: string) => void
-    /** Sends the address; false when it is not a GitHub repository, so nothing was sent. */
-    readonly saveRepo: () => boolean
-    readonly removeRepo: () => void
+    /** Sends the address; true once the server took it, false when it was not sent or was refused. */
+    readonly saveRepo: () => boolean | Promise<boolean>
+    /** Rejects when the removal is refused. */
+    readonly removeRepo: () => Promise<void>
     /** Opens a dialog of the repository, or closes it. */
     readonly openRepoDialog: (dialog: RepoDialog) => void
 }

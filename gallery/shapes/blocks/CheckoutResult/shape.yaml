@@ -4,41 +4,68 @@ title: Kết quả thanh toán
 area: commerce
 source: fe/apps/app/src/components/blocks/CheckoutResult
 at: /premium/result
+purpose: "Người mua muốn biết đơn Premium của mình đã qua hay chưa và đi tiếp đúng chỗ."
 parts:
   trail-title:
     title: Đường dẫn Premium và tên trang
     actions:
       - Về Premium
+    component: Page
+    pick: "page-header.choose.head:page"
   order-line:
     title: Mã đơn trên đường dẫn
+    component: Page
+    pick: "page-header.choose.head:page"
+    why: "Đầu trang do Page vẽ từ `header`."
   waiting:
-    title: Vòng quay, câu đang xác nhận và lời dặn
+    title: "Thanh tiến trình không xác định, câu đang xác nhận và lời dặn"
+    component: Progress
+    pick: "state.choose.progress:unknown"
   home-button:
     title: Nút Về trang Học
     actions:
       - Về trang Học
+    component: Button
+    pick: "button.choose.role:text"
   facts:
     title: "Bảng đơn: mã đơn, gói, số tiền, cổng"
+    component: DescriptionList
+    pick: "section.choose.body:facts"
   facts-until:
     title: Bảng đơn có thêm Premium đến ngày nào
+    component: DescriptionList
+    pick: "section.choose.body:facts"
   unlocked:
     title: Thông báo thành công Premium đã mở, nút Mở Dự án nằm trong thông báo
     actions:
       - Mở Dự án
+    component: Alert
+    pick: "toast-alert.choose.owner:finished"
+    why: "Hàng này để Grammar quyết cách vẽ (by-grammar); mã vẽ Alert, mục considered của bản ghi đã chốt."
   failed-alert:
     title: Cảnh báo thanh toán không thành công
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
   retry-button:
     title: Nút Thử lại nằm trong cảnh báo
     actions:
       - Thử lại
+      - Tạo đơn mới
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
+    why: "Nút do Alert vẽ từ `action`."
   no-order:
     title: Câu không tìm thấy đơn và nút Về trang gói
     actions:
       - Về trang gói
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
   sign-in:
     title: Câu đăng nhập để xem và nút Đăng nhập
     actions:
       - Đăng nhập
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
 shapes:
   verifying:
     title: Đang chờ tiền về

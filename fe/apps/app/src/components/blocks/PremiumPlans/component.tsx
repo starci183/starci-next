@@ -248,9 +248,6 @@ export const PremiumPlansBase = (props: PremiumPlansBaseProps) => (
                     description={props.props.notice.description}
                 />
             )}
-            {props.props.failureText === undefined ? null : (
-                <Alert tone="negative" title={props.props.labels.failureTitle} description={props.props.failureText} />
-            )}
             {props.props.isEntitlementFailed ? <EntitlementFailed {...props} /> : null}
             <SlotView
                 slot={props.props.plans}

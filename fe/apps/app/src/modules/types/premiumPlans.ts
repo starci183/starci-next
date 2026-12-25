@@ -52,7 +52,6 @@ export interface PremiumPlansLabels {
     readonly renewValue: string
     readonly totalLabel: string
     readonly payNote: string
-    readonly failureTitle: string
     readonly startLabel: string
     readonly startingLabel: string
     readonly startUnavailable: string
@@ -77,7 +76,6 @@ export interface PremiumPlansData {
     readonly selectedPlan: string
     readonly isStarting: boolean
     readonly isStartAvailable: boolean
-    readonly failureText: string | undefined
     readonly notice: PremiumPlansNotice | undefined
     /** Whether the read of the reader's own plan failed. */
     readonly isEntitlementFailed: boolean

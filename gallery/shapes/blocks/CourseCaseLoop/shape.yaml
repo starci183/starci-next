@@ -5,46 +5,112 @@ area: essentials
 source: fe/packages/starci-next-ui/src/composites/CourseCaseLoop
 component: CourseLesson
 at: /essentials/[course]/[lesson]?page=
+purpose: "Học viên muốn chạy từng ca trên máy mình, thấy điều gì chưa đạt rồi sửa code cho tới khi mọi ca qua."
 parts:
   dau-bai-lab:
     title: đường dẫn Essentials và khóa học, tiêu đề, dòng số liệu, bảy tab
+    component: Page
+    pick: "page-header.choose.head:page"
   nut-sang-ca-su-co:
     title: nút Sang ca sự cố có viền
+    component: Button
+    pick: "button.choose.role:text"
+    actions: ["Sang ca sự cố"]
   cau-dan:
-    title: câu dẫn, số ca đã qua
+    title: câu dẫn
+    component: Text
+    pick: "section.choose.body:prose"
   ca-mo-chua-chay:
     title: "ca 1 mở: tình huống, điều kiện, lệnh chạy ca kèm nút chép, hàng Kẹt quá đóng"
+    component: Accordion
+    pick:
+      - "list-table.choose.role:list"
+      - "text-field.choose.role:copy"
+      - "section.choose.body:support"
+    why: "Mã vẽ khác: các ca là `Accordion` mở tại chỗ, không phải `Section kind=\"list\"`. Chưa hàng nào nói một danh sách việc chính mà bấm vào thì mở ngay dưới hàng."
   ca-dong-khoa:
     title: hai ca còn lại đóng ghi Đã khoá
+    component: Accordion
+    pick: "list-table.choose.role:list"
+    why: "Mã vẽ khác: các ca là `Accordion` mở tại chỗ, không phải `Section kind=\"list\"`. Chưa hàng nào nói một danh sách việc chính mà bấm vào thì mở ngay dưới hàng."
   dong-tien-do:
     title: dòng tiến độ
+    component: Text
+    pick: "state.choose.progress:count"
+    why: "Mã vẽ khác: chỉ một dòng chữ `Text`, không có `Progress steps`."
   bang-file-ban-sua:
     title: "bảng Những file bạn sửa: nhãn relay, code kèm tên file và nút Sao chép (ô chọn file đứng đầu
       khi có hơn một file), hai tab Kết quả và Log, trạng thái ca, giờ đồng bộ"
+    component: SurfaceCard
+    pick:
+      - "card.choose.role:object"
+      - "lesson.choose.code:excerpt"
+      - "tabs.choose.role:panels"
   ca-mo-khong-dat:
     title: "ca 1 mở ghi Không đạt: chuyện xảy ra, chưa sửa thì hỏng, điều kiện, cách sửa còn khoá, lệnh chạy ca kèm nút chép, hàng Kẹt quá đóng"
+    component: Accordion
+    pick:
+      - "list-table.choose.role:list"
+      - "text-field.choose.role:copy"
+      - "section.choose.body:support"
+    why: "Mã vẽ khác: các ca là `Accordion` mở tại chỗ, không phải `Section kind=\"list\"`. Chưa hàng nào nói một danh sách việc chính mà bấm vào thì mở ngay dưới hàng."
   ca-mo-loi-giai:
     title: "ca 1 đã mở lời giải: chuyện xảy ra, hỏng ở đâu, cách sửa kèm hai khối Trước và Sau, ý chính"
+    component: Accordion
+    pick:
+      - "list-table.choose.role:list"
+      - "grid.choose.content:pair"
+    why: "Mã vẽ khác: các ca là `Accordion` thay cho `Section kind=\"list\"`, hai khối Trước và Sau là `Grid kind=\"cards\"` hai cột thay cho `kind=\"pair\"`."
   ca-dong:
     title: hai ca còn lại đóng
+    component: Accordion
+    pick: "list-table.choose.role:list"
+    why: "Mã vẽ khác: các ca là `Accordion` mở tại chỗ, không phải `Section kind=\"list\"`. Chưa hàng nào nói một danh sách việc chính mà bấm vào thì mở ngay dưới hàng."
   bang-file-khong-dat:
     title: "bảng file: code kèm tên file và nút Sao chép, hai tab, mong đợi và thực tế (ca đang mở đã
       nói điều kiện không đạt)"
+    component: SurfaceCard
+    pick:
+      - "card.choose.role:object"
+      - "lesson.choose.code:excerpt"
+      - "tabs.choose.role:panels"
+      - "section.choose.body:facts"
   bao-lab-chua-dung:
     title: thông báo lab chưa dựng kèm nút Về Cài đặt
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
+    actions: ["Về Cài đặt"]
   ca-mo-cho-lab:
     title: ca 1 mở kèm nút chép lệnh và hàng Kẹt quá, hai ca đóng
+    component: Accordion
+    pick:
+      - "list-table.choose.role:list"
+      - "text-field.choose.role:copy"
+      - "section.choose.body:support"
+    why: "Mã vẽ khác: các ca là `Accordion` mở tại chỗ, không phải `Section kind=\"list\"`. Chưa hàng nào nói một danh sách việc chính mà bấm vào thì mở ngay dưới hàng."
+  du-doan:
+    title: "câu hỏi dự đoán trước lần chạy đầu, các lựa chọn theo hàng và nút Bỏ qua"
+    component: RadioGroup
+    pick: "select.choose.role:radio"
+    actions: ["Chọn câu trả lời", "Bỏ qua"]
+  dieu-kien-cua-ca:
+    title: "danh sách điều kiện ca kiểm, mỗi dòng kèm dấu trạng thái"
+    component: IconTile
+    pick: "identity-mark.choose.status:progress"
+  chuyen-vua-xay-ra:
+    title: "dòng thời gian của lần chạy không đạt"
+    component: IconTile
+    pick: "list-table.choose.role:timeline"
+    why: "Mã vẽ khác: các dòng IconTile đánh số tự ghép, không phải `Timeline`."
+  goi-y:
+    title: "các gợi ý đã mở và nút mở gợi ý kế tiếp"
+    component: Button
+    pick: "button.choose.role:text"
+    actions: ["Xem gợi ý"]
 shapes:
   loop:
     title: Vòng ca, ca đang mở chưa chạy
-    has:
-      - dau-bai-lab
-      - nut-sang-ca-su-co
-      - cau-dan
-      - ca-mo-chua-chay
-      - ca-dong-khoa
-      - dong-tien-do
-      - bang-file-ban-sua
+    has: [dau-bai-lab, nut-sang-ca-su-co, cau-dan, ca-mo-chua-chay, ca-dong-khoa, dong-tien-do, bang-file-ban-sua, dieu-kien-cua-ca, du-doan]
     covers:
       - ca đã đạt
     loading: false
@@ -52,37 +118,18 @@ shapes:
     data: essentials/course-case-loop-loop
   loop-failing:
     title: Vòng ca, ca không đạt
-    has:
-      - dau-bai-lab
-      - cau-dan
-      - ca-mo-khong-dat
-      - ca-dong
-      - dong-tien-do
-      - bang-file-khong-dat
-    covers:
-      - ca lỗi khi chạy
+    has: [dau-bai-lab, cau-dan, ca-mo-khong-dat, ca-dong, dong-tien-do, bang-file-khong-dat, dieu-kien-cua-ca, chuyen-vua-xay-ra, goi-y]
+    covers: ["ca lỗi khi chạy", "ca đã có diff: thêm lệnh xem phần code đã đổi kèm nút chép"]
     at: /essentials/c1/l1?page=unhappy
     data: essentials/course-case-loop-loop-failing
   loop-solved:
     title: Vòng ca sự cố, đã mở lời giải
-    has:
-      - dau-bai-lab
-      - cau-dan
-      - ca-mo-loi-giai
-      - ca-dong
-      - dong-tien-do
-      - bang-file-khong-dat
+    has: [dau-bai-lab, cau-dan, ca-mo-loi-giai, ca-dong, dong-tien-do, bang-file-khong-dat, dieu-kien-cua-ca]
     at: /essentials/c1/l1?page=unhappy
     data: essentials/course-case-loop-loop-solved
   loop-waiting:
     title: Vòng ca, lab chưa dựng
-    has:
-      - dau-bai-lab
-      - nut-sang-ca-su-co
-      - bao-lab-chua-dung
-      - cau-dan
-      - ca-mo-cho-lab
-      - dong-tien-do
+    has: [dau-bai-lab, nut-sang-ca-su-co, bao-lab-chua-dung, cau-dan, ca-mo-cho-lab, dong-tien-do, dieu-kien-cua-ca]
     at: /essentials/c1/l1?page=happy
     data: essentials/course-case-loop-loop-waiting
 considered: []

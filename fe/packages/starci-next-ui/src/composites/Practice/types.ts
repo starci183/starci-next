@@ -4,9 +4,6 @@ import type { PracticeExample } from "../PracticeProblemPanel"
 import type { PracticeResultState } from "../PracticeResult"
 import type { DataSlot, SlotLabels } from "../SlotView"
 
-/** Issue state for run/submit or hint requests. */
-export type PracticeSolveIssue = "none" | "rateLimited" | "other"
-
 /** Active tab on the practice solve screen. */
 export type PracticeSolveTab = "problem" | "submissions" | "solution"
 
@@ -85,9 +82,6 @@ interface PracticeSolveLabels {
     readonly confirmTitle: string
     readonly confirmCancel: string
     readonly confirmAction: string
-    readonly rateLimited: string
-    readonly failed: string
-    readonly hintFailed: string
     readonly loadFailedCrumb: string
     readonly loadFailedNote: string
     readonly copy: string
@@ -99,10 +93,8 @@ interface PracticeSolveState {
     readonly languages: ReadonlyArray<PracticeSolveLanguageOption>
     readonly language: string
     readonly code: string
-    readonly issue: PracticeSolveIssue
     readonly result: PracticeResultState
     readonly hints: ReadonlyArray<PracticeHintItem>
-    readonly hintIssue: PracticeSolveIssue
     readonly isBusy: boolean
     readonly isRevealingHint: boolean
     readonly tab: PracticeSolveTab
@@ -144,7 +136,7 @@ interface PracticeSolveHandlers {
     readonly submit: () => void
     readonly reveal: () => void
     readonly openSolution: () => void
-    readonly confirmSolution: () => void
+    readonly confirmSolution: () => Promise<void>
     readonly cancelSolution: () => void
     readonly moreSubmissions: () => void
     readonly retrySubmissions: () => void

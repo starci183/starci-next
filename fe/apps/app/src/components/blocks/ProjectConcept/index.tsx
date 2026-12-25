@@ -4,25 +4,11 @@ import type { ConceptEditor } from "@starci-next/ui"
 import { useFormatter, useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
 import { projectConceptViewOf, useConceptEvidenceExtras, useProjectConceptLabels } from "@/hooks/projectConcept"
-import { issueWordsOf } from "@/hooks/projectMilestone"
-import { isProjectMissing, useConceptForms, useProjectActions, type ProjectIssue, type StoredPointer } from "@/hooks/projects"
+import { isProjectMissing, useConceptForms, useProjectActions, type StoredPointer } from "@/hooks/projects"
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryProjectMilestoneSwr, useQueryProjectSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
 import { PROJECT_CONCEPT_PLACEHOLDER, ProjectConceptBase } from "./component"
-
-type Translate = ReturnType<typeof useTranslations>
-
-/** The words of the refusal of the last probe run; empty for none. */
-const probeWordsOf = (t: Translate, issue: ProjectIssue): string => {
-    const key: Readonly<Partial<Record<ProjectIssue, string>>> = {
-        targetRefused: "detail.error.targetRefused",
-        deployedMissing: "detail.error.deployedMissing",
-        rateLimited: "detail.error.rateLimited",
-    }
-    const found = key[issue]
-    return found === undefined ? "" : t(found)
-}
 
 /** What the route hands the concept block: the segments of the address. */
 type ProjectConceptProps = {
@@ -63,7 +49,6 @@ export const ProjectConcept = (props: ProjectConceptProps) => {
             : projectConceptViewOf(t, format, milestone.data, project.data, props.conceptId, extras)
     useDocumentTitle(view === undefined ? undefined : `${view.concept.label} · ${t("pageTitle")}`)
     const settled = mapSlot(slotOfSwr(milestone), () => view ?? PROJECT_CONCEPT_PLACEHOLDER)
-    const issueWords = issueWordsOf(t, forms.issue) || probeWordsOf(t, actions.issue)
     return (
         <ProjectConceptBase
             props={{
@@ -82,7 +67,7 @@ export const ProjectConcept = (props: ProjectConceptProps) => {
                 draft: forms.draftOf(props.conceptId),
                 isBusy: forms.pendingId === props.conceptId,
                 isProbing: actions.isProbing,
-                issueWords,
+                problem: forms.problemOf(props.conceptId),
                 editor,
             }}
             on={{

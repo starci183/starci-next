@@ -4,19 +4,38 @@ title: Đổi địa chỉ đã triển khai
 area: projects
 source: fe/apps/app/src/components/blocks/ProjectDetail
 at: /projects/[projectId]
+purpose: "Người học muốn ghi hoặc đổi địa chỉ dự án đã triển khai để server probe đúng nơi."
 parts:
   title:
     title: tiêu đề hộp thoại
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   note:
     title: lời giải thích probe
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   url-field:
-    title: ô địa chỉ đã triển khai
+    title: "ô địa chỉ đã triển khai, câu lỗi ngay dưới ô khi máy chủ không nhận"
+    component: Input
+    pick: ["text-field.choose.role:line", "toast-alert.choose.owner:field"]
   close:
     title: nút đóng ở góc
+    actions:
+      - Đóng
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   cancel:
     title: nút Huỷ
+    actions:
+      - Huỷ
+    component: Button
+    pick: "action-group.choose.kind:decision"
   save:
     title: nút chính Lưu địa chỉ
+    actions:
+      - Lưu địa chỉ
+    component: Button
+    pick: "action-group.choose.kind:decision"
 shapes:
   editor:
     title: Sửa địa chỉ
@@ -27,6 +46,8 @@ shapes:
       - close
       - cancel
       - save
+    covers:
+      - "máy chủ không nhận địa chỉ: câu lỗi dưới ô, hộp còn mở"
     at: /projects/p1
     data: projects/project-detail-deploy-editor
 considered: []

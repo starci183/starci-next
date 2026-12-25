@@ -4,54 +4,167 @@ title: Giải bài luyện code
 area: practice
 source: fe/apps/app/src/components/blocks/PracticeSolve
 at: /practice/[slug]
+purpose: "Người học muốn đọc đề, viết code, chạy thử rồi nộp để được chấm, xem lại lần nộp hoặc mở lời giải."
 parts:
   breadcrumb:
     title: "đường dẫn: Luyện code, dạng bài (bấm được), tên bài"
+    actions:
+      - Luyện code
+      - Dạng bài
+    component: Page
+    pick: "page-header.choose.head:page"
   title-limits:
-    title: tên bài và dòng độ khó, giới hạn
+    title: "tên bài và dòng độ khó, giới hạn, vị trí Bài x/y"
+    component: Page
+    pick: "page-header.choose.head:page"
   run-submit:
     title: nút Chạy thử và nút Nộp bài; bài đã Accepted thì là nút Bài tiếp theo
     was:
       - next-button
+    actions:
+      - Chạy thử
+      - Nộp bài
+      - Bài tiếp theo
+    component: Button
+    pick: "action-group.choose.kind:decision"
   tabs:
     title: ba tab Đề bài, Bài nộp, Lời giải
+    actions:
+      - Đổi tab
+    component: Page
+    pick:
+      - "page-header.choose.head:page"
+      - "tabs.choose.role:panels"
+    why: "Page vẽ các tab từ `header.tabs`."
   problem-pane:
     title: "ô đề: đề bài; Ví dụ gồm khối đầu vào và đầu ra, mỗi khối có nút Copy; hàng Gợi ý gập kèm số
       đã mở"
+    actions:
+      - Sao chép
+      - Mở gợi ý
+    component: Markdown
+    pick:
+      - "pane-grid.choose.frame:grid"
+      - "markdown.choose.renderer:article"
+      - "lesson.choose.code:titled"
+      - "section.choose.body:support"
   editor-pane:
     title: "ô làm bài: tiêu đề Bài làm của bạn, ô chọn ngôn ngữ, câu về máy chấm, ô mã, nút đỏ Về mã
       khởi đầu dưới ô mã"
+    actions:
+      - Chọn ngôn ngữ
+      - Viết mã
+      - Về mã khởi đầu
+    component: Textarea
+    pick:
+      - "pane-grid.choose.frame:grid"
+      - "select.choose.role:select"
+      - "text-field.choose.role:prose"
+      - "dialog-drawer.choose.role:confirm"
   verdict-band:
     title: dải kết quả chấm trên cùng
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
   test-results:
     title: "Kết quả dưới ô mã: từng test kèm thời gian và bộ nhớ; test ví dụ trượt mở đầu vào, đáp án,
       đầu ra, mỗi khối có nút Copy"
+    actions:
+      - Sao chép
+    component: Section
+    pick:
+      - "list-table.choose.role:list"
+      - "lesson.choose.code:titled"
   compile-band:
     title: dải Lỗi biên dịch trên cùng
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
   compile-output:
     title: "Kết quả dưới ô mã: đầu ra của trình biên dịch có nút Copy"
+    actions:
+      - Sao chép
+    component: CodeBlock
+    pick: "lesson.choose.code:titled"
   next-instead-of-run:
     title: nút Bài tiếp theo (thay cho Chạy thử và Nộp bài)
+    actions:
+      - Bài tiếp theo
+    component: Button
+    pick: "button.choose.role:text"
   accepted-band:
     title: dải đạt kèm nút Xem lời giải
+    actions:
+      - Xem lời giải
+    component: Alert
+    pick: "toast-alert.choose.owner:durable"
+    why: "Mã vẽ khác: một `Alert` trên đầu trang mang nút Xem lời giải, không phải `Badge` trên chính bài."
   passed-results:
     title: "Kết quả dưới ô mã: từng test kèm thời gian và bộ nhớ"
+    component: Section
+    pick: "list-table.choose.role:list"
   submissions-title:
     title: tiêu đề danh sách lần nộp
+    component: Section
+    pick: "list-table.choose.role:list"
+    why: "Section vẽ tiêu đề từ `title`."
   submission-rows:
     title: "mỗi lần nộp: tên bài, số test và giờ nộp, nhãn kết quả"
+    component: Section
+    pick: ["list-table.choose.role:timeline", "chip.choose.repeat:progress"]
+    why: "Mã vẽ khác: các lần nộp là sự việc theo thứ tự thời gian kèm kết quả nên là Timeline, mã vẽ Section kiểu danh sách."
   submissions-none:
     title: dấu trống, một câu, nút chính Viết bài nộp đầu tiên
+    actions:
+      - Viết bài nộp đầu tiên
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:empty"
   solution-title:
     title: tiêu đề Lời giải mẫu
+    component: Section
+    pick: "page-header.choose.head:region"
   solution-tradeoff:
     title: một đoạn nói điều phải đánh đổi
+    component: Text
+    pick: "section.choose.body:prose"
   solution-button:
     title: nút Xem lời giải
+    actions:
+      - Xem lời giải
+    component: Button
+    pick:
+      - "button.choose.role:text"
+      - "dialog-drawer.choose.role:confirm"
   solution-seen:
     title: nhãn bài được ghi xem lời giải, chỉ khi mở trước lần Accepted đầu tiên
+    component: Text
+    pick: "chip.choose.repeat:trait"
   solution-body:
     title: "bài giải: tiêu đề, giải thích, khối mã có nút Copy"
+    actions:
+      - Sao chép
+    component: Markdown
+    pick:
+      - "markdown.choose.renderer:article"
+      - "lesson.choose.code:article"
+  submissions-more:
+    title: nút tải thêm lần nộp cũ hơn
+    actions:
+      - Xem thêm
+    component: Button
+    pick: "button.choose.role:text"
+  run-limit:
+    title: "thông báo đã hết lượt chạy, chờ rồi thử lại"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói, theo lời chủ."
+  refused-alerts:
+    title: "thông báo chưa chạy hoặc nộp được, chưa mở được gợi ý"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói."
+  solution-failed:
+    title: cảnh báo chưa đọc được lời giải
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
 shapes:
   solving:
     title: Đang làm bài, chưa nộp
@@ -62,6 +175,11 @@ shapes:
       - tabs
       - problem-pane
       - editor-pane
+      - run-limit
+      - refused-alerts
+    covers:
+      - hết lượt chạy
+      - chạy, nộp, mở gợi ý hoặc lời giải không được
     loading: true
     at: /practice/container-with-most-water
     data: practice/practice-solve-solving
@@ -118,6 +236,9 @@ shapes:
       - tabs
       - submissions-title
       - submission-rows
+      - submissions-more
+    covers:
+      - còn lần nộp cũ hơn thì có nút tải thêm
     at: /practice/container-with-most-water
     data: practice/practice-solve-submissions
   submissions-empty:
@@ -140,6 +261,10 @@ shapes:
       - solution-title
       - solution-tradeoff
       - solution-button
+      - solution-failed
+    covers:
+      - chưa đọc được lời giải
+      - "lời giải đã tính là đã xem mà trang chưa giữ: bấm Xem lời giải thì đọc ngay, không hỏi lại"
     at: /practice/container-with-most-water
     data: practice/practice-solve-solution-locked
   solution-open:

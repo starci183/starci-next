@@ -4,13 +4,24 @@ title: Hỏi xoá ảnh
 area: profile
 source: fe/apps/app/src/components/blocks/ProfileEdit
 at: /profile/edit
+purpose: "Người học muốn chắc chắn trước khi xoá ảnh đại diện, hoặc đổi ý và giữ lại ảnh."
 parts:
   question:
     title: câu hỏi và hậu quả
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
   remove:
     title: nút Xoá ảnh
+    actions:
+      - "Xoá ảnh"
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
   keep:
     title: nút Giữ ảnh
+    actions:
+      - "Giữ ảnh"
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
 shapes:
   confirm:
     title: Hỏi trước khi xoá ảnh

@@ -76,9 +76,7 @@ export const itemScreenOf = (
         isFlipping: card.isFlipping,
         issue: work.issue,
         back: work.flipped === undefined ? undefined : backOf(work.flipped, work.note, words),
-        isConflict: work.isConflict,
         isGrading: card.gradeAction.isGrading,
-        isGradeFailed: work.isGradeFailed,
     }
 }
 

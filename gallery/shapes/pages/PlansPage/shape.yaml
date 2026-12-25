@@ -4,12 +4,15 @@ title: Trang Premium
 area: commerce
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/premium/page.tsx
 at: /premium
+purpose: "Người học muốn biết Premium mở thêm những gì rồi chọn gói và trả tiền."
 parts:
   header:
     title: Tên trang và gói hiện tại
     shows: Premium, dòng gói hiện tại.
     why: Biết mình đang ở gói nào. Chưa đọc xong thì không nói gì, không đoán là Miễn phí.
     place: frame
+    component: Page
+    pick: "page-header.choose.head:page"
   plan:
     title: Chọn gói và trả tiền
     shows: "Hai gói với giá, thanh toán qua cổng nào, có tự gia hạn không, tổng, nút trả kèm số tiền.
@@ -22,17 +25,23 @@ parts:
       - Gia hạn
       - Đăng nhập để tiếp tục
       - Thử lại
+    component: RadioGroup
+    pick: ["select.choose.role:radio", "section.choose.body:facts", "button.choose.role:text", "empty-state.choose.cause:failed-value"]
   compare:
     title: Premium mở khóa gì
     shows: Bảng Miễn phí và Premium theo phần học.
     why: Các hàng người đọc so sánh.
     place: open
+    component: DataTable
+    pick: "list-table.choose.role:table"
   faq:
     title: Hỏi nhanh
     shows: Ba câu hỏi đóng.
     why: Ba câu hỏi phụ; câu trả lời đọc khi cần. Việc không tự gia hạn đã đứng mở ở phần trả tiền.
     place: accordion
     answer: Tiêu đề mỗi hàng là câu hỏi
+    component: Accordion
+    pick: "section.choose.body:support"
 shapes:
   plans:
     title: Chọn gói

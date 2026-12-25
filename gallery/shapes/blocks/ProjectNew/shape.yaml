@@ -4,37 +4,95 @@ title: Tạo dự án
 area: projects
 source: fe/apps/app/src/components/blocks/ProjectNew
 at: /projects/new
+purpose: "Người học muốn tạo một dự án của mình, lấy bí mật CI và lệnh để nối repo."
 parts:
   header:
     title: đường dẫn Dự án, tiêu đề, mô tả
+    actions:
+      - Dự án
+    component: Page
+    pick: "page-header.choose.head:page"
   name-field:
     title: ô tên dự án, ô duy nhất bắt buộc
+    component: Input
+    pick: "text-field.choose.role:line"
   kind-choice:
     title: "chọn loại: Ứng dụng hoặc Agent"
+    component: RadioGroup
+    pick: "select.choose.role:radio"
   repo-field:
     title: ô repo GitHub
+    component: Input
+    pick: "text-field.choose.role:line"
   repo-error:
     title: câu báo cần repo GitHub ngay dưới ô repo
+    component: Input
+    pick: "toast-alert.choose.owner:field"
+    why: "Input vẽ câu này từ `errorMessage`."
   deploy-field:
     title: ô địa chỉ deploy kèm gợi ý
+    component: Input
+    pick: "text-field.choose.role:line"
   submit:
     title: nút Tạo dự án, đứng cuối, luôn bấm được; thiếu tên thì báo ngay ở ô tên
+    actions:
+      - Tạo dự án
+    component: Button
+    pick: "action-group.choose.kind:decision"
   cancel:
     title: nút Huỷ
+    actions:
+      - Huỷ
+    component: Button
+    pick: "action-group.choose.kind:decision"
   commands:
     title: hàng đóng lệnh chạy trong repo (mở ra có ô sao chép lệnh)
+    actions:
+      - Sao chép lệnh
+    component: Accordion
+    pick:
+      - "section.choose.body:support"
+      - "text-field.choose.role:copy"
   agent-tool:
     title: chọn công cụ agent
+    component: RadioGroup
+    pick: "select.choose.role:words"
   secret-note:
     title: tiêu đề Chép bí mật CI ngay, lời dặn rời trang là không chép lại được và nơi lưu
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
   secret-field:
     title: ô bí mật CI che chữ có nút sao chép
+    actions:
+      - Sao chép bí mật
+    component: CopyField
+    pick: "text-field.choose.role:secret"
   open-project:
     title: nút chính Mở dự án
+    actions:
+      - Mở dự án
+    component: Button
+    pick: "button.choose.role:text"
   terminal:
     title: ô sao chép lệnh init và run kèm mã dự án, câu StarCi không áp kiến trúc
+    actions:
+      - Sao chép lệnh
+    component: CopyField
+    pick: "text-field.choose.role:copy"
   header-created:
     title: đường dẫn Dự án và tiêu đề, không còn lời dặn điền biểu mẫu
+    component: Page
+    pick: "page-header.choose.head:page"
+  refused-create:
+    title: "thông báo chưa tạo được dự án"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói."
+  deployed-missing:
+    title: "thông báo đã tạo dự án nhưng chưa lưu được địa chỉ deploy"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói, theo lời chủ."
 shapes:
   form:
     title: Biểu mẫu ứng dụng
@@ -47,6 +105,9 @@ shapes:
       - cancel
       - submit
       - commands
+      - refused-create
+    covers:
+      - chưa tạo được dự án
     loading: false
     data: projects/project-new-form
   form-agent:
@@ -55,12 +116,12 @@ shapes:
       - header
       - name-field
       - kind-choice
+      - agent-tool
       - repo-field
       - deploy-field
       - cancel
       - submit
       - commands
-      - agent-tool
     data: projects/project-new-form-agent
   repo-refused:
     title: Không phải repo GitHub, báo ngay dưới ô
@@ -83,6 +144,9 @@ shapes:
       - secret-field
       - open-project
       - terminal
+      - deployed-missing
+    covers:
+      - chưa lưu được địa chỉ deploy
     data: projects/project-new-created
 considered: []
 review:

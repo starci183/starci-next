@@ -15,7 +15,8 @@ export interface PracticePatternItemView {
     readonly description: string
     /** How far a started pattern is; one not started has no chip. */
     readonly progress: PracticePatternProgressView | undefined
-    readonly percent: number
+    readonly acceptedCount: number
+    readonly problemCount: number
     readonly href: string
 }
 

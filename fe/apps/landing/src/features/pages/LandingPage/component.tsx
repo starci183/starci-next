@@ -1,4 +1,4 @@
-import { Button, Heading, Page, Section, Stack, Text } from "@starci/grammar/common"
+import { Hero, Page, Section, Stack } from "@starci/grammar/common"
 
 /** One of the areas of the product as the landing names it. */
 export type LandingArea = {
@@ -30,19 +30,11 @@ export type LandingPageBaseProps = {
 export const LandingPageBase = (props: LandingPageBaseProps) => (
     <Page measure="reading">
         <Stack gap="region">
-            <Stack gap="row">
-                <Heading level={1} scale="display">
-                    {props.props.title}
-                </Heading>
-                <Text as="p" tone="muted">
-                    {props.props.lede}
-                </Text>
-                <div>
-                    <Button endArrow href={props.props.appHref} variant="primary">
-                        {props.props.openApp}
-                    </Button>
-                </div>
-            </Stack>
+            <Hero
+                title={props.props.title}
+                description={props.props.lede}
+                primaryAction={{ label: props.props.openApp, href: props.props.appHref, endArrow: true }}
+            />
             <Section
                 kind="list"
                 layout="settings"

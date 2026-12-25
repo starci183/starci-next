@@ -4,7 +4,6 @@ export {
     captionOf,
     codeProblemOf,
     devicesLabelsOf,
-    devicesNoticeOf,
     fullReasonOf,
     metaOf,
     pairedDevicesOf,

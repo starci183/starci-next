@@ -4,22 +4,42 @@ title: Giao lại mục
 area: career
 source: fe/apps/app/src/components/blocks/ReviewQueue
 at: /review-queue
+purpose: "Giảng viên muốn giao một mục đang chờ cho người duyệt khác hoặc đưa về hàng của mình."
 parts:
   title:
     title: tiêu đề
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
+  close:
+    title: nút đóng ở góc
+    actions: [Đóng]
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   reviewer-select:
     title: ô chọn người duyệt
+    actions: [Chọn người duyệt]
+    component: Select
+    pick: "select.choose.role:select"
   hint:
     title: lời nhắc
+    component: Select
+    pick: "select.choose.role:select"
   cancel:
     title: nút Huỷ
+    actions: [Huỷ]
+    component: Button
+    pick: "action-group.choose.kind:decision"
   assign:
     title: nút Giao
+    actions: [Giao]
+    component: Button
+    pick: "action-group.choose.kind:decision"
 shapes:
   form:
     title: Chọn người nhận
     has:
       - title
+      - close
       - reviewer-select
       - hint
       - cancel

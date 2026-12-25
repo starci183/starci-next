@@ -23,7 +23,6 @@ export const usePublicCvLabels = (): PublicCvLabels => {
         allSources: t("allSources"),
         sourcesLabel: t("sourcesLabel"),
         figuresLabel: t("figuresLabel"),
-        verify: t("verify"),
         whyTitle: t("whyTitle"),
         steps: STEP_IDS.map((id) => ({ id, label: t(`steps.${id}.label`), description: t(`steps.${id}.description`) })),
         whyNote: t("whyNote"),

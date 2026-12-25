@@ -4,6 +4,7 @@ title: Harness, Build
 area: harness
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/harness/build/page.tsx
 at: /harness/build
+purpose: "Người học muốn chọn một build Harness để luyện hoặc xem build nào mình đã chứng minh."
 parts:
   head:
     title: Đường dẫn, tiêu đề, bốn tab
@@ -11,6 +12,9 @@ parts:
     place: frame
     was:
       - s1
+    component: Page
+    pick: ["page-header.choose.head:page", "tabs.choose.role:panels"]
+    actions: ["Chuyển tab"]
   list:
     title: Các build và tab lọc
     why: Chọn build để làm; lọc không có build nào thì tab vẫn còn
@@ -21,6 +25,8 @@ parts:
       - Lọc theo trạng thái
       - Xoá bộ lọc
       - Mở build
+    component: Section
+    pick: ["list-table.choose.role:list", "tabs.choose.role:filter"]
 shapes:
   list:
     title: Danh sách build

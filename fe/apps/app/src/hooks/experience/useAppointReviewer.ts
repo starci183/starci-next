@@ -46,7 +46,6 @@ export const useAppointReviewer = (input: AppointReviewerInput): AppointReviewer
         problem: names.problem ?? (isIdMissing ? t("reviewerSubjectMissing") : undefined),
         isWorking: write.isWorking,
         isOpen: openForm === "appoint",
-        outcome: write.outcome,
         on: {
             open: () => {
                 setIsIdMissing(false)

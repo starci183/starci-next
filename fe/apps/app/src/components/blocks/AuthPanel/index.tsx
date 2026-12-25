@@ -11,9 +11,10 @@ import {
     useSignedInGuard,
     type AuthMode,
     type AuthState,
+    type Translator,
     type SocialProvider,
 } from "@/hooks/auth"
-import { fieldErrorsOf, noticeOf, type Translator } from "@/hooks/authNotices"
+import { fieldErrorsOf } from "@/hooks/authNotices"
 import { githubSignInEnabled, googleSignInEnabled } from "@/modules/config"
 import { useSignInModalStore } from "@/hooks/zustand/signInModal"
 import { AuthPanelBase, type AuthPanelBaseProps, type AuthPanelShape, type AuthSubtitleSegment } from "./component"
@@ -158,7 +159,6 @@ export const AuthPanel = (props: AuthPanelProps) => {
                 ...heading,
                 isEmbedded: props.presentation === "modal",
                 ...fieldErrorsOf(state, isTermsAccepted, t),
-                notice: noticeOf(state, t),
                 hasSocial: socialProvidersOf().length > 0 && state.step === "details" && state.mode !== "forgot",
                 social: socialLabelsOf(state, t),
                 details: detailsLabelsOf(state, t),

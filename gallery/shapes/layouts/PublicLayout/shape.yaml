@@ -4,15 +4,24 @@ title: Khung công khai cho nhà tuyển dụng
 area: cv
 source: fe/apps/app/src/features/layouts/PublicLayout
 at: /cv/an
+purpose: "Nhà tuyển dụng không có tài khoản muốn xem CV hoặc xác minh một dòng trong CV, bằng ngôn ngữ của mình."
 parts:
   logo:
     title: logo và tên StarCi Next, bấm về trang chủ
+    component: Link
+    pick: "button.choose.role:media-destination"
   ngon-ngu:
     title: nút đổi ngôn ngữ
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
   dang-nhap:
     title: nút Đăng nhập
+    component: Button
+    pick: "button.choose.role:text"
   vung-noi-dung:
     title: vùng nội dung của trang
+    component: WorkspaceShell
+    pick: "pane-grid.choose.frame:shell"
 shapes:
   public:
     title: Thanh trên và vùng nội dung

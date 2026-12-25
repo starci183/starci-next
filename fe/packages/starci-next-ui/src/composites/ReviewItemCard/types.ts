@@ -48,13 +48,10 @@ export type ReviewItemScreen = {
     readonly cloze: ReadonlyArray<ReviewClozeView>
     readonly note: string
     readonly isFlipping: boolean
-    readonly issue: "none" | "soon" | "invalid" | "failed"
+    readonly issue: "none" | "soon" | "invalid"
     /** The revealed answer and the buttons; undefined before the flip. */
     readonly back: ReviewBackView | undefined
     readonly isGrading: boolean
-    readonly isGradeFailed: boolean
-    /** The card was graded on another device meanwhile. */
-    readonly isConflict: boolean
 }
 
 type ReviewSummaryScreenLevelsItem = { readonly id: string; readonly term: string; readonly value: string }
@@ -88,21 +85,14 @@ export type ReviewSessionLabels = {
     readonly retrievalSoonNote: string
     readonly skip: string
     readonly clozeTitle: string
-    readonly clozeChoose: string
     readonly clozeCorrect: string
     readonly clozeWrong: string
     readonly rateQuestion: string
     readonly rateGroup: string
     readonly shortcuts: string
     readonly spaceHint: string
-    readonly saveFailedTitle: string
-    readonly saveFailedBody: string
-    readonly retry: string
     readonly recalled: string
     readonly answerTitle: string
-    readonly conflictTitle: string
-    readonly conflictBody: string
-    readonly reload: string
     readonly emptyTitle: string
     readonly emptyText: string
     readonly emptyDecks: string
@@ -124,5 +114,4 @@ export type ReviewItemCommands = {
     readonly grade: (grade: ReviewBackView["grades"][number]["grade"]) => void
     readonly skip: () => void
     readonly retry: () => void
-    readonly reload: () => void
 }

@@ -1,4 +1,4 @@
-import { Button, DescriptionList, Page, Section, Stack } from "@starci/grammar/common"
+import { Button, CheckList, Page, Section, Stack } from "@starci/grammar/common"
 
 /** One titled line of a list of the pitch: the step or the thing Premium opens. */
 export type PitchLine = { readonly id: string; readonly title: string; readonly text: string }
@@ -59,10 +59,10 @@ export const ProjectsPitchBase = (props: ProjectsPitchBaseProps) => {
                     empty={null}
                 />
                 <Section title={labels.includedTitle} headingLevel={2}>
-                    <DescriptionList
+                    <CheckList
                         items={labels.included.map((each) => ({
                             id: each.id,
-                            term: each.title,
+                            label: each.title,
                             description: each.text,
                         }))}
                     />

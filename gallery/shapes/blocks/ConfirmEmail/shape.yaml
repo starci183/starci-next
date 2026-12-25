@@ -4,13 +4,36 @@ title: Xác nhận email
 area: auth
 source: fe/apps/app/src/components/blocks/ConfirmEmail
 at: /sign-in/confirm
+purpose: "Người vừa bấm liên kết trong email muốn biết địa chỉ đã được xác nhận chưa, rồi đăng nhập hoặc xin liên kết mới."
 parts:
   ket-qua:
     title: tiêu đề và câu kết quả
+    component: Heading
+    pick: "page-header.choose.head:auth"
+    why: "Khung EntryFrame do layout vẽ; khối này chỉ viết tiêu đề và câu kết quả."
   nut-dang-nhap:
     title: nút Đăng nhập
+    component: Button
+    pick: "button.choose.role:text"
+    actions: ["Đăng nhập"]
   xin-lien-ket-moi:
     title: ô Email và nút Gửi liên kết mới
+    component: Form
+    pick:
+      - "entry-frame.choose.role:ordinary"
+      - "text-field.choose.role:line"
+      - "button.choose.role:text"
+    actions: ["Gửi liên kết mới"]
+  loi-tu-choi:
+    title: "lời chưa gửi được liên kết mới"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói, theo lời chủ."
+  da-gui:
+    title: "thông báo đã gửi yêu cầu"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Việc vừa gửi xong thì thông báo nổi nói, không dùng Alert."
 shapes:
   result:
     title: Kết quả liên kết
@@ -29,9 +52,14 @@ shapes:
       - ket-qua
       - xin-lien-ket-moi
       - nut-dang-nhap
+      - loi-tu-choi
     covers:
       - liên kết đã dùng, hết hạn hoặc thiếu token
     loading: false
+    data: auth/confirm-email-invalid
+  resent:
+    title: Đã gửi yêu cầu liên kết mới
+    has: [ket-qua, da-gui, xin-lien-ket-moi, nut-dang-nhap]
     data: auth/confirm-email-invalid
 considered: []
 review:

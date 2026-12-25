@@ -26,6 +26,7 @@
 {"data":{},"findings":[],"hash":"0310ede26845ccc99114a24dedaf1e4ee513965d725e0b2cdccf9064441c9335","path":"gallery/data/auth/sign-in-reset-page-form.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"407486a2f4677c14b36311e652d0ad879596a35670272e64cc7a30a3b64e701a","path":"gallery/data/career/experience-list-claim-refused.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"d4570a55968303b341e7069faf88b38053d183ab54acab5ca02b2edb1d34b433","path":"gallery/data/career/experience-list-edit-editor.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"dfbc1bf6f762251f8253397ff9baab0bcb26b1463fbff23bca8633f0879f200e","path":"gallery/data/career/experience-list-edit-returned.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"0e36ce40098cf94e9702fc7348eef645dda1c855a88e9142e1789ae98140eb43","path":"gallery/data/career/experience-list-first-visit.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"008bffc99fa3e2f7efcc9a238d23ba024102a55e69c4975dfdd495e74602ee8c","path":"gallery/data/career/experience-list-no-match.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"734332874d9027d2424919d65166e25764f4a13b35df0f13731e2f6504d96ee7","path":"gallery/data/career/experience-list-settled.json","step":"file-rules"}
@@ -141,7 +142,6 @@
 {"data":{},"findings":[],"hash":"1aeaccf02effbf571be33c0ee40628db7f82a0aac35854dd2fc6205f36b76b4c","path":"gallery/data/learn/app-layout-menu-collapsed.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"0d6575c6b2472c0aa707744f1890f608a129a68ec47016ed820fd374949553d5","path":"gallery/data/learn/app-layout-menu-open.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"1aeaccf02effbf571be33c0ee40628db7f82a0aac35854dd2fc6205f36b76b4c","path":"gallery/data/learn/app-sidebar-collapsed.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"90a0e575e1ded4fd1dedef2585fc901fb04a6ee08bd4ad919780ac1c0271d96a","path":"gallery/data/learn/app-sidebar-drawer-open.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"0d6575c6b2472c0aa707744f1890f608a129a68ec47016ed820fd374949553d5","path":"gallery/data/learn/app-sidebar-rail.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"61bc57fddf93fcb342d6305191fcc7f08b07f9937009eb77cf7ddbab1d070a9e","path":"gallery/data/learn/learn-hub-all-done.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"4eddea1d5cd4ec9dc26098572b09b1b02cf3491bbc511cf630ff662631957404","path":"gallery/data/learn/learn-hub-goal-choose.json","step":"file-rules"}
@@ -248,5 +248,5 @@
 {"data":{},"findings":[],"hash":"6afff854670c52ae74d22e57dd3c8a9d0fda1dd37b14bcde0f72301c82e3d7c8","path":"gallery/data/review/review-today-first-shape.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"6afff854670c52ae74d22e57dd3c8a9d0fda1dd37b14bcde0f72301c82e3d7c8","path":"gallery/data/review/review-today-first.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"d3c1a735e4cd5b4e85a4455e7bae8cd702c08af423e79e10df2ceff11902f5b5","path":"gallery/data/review/review-today-goal-choose.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"f9e077f40c576175d935fc8d21a7c15935777c9ca67781cb983b50a6af7e76b9","path":"gallery/data/review/review-today-goal-custom.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"740d108f62d2af328708ae2984900c58b7bfa70514c84cfa102bb97714abad79","path":"gallery/data/review/review-today-goal-custom.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"45fdabe7f17763e6414faa0b7ec63dd29bca4452dcbdbeaa15b160f7a785a3fa","path":"gallery/data/review/review-today-nothing.json","step":"file-rules"}

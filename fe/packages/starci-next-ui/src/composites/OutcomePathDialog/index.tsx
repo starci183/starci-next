@@ -1,5 +1,4 @@
-import type { ReactNode } from "react"
-import { Badge, Button, Dialog, Heading, Section, Stack, Text } from "@starci/grammar/common"
+import { Badge, Button, CheckList, Dialog, Heading, Section, Stack, Text } from "@starci/grammar/common"
 
 /** One check of the done outcome, in words. */
 export type OutcomeCheckView = {
@@ -51,8 +50,6 @@ type OutcomePathDialogProps = {
     readonly hasActive: boolean
     readonly labels: OutcomePathDialogLabels
     readonly isPending: boolean
-    /** What stands at the top of the body: why the choice made here was refused. */
-    readonly notice: ReactNode
     readonly onOpenChange: (isOpen: boolean) => void
     readonly onChoose: (id: string) => void
 }
@@ -78,23 +75,17 @@ const Stage = (props: StageProps) => (
 type PathBodyProps = {
     readonly path: OutcomePathDetailView
     readonly labels: OutcomePathDialogLabels
-    readonly notice: ReactNode
 }
 
 const PathBody = (props: PathBodyProps) => (
     <Stack gap="section">
-        {props.notice}
         <Text as="p">{props.path.pitch}</Text>
         <Stack gap="row">
             <Heading level={3}>{props.labels.checksTitle}</Heading>
             <Text as="p" tone="muted">
                 {props.labels.checksNote}
             </Text>
-            {props.path.checks.map((check) => (
-                <Text key={check.text} as="p">
-                    {check.text}
-                </Text>
-            ))}
+            <CheckList items={props.path.checks.map((check) => ({ id: check.text, label: check.text }))} />
         </Stack>
         <Section title={props.labels.stagesTitle} headingLevel={3}>
             {props.path.stages.map((stage) => (
@@ -105,7 +96,7 @@ const PathBody = (props: PathBodyProps) => (
 )
 
 /** The footer command: follow the path; a path the learner already follows has none, its state stands by the title. */
-type PathFooterProps = Omit<OutcomePathDialogProps, "path" | "onOpenChange" | "notice"> & {
+type PathFooterProps = Omit<OutcomePathDialogProps, "path" | "onOpenChange"> & {
     readonly path: OutcomePathDetailView
 }
 
@@ -125,12 +116,12 @@ export const OutcomePathDialog = (props: OutcomePathDialogProps) => {
             title={path?.title ?? ""}
             closeLabel={props.labels.close}
             size="lg"
-            description={path?.isCurrent === true ? <Badge state="inProgress">{props.labels.current}</Badge> : undefined}
+            description={
+                path?.isCurrent === true ? <Badge state="inProgress">{props.labels.current}</Badge> : undefined
+            }
             footer={path === undefined || path.isCurrent ? undefined : <PathFooter {...props} path={path} />}
         >
-            {path === undefined ? null : (
-                <PathBody path={path} labels={props.labels} notice={path.isCurrent ? null : props.notice} />
-            )}
+            {path === undefined ? null : <PathBody path={path} labels={props.labels} />}
         </Dialog>
     )
 }

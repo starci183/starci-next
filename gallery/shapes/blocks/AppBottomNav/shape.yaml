@@ -1,0 +1,27 @@
+schema: 2
+kind: block
+title: Thanh dưới trên điện thoại
+area: learn
+source: fe/apps/app/src/components/blocks/AppBottomNav
+app: app
+at: /
+purpose: "Người học trên điện thoại muốn chuyển sang khu khác của ứng dụng bằng một lần bấm."
+parts:
+  places:
+    title: "năm nơi: Học, Essentials, Dự án, Harness, Hồ sơ; nơi đang mở được đánh dấu"
+    component: BottomNav
+    pick: "bottom-nav.choose.compact:few"
+    why: "Người học mở Học mỗi ngày và app có đúng năm nơi, nên cả năm đứng trong thanh, không ngăn kéo."
+    actions: ["Mở một nơi"]
+shapes:
+  bar:
+    title: Thanh dưới
+    has:
+      - places
+    covers:
+      - màn giải bài Luyện code và phiên ôn tập không có thanh này, vì người học đang trả lời; lối ra là đường dẫn đầu trang
+    loading: false
+    widths:
+      - 390
+considered: []
+review: null

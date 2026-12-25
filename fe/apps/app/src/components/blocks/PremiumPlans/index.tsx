@@ -111,7 +111,6 @@ const labelsOf = (
     renewValue: t("renewValue"),
     totalLabel: t("totalLabel"),
     payNote: until === undefined ? t("payNote") : t("payNoteExtend", { date: until }),
-    failureTitle: t("failureTitle"),
     startLabel: until === undefined ? t("startLabel") : t("extendLabel"),
     startingLabel: t("startingLabel"),
     startUnavailable: t("startUnavailable"),
@@ -153,11 +152,6 @@ export const PremiumPlans = () => {
         session.status === "unknown" || (isSignedIn && mine.data === undefined && mine.error === undefined)
     const isEntitlementFailed = isSignedIn && mine.data === undefined && mine.error !== undefined
     const slotWords = slotLabels(t("empty"))
-    const failures = new Map([
-        ["session", t("failureSession")],
-        ["refused", t("failureRefused")],
-        ["other", t("failureOther")],
-    ])
     return (
         <PremiumPlansBase
             shape={shapeOf(session.status === "signed-out", until !== undefined)}
@@ -170,7 +164,6 @@ export const PremiumPlans = () => {
                 selectedPlan,
                 isStarting: checkout.isStarting,
                 isStartAvailable: isSignedIn && selectedPlan !== "",
-                failureText: checkout.failure === undefined ? undefined : failures.get(checkout.failure),
                 notice:
                     until === undefined
                         ? undefined

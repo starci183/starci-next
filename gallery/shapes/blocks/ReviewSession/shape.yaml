@@ -4,27 +4,44 @@ title: Phiên ôn tập
 area: review
 source: fe/apps/app/src/components/blocks/ReviewSession
 at: /review/session
+purpose: "Người học muốn ôn hết các thẻ đến hạn: tự nhớ lại, xem đáp án rồi chấm mình nhớ đến đâu."
 parts:
   dau-trang:
     title: Đường dẫn và số thẻ đã ôn
     actions:
       - Ôn tập
+    component: Page
+    pick: "page-header.choose.head:page"
   tien-do:
     title: Thanh tiến độ
+    component: Progress
+    pick: "state.choose.progress:share"
   cau-hoi:
     title: Thẻ câu hỏi
+    component: SurfaceCard
+    pick: "card.choose.role:object"
   ghi-nho:
     title: Ô ghi điều nhớ
+    component: Textarea
+    pick: "text-field.choose.role:prose"
   hien-dap-an:
     title: Nút Hiện đáp án
     actions:
       - Hiện đáp án
+    component: Button
+    pick: "button.choose.role:text"
   phim-space:
     title: Lời nhắc phím Space
+    component: Text
+    pick: "text.choose.role:copy"
   cho-trong:
     title: Ô chọn cho chỗ trống
+    component: RadioGroup
+    pick: "select.choose.role:words"
   dap-an:
     title: Đáp án
+    component: Markdown
+    pick: "markdown.choose.renderer:note"
   bon-muc:
     title: Bốn nút chấm kèm khoảng cách ôn
     actions:
@@ -32,30 +49,57 @@ parts:
       - Khó
       - Tốt
       - Dễ
+    component: Cluster
+    pick: "action-group.choose.kind:peers"
   phim-tat:
     title: Lời nhắc phím tắt
+    component: Text
+    pick: "text.choose.role:copy"
   tong-ket:
     title: Câu tổng kết
+    component: Text
+    pick: "section.choose.body:prose"
   so-theo-muc:
     title: Bốn con số theo mức
+    component: Section
+    pick: "data-views.choose.view:figures"
   ve-on-tap:
     title: Nút Về Ôn tập
     actions:
       - Về Ôn tập
+    component: Button
+    pick: "button.choose.role:text"
   the-doi:
-    title: Cảnh báo thẻ đã đổi, có nút tải lại
+    title: "thông báo thẻ đã đổi, có nút tải lại"
     actions:
       - Tải lại thẻ
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói, theo lời chủ."
   dau-trang-rong:
     title: Đường dẫn và tên trang
     actions:
       - Ôn tập
+    component: Page
+    pick: "page-header.choose.head:page"
   khong-co-the:
     title: Trạng thái rỗng cả trang
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:all-clear"
+    why: "Mã vẽ khác: không có `isAllClear`, thông báo mang biểu tượng Ôn tập và nút Chọn bộ thẻ, dùng chung cho người chưa thêm bộ nào."
   chon-bo:
     title: Nút Chọn bộ thẻ
     actions:
       - Chọn bộ thẻ
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:all-clear"
+    why: "EmptyNotice vẽ nút này từ `actionLabel`, còn hàng `all-clear` không cho hành động."
+  on-them-the-moi:
+    title: Nút Ôn thêm thẻ mới ở cuối phiên
+    actions:
+      - Ôn thêm thẻ mới
+    component: Button
+    pick: "button.choose.role:text"
 shapes:
   question:
     title: Câu hỏi
@@ -95,6 +139,7 @@ shapes:
       - dau-trang
       - tong-ket
       - so-theo-muc
+      - on-them-the-moi
       - ve-on-tap
     data: review/review-session-summary
   conflict:

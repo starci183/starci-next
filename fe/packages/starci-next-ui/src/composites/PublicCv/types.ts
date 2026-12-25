@@ -76,7 +76,6 @@ export type PublicCvLabels = {
     readonly allSources: string
     readonly sourcesLabel: string
     readonly figuresLabel: string
-    readonly verify: string
     readonly whyTitle: string
     readonly steps: ReadonlyArray<PublicCvLabelsStepsItem>
     readonly whyNote: string

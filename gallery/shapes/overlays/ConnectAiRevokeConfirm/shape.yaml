@@ -4,15 +4,26 @@ title: Xác nhận thu hồi mã
 area: connect
 source: fe/apps/app/src/components/blocks/ConnectAi
 at: /connect
+purpose: "Người học muốn chắc mình đang thu hồi đúng mã trước khi công cụ dùng mã đó mất kết nối."
 parts:
   question:
     title: dấu nguy hiểm và câu hỏi có tên mã
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
   what-is-lost:
     title: công cụ dùng mã mất kết nối ngay, mã không khôi phục được
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
   keep-token:
     title: nút Giữ mã
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
+    actions: ["Giữ mã"]
   revoke-token:
     title: nút đỏ Thu hồi mã
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
+    actions: ["Thu hồi mã"]
 shapes:
   confirm:
     title: Hỏi trước khi thu hồi

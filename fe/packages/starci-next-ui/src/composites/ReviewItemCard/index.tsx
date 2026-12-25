@@ -1,4 +1,4 @@
-import { Alert, Badge, Button, Cluster, Select, Stack, SurfaceCard, Text, Textarea } from "@starci/grammar/common"
+import { Alert, Badge, Button, Cluster, RadioGroup, Stack, SurfaceCard, Text, Textarea } from "@starci/grammar/common"
 import { withInlineCode } from "../LessonEssence/inline"
 import { ReviewAnswer } from "../ReviewAnswer"
 import type { ReviewItemCommands, ReviewItemScreen, ReviewSessionLabels } from "./types"
@@ -23,14 +23,11 @@ const Cloze = (props: ClozeProps) =>
         <Stack gap="section">
             {props.item.cloze.map((each) => (
                 <Stack key={each.n} gap="inline">
-                    <Select
+                    <RadioGroup
                         label={each.label}
-                        placeholder={props.labels.clozeChoose}
-                        options={each.choices.map((choice) => ({ id: choice, label: choice }))}
+                        options={each.choices.map((choice) => ({ value: choice, label: choice }))}
                         value={each.picked ?? null}
-                        onValueChange={(choice) => {
-                            if (choice !== null) props.onPick(each.n, choice)
-                        }}
+                        onValueChange={(choice) => props.onPick(each.n, choice)}
                     />
                     {each.result === "correct" ? <Badge state="done">{props.labels.clozeCorrect}</Badge> : null}
                     {each.result === "wrong" ? <Badge tone="warning">{props.labels.clozeWrong}</Badge> : null}
@@ -41,17 +38,11 @@ const Cloze = (props: ClozeProps) =>
 
 type NoticesProps = { readonly issue: ReviewItemScreen["issue"]; readonly labels: ReviewSessionLabels }
 
-/** The notices under the answer box: written grading is not available yet, or the call failed. */
-const Notices = (props: NoticesProps) => (
-    <>
-        {props.issue === "soon" ? (
-            <Alert tone="informative" title={props.labels.retrievalSoon} description={props.labels.retrievalSoonNote} />
-        ) : null}
-        {props.issue === "failed" ? (
-            <Alert tone="negative" title={props.labels.saveFailedTitle} description={props.labels.saveFailedBody} />
-        ) : null}
-    </>
-)
+/** The notice under the answer box: written grading is not available yet. */
+const Notices = (props: NoticesProps) =>
+    props.issue === "soon" ? (
+        <Alert tone="informative" title={props.labels.retrievalSoon} description={props.labels.retrievalSoonNote} />
+    ) : null
 
 type RecallProps = {
     readonly item: ReviewItemScreen
@@ -102,16 +93,6 @@ const Recall = (props: RecallProps) => {
 
 /** One item: where it comes from and what kind it is, the question, the cloze checks, the answer box, then the revealed answer and the grades. */
 const ReviewItemBody = (props: ReviewItemCardProps) => {
-    if (props.item.isConflict) {
-        return (
-            <Alert
-                tone="cautionary"
-                title={props.labels.conflictTitle}
-                description={props.labels.conflictBody}
-                action={{ label: props.labels.reload, onAction: props.on.reload }}
-            />
-        )
-    }
     if (props.item.back === undefined) {
         return (
             <Stack gap="section">

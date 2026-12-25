@@ -18,14 +18,13 @@ type ExperienceDraft = { readonly vi: string; readonly en: string }
 /** The lines the learner is editing, per item. */
 export type ExperienceDrafts = Readonly<Record<string, ExperienceDraft>>
 
-/** What the cards of the list need beyond the item: the words, the drafts, the item being written and the failures. */
+/** What the cards of the list need beyond the item: the words, the drafts, and the item being written. */
 export type ExperienceCardContext = {
     readonly copy: ExperienceListCopy
     readonly words: ExperienceWords
     readonly locale: string
     readonly drafts: ExperienceDrafts
     readonly busy: string | undefined
-    readonly failures: Readonly<Record<string, string>>
     readonly editing: ReadonlySet<string>
     readonly copiedId: string | undefined
     readonly origin: string
@@ -110,17 +109,16 @@ const cardOf = (item: ItemRead, context: ExperienceCardContext): ExperienceCardV
                       isCopied: context.copiedId === item.itemId,
                   }
                 : undefined,
-        notice: context.failures[item.itemId],
         isBusy: context.busy === item.itemId,
         isEditing: isOpen,
         isReturned,
     }
 }
 
-/** What the list draws besides the read: the drafts, the editors open, the item being written, the refusals in words and the copy marks. */
+/** What the list draws besides the read: the drafts, the editors open, the item being written, and the copy marks. */
 export type ExperienceCardState = Pick<
     ExperienceCardContext,
-    "drafts" | "busy" | "failures" | "editing" | "copiedId" | "origin" | "claimBusy"
+    "drafts" | "busy" | "editing" | "copiedId" | "origin" | "claimBusy"
 >
 
 /** The items of the read as the list draws them: the context they are worded in, and the card of one item. */

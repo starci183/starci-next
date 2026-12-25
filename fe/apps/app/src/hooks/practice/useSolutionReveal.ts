@@ -1,7 +1,9 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { useMutatePracticeSolutionSwr } from "@/hooks/swr"
+import { useRefusalToast } from "@/modules/toast"
 
 /** What the reveal of a sample solution needs: the problem, whether it may open unasked and how to bring its tab up. */
 type SolutionRevealInput = {
@@ -22,12 +24,15 @@ export type SolutionReveal = {
     readonly isFailed: boolean
     readonly isConfirmOpen: boolean
     readonly open: () => void
-    readonly confirm: () => void
+    /** Rejects when the solution does not open, so the question stays. */
+    readonly confirm: () => Promise<void>
     readonly cancel: () => void
 }
 
 /** Opens the sample solution of a problem, asking first while it is not Accepted. */
 export const useSolutionReveal = (input: SolutionRevealInput): SolutionReveal => {
+    const t = useTranslations("app.practice.solve")
+    const { refuse, closeLast } = useRefusalToast()
     const { trigger, isMutating: isPending } = useMutatePracticeSolutionSwr()
     const [solution, setSolution] = useState<string | null>(null)
     const [isCounted, setIsCounted] = useState(true)
@@ -35,15 +40,11 @@ export const useSolutionReveal = (input: SolutionRevealInput): SolutionReveal =>
     const [isConfirmOpen, setIsConfirmOpen] = useState(false)
     const reveal = async (): Promise<void> => {
         setIsFailed(false)
-        setIsConfirmOpen(false)
-        try {
-            const revealed = await trigger({ slug: input.slug, locale: input.locale })
-            setSolution(revealed.solution)
-            setIsCounted(revealed.countedForExperience)
-            input.show()
-        } catch {
-            setIsFailed(true)
-        }
+        closeLast()
+        const revealed = await trigger({ slug: input.slug, locale: input.locale })
+        setSolution(revealed.solution)
+        setIsCounted(revealed.countedForExperience)
+        input.show()
     }
     return {
         solution,
@@ -53,11 +54,20 @@ export const useSolutionReveal = (input: SolutionRevealInput): SolutionReveal =>
         isConfirmOpen,
         open: () => {
             input.show()
-            if (solution !== null || input.isRevealed) return
-            if (input.isOpenWithoutAsking) void reveal()
+            if (solution !== null) return
+            // Already counted as seen, or nothing left to lose: read it without asking.
+            if (input.isRevealed || input.isOpenWithoutAsking) void reveal().catch(() => setIsFailed(true))
             else setIsConfirmOpen(true)
         },
-        confirm: () => void reveal(),
+        confirm: async () => {
+            try {
+                await reveal()
+            } catch (error: unknown) {
+                refuse({ title: t("solutionFailed") })
+                throw error
+            }
+            setIsConfirmOpen(false)
+        },
         cancel: () => setIsConfirmOpen(false),
     }
 }

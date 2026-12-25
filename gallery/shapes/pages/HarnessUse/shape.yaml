@@ -4,6 +4,7 @@ title: Harness, Xài
 area: harness
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/harness/use/page.tsx
 at: /harness/use
+purpose: "Người học muốn biết máy mình đã chạy được Claude Code hoặc Codex chưa, thiếu gì thì sửa và đọc bài nào."
 questions:
   - Máy mình dùng được chưa?
   - Thiếu gì và sửa sao?
@@ -15,15 +16,19 @@ parts:
     place: frame
     was:
       - s1
+    component: Page
+    pick: ["page-header.choose.head:page", "tabs.choose.role:panels"]
   tool:
     title: Công cụ bạn dùng
     why: Hai tên ngắn, nhận ra bằng logo; để nhỏ, không khung
     place: open
     actions:
       - Chọn công cụ
+    component: RadioGroup
+    pick: ["select.choose.role:words", "identity-mark.choose.logo:option"]
   doctor:
     title: Máy đã sẵn sàng chưa
-    why: Họ mở trang vì câu này; kết quả và lệnh chạy lại là một phần
+    why: Họ mở trang vì câu này; kết quả và lệnh chạy lại là một phần. Hàng wrong chỉ nói về việc hỏng; khi máy đã sẵn sàng cùng Alert này báo tin tốt, chưa có hàng nào cho lời đó.
     place: open
     urgent: true
     was:
@@ -31,11 +36,15 @@ parts:
     actions:
       - Xem cách sửa
       - Sao chép lệnh
+    component: Alert
+    pick: ["toast-alert.choose.owner:wrong", "text-field.choose.role:copy"]
   doctor-others:
     title: Điều kiện còn lại
     why: Không hỏng thì chỉ cần con số
     place: accordion
     answer: 2 đã đạt, 1 chưa chạy
+    component: Accordion
+    pick: "section.choose.body:support"
   guides:
     title: Hướng dẫn
     why: Bài sửa đúng lỗi đang có thì đứng đầu
@@ -44,12 +53,16 @@ parts:
       - s2
     actions:
       - Mở bài
+    component: Section
+    pick: "list-table.choose.role:list"
   nothing:
     title: Chưa có nội dung cho công cụ này
     why: Các phần cùng trống vì một lý do thì nói một lần
     place: open
     actions:
       - Xem công cụ kia
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:several"
   trials:
     title: Bẫy thử agent
     why: Trả lời câu khác, lâu lâu mới xem, mỗi lần thử tốn tiền
@@ -59,6 +72,14 @@ parts:
       - s4
     actions:
       - Mở trang Bẫy thử agent
+  also-failing:
+    title: Điều kiện khác chưa đạt
+    why: Mỗi điều kiện một dòng lý do và đường sang bài sửa, nếu có
+    place: open
+    actions:
+      - Xem cách sửa
+    component: DescriptionList
+    pick: "list-table.choose.role:list"
 shapes:
   use:
     title: Máy còn thiếu
@@ -69,6 +90,7 @@ shapes:
       - doctor-others
       - guides
       - trials
+      - also-failing
     covers:
       - chưa kiểm máy lần nào
     loading: true

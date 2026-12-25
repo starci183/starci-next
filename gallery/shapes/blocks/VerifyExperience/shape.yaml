@@ -4,21 +4,39 @@ title: Xác minh một dòng CV
 area: career
 source: fe/apps/app/src/components/blocks/VerifyExperience
 at: /verify/[code]
+purpose: "Nhà tuyển dụng muốn kiểm tra một dòng trong CV có thật được StarCi xác minh và còn hiệu lực không."
 parts:
   verified-alert:
     title: báo Đã xác minh bởi StarCi, vai trò người ký và ngày
+    component: Alert
+    pick: "toast-alert.choose.owner:durable"
+    why: "Mã vẽ khác: là Alert affirmative, không phải Badge trên dòng được xác minh."
   cv-line:
     title: dòng CV, là tiêu đề của trang
+    component: Page
+    pick: "page-header.choose.head:page"
+    why: "Page vẽ dòng CV từ `header.title`."
   public-facts:
     title: "bảng thông tin công khai: phần học, bằng chứng, mã; thêm người ký, ngày ký khi đã thu hồi"
+    component: DescriptionList
+    pick: "section.choose.body:facts"
   recruiter-note:
     title: ghi chú cho nhà tuyển dụng
+    component: Text
+    pick: "text.choose.role:copy"
   revoked-alert:
     title: báo Mục này đã bị thu hồi, ngày thu hồi
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
   not-found-notice:
     title: báo không tìm thấy mã xác minh
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:system-page"
   back-home:
     title: nút Về trang chủ
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:system-page"
+    why: "EmptyNotice vẽ nút này từ `actionLabel`."
   top-bar:
     title: "Thanh trên"
     why: "Thanh này do PublicLayout vẽ, không phải khối này; nút đổi ngôn ngữ và Đăng nhập nằm trong bản ghi của PublicLayout"
@@ -27,8 +45,8 @@ shapes:
   verified:
     title: Còn hiệu lực
     has:
-      - verified-alert
       - cv-line
+      - verified-alert
       - public-facts
       - recruiter-note
     loading: true
@@ -37,8 +55,8 @@ shapes:
   revoked:
     title: Đã thu hồi
     has:
-      - revoked-alert
       - cv-line
+      - revoked-alert
       - public-facts
       - recruiter-note
     at: /verify/AB12-CD34-EF56

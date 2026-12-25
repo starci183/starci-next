@@ -2,8 +2,8 @@ import {
     Accordion,
     Button,
     EmptyNotice,
-    Meter,
     Page,
+    Progress,
     SearchField,
     Section,
     Stack,
@@ -51,7 +51,11 @@ const rowOf = (item: PracticePatternItemView, isLoading: boolean, isFirstVisit: 
         ? {}
         : {
               detail: (
-                  <Meter label={item.description} isLabelHidden size="sm" value={item.percent} isLoading={isLoading} />
+                  <Progress
+                      label={item.description}
+                      steps={{ total: item.problemCount, completed: item.acceptedCount }}
+                      isLoading={isLoading}
+                  />
               ),
           }),
 })

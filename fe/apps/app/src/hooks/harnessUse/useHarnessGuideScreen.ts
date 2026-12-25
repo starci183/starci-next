@@ -20,7 +20,6 @@ import { useDocumentTitle } from "@/hooks/title"
 import { doctorCommandOf } from "@/modules/harness-view"
 import { HARNESS_ROUTES, harnessGuidePath } from "@/modules/routes"
 import {
-    HARNESS_TOOLS,
     type DataSlot,
     type HarnessGuideNavItem,
     type HarnessGuidePageView,
@@ -61,7 +60,7 @@ type HarnessGuideScreenProps = {
     readonly slotLabels: SlotLabels
     readonly labels: HarnessGuideLabels
     readonly common: HarnessCommonLabels
-    readonly toolOptions: ReadonlyArray<HarnessGuideScreenPropsToolOptionsItem>
+    readonly toolOptions: readonly [HarnessGuideScreenPropsToolOptionsItem, HarnessGuideScreenPropsToolOptionsItem]
     /** Where the way back of a guide that could not be read leads. */
     readonly backHref: string
     readonly pageNotice: HarnessPageFailure | undefined
@@ -175,7 +174,10 @@ export const useHarnessGuideScreen = (route: GuideRoute): HarnessGuideScreen => 
             pageNotice,
             labels: guideLabelsOf(t),
             common,
-            toolOptions: HARNESS_TOOLS.map((each) => ({ id: each, label: common.tools[each] })),
+            toolOptions: [
+                { id: "claude", label: common.tools.claude },
+                { id: "codex", label: common.tools.codex },
+            ],
             backHref: HARNESS_ROUTES.use,
         },
         on: {

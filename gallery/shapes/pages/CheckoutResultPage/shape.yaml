@@ -4,6 +4,7 @@ title: Trang kết quả thanh toán
 area: commerce
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/premium/result/page.tsx
 at: /premium/result
+purpose: "Người vừa trả tiền muốn biết đơn đã được xác nhận chưa, không thành thì vì sao, và đi tiếp đâu."
 parts:
   header:
     title: Đơn nào
@@ -12,16 +13,20 @@ parts:
     place: frame
     actions:
       - Về Premium
+    component: Page
+    pick: "page-header.choose.head:page"
   notice:
     title: Trạng thái đơn
-    shows: Đang xác nhận, Premium đã mở, hoặc tin xấu kèm lý do.
-    why: Câu trả lời của máy chủ.
+    shows: "Đang xác nhận (Progress không xác định cùng chữ), Premium đã mở, tin xấu kèm lý do, hoặc không thấy đơn hay cần đăng nhập (EmptyNotice kèm nút đi tiếp)."
+    why: "Câu trả lời của máy chủ. Đơn hỏng hay hết hạn là Alert, không tìm thấy hoặc đã đăng xuất là EmptyNotice."
     place: open
+    component: Alert
+    pick: ["toast-alert.choose.owner:wrong", "toast-alert.choose.owner:finished", "state.choose.progress:unknown", "empty-state.choose.cause:failed"]
   action:
     title: Nút đi tiếp
     shows: Mở Dự án, Thử lại, Tạo đơn mới hoặc Về trang Học; đơn đã xong hay không thành thì nút nằm
       trong thông báo.
-    why: Đúng một nút theo trạng thái.
+    why: "Đúng một nút theo trạng thái. Nút trong thông báo do Alert hoặc EmptyNotice vẽ từ `action`; chỉ nút Về trang Học là Button mã tự viết."
     place: open
     actions:
       - Mở Dự án
@@ -30,11 +35,15 @@ parts:
       - Về trang Học
       - Đăng nhập
       - Về trang gói
+    component: Button
+    pick: "button.choose.role:text"
   facts:
     title: Thông tin đơn
     shows: Mã đơn, gói, số tiền, cổng, Premium đến ngày nào.
     why: Số tiền và mã đơn luôn đủ để tra khi cần.
     place: open
+    component: DescriptionList
+    pick: "section.choose.body:facts"
 shapes:
   result:
     title: Kết quả một đơn
@@ -51,10 +60,6 @@ considered:
     chosen: true
     why: Đơn thất bại hay hết hạn là tin xấu trong dữ liệu đã đọc, không phải lỗi tải; nút đi tiếp đứng
       ngay dưới câu trạng thái.
-  - option: "Giữ bản cũ: thẻ có viền, ngăn kéo, trang riêng cho kết nối AI"
-    chosen: false
-    why: "Trái luật Grammar mới: thẻ trong khung, ngăn kéo thay hộp thoại, hai nơi cho cùng việc nối
-      công cụ"
   - option: Dựng đúng bản vẽ đã duyệt bằng thành phần Grammar
     chosen: true
     why: Không có thành phần riêng của ứng dụng lặp lại thứ Grammar đã có; chỗ Grammar chưa có được ghi

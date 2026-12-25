@@ -4,39 +4,69 @@ title: Gói Premium
 area: commerce
 source: fe/apps/app/src/components/blocks/PremiumPlans
 at: /premium
+purpose: "Người học muốn biết Premium mở thêm những gì rồi chọn gói và trả tiền."
 parts:
   title:
     title: Tên trang
+    component: Page
+    pick: "page-header.choose.head:page"
   free-line:
     title: Câu gói hiện tại là Miễn phí
+    component: Page
+    pick: "page-header.choose.head:page"
+    why: "Câu do Page vẽ từ `header.meta`."
   refused-alert:
-    title: Cảnh báo chưa bắt đầu được thanh toán
+    title: "thông báo chưa bắt đầu được thanh toán"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói."
   term-alert:
     title: Thông báo đang là Premium, mua thêm cộng tiếp
+    component: Alert
+    pick: "section.choose.body:prose"
+    why: "Mã vẽ khác: câu đang là Premium không báo gì hỏng, là chữ trên nền; mã vẽ Alert thông tin."
   plan-choice:
     title: Hai gói chọn một (tháng, năm)
     actions:
       - Chọn gói
+    component: RadioGroup
+    pick: ["select.choose.role:radio", "chip.choose.repeat:offer"]
   payment-terms:
     title: Cổng thanh toán, không tự gia hạn, tổng tiền, lời dặn
+    component: DescriptionList
+    pick: ["section.choose.body:facts", "section.choose.body:prose"]
   pay-button:
     title: Nút Thanh toán kèm số tiền
     actions:
       - Thanh toán
+    component: Button
+    pick: "button.choose.role:text"
   extend-button:
     title: Nút Gia hạn kèm số tiền
     actions:
       - Gia hạn
+    component: Button
+    pick: "button.choose.role:text"
   sign-in-button:
     title: Nút Đăng nhập để tiếp tục
     actions:
       - Đăng nhập để tiếp tục
+    component: Button
+    pick: "button.choose.role:text"
   no-plans:
     title: Biểu tượng và câu chưa có gói nào
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:empty"
   compare:
     title: Bảng Miễn phí và Premium có gì
+    component: DataTable
+    pick: "list-table.choose.role:table"
   faq:
     title: Ba câu hỏi nhanh đóng
+    actions:
+      - Mở câu hỏi
+    component: Accordion
+    pick: "section.choose.body:support"
 shapes:
   free:
     title: Đang dùng miễn phí

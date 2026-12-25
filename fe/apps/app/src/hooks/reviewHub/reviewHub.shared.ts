@@ -169,7 +169,6 @@ export const reviewHubLabelsOf = (t: HubTranslator): ReviewTodayLabels => ({
     dialogOtherLabel: t("dialogOtherLabel"),
     goalOptionsLabel: t("goalOptionsLabel"),
     errorText: t("errorText"),
-    saveFailed: t("saveFailed"),
     recallError: t("recallError"),
 })
 
@@ -186,7 +185,6 @@ export const reviewDecksLabelsOf = (t: DecksTranslator): ReviewDecksLabels => ({
     add: t("add"),
     remove: t("remove"),
     emptyAdded: t("emptyAdded"),
-    emptyAddedText: t("emptyAddedText"),
     emptyAddedAction: t("emptyAddedAction"),
     errorText: t("errorText"),
     noMatch: t("noMatch"),

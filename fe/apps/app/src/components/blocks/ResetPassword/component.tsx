@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Alert, Button, Form, Input, Spinner, Stack } from "@starci/grammar/common"
+import { Button, Form, Input, Spinner, Stack } from "@starci/grammar/common"
 import { AuthCardHeading, AuthNewLinkForm, AuthPasswordLength, type AuthNewLinkFormView } from "@starci-next/ui"
 
 /** The dead-link state, with the form that mails a new link, for {@link ResetPasswordBase}. */
@@ -22,7 +22,6 @@ export interface ResetPasswordLength {
 export interface ResetPasswordData {
     readonly title: string
     readonly subtitle: string
-    readonly notice: string | undefined
     /** Set while the link is being checked: what the page is doing, in words. */
     readonly checking: string | undefined
     readonly invalid: ResetPasswordInvalid | undefined
@@ -66,7 +65,6 @@ const NewPasswordForm = (props: ResetPasswordBaseProps) => {
             isPending={props.props.isPending}
             onSubmit={props.on.submit}
         >
-            {props.props.notice === undefined ? null : <Alert tone="negative" title={props.props.notice} />}
             <Stack gap="identity">
                 <Input
                     id="auth-new-password"

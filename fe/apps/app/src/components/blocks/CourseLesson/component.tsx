@@ -42,16 +42,12 @@ const Notice = (props: NoticeProps) => (
     />
 )
 
-const Notices = (props: NoticesProps) => (
-    <>
-        {props.view.missing === undefined ? null : <Notice notice={props.view.missing} base={props.base} />}
-        {props.view.hintNotice === undefined ? null : <Notice notice={props.view.hintNotice} base={props.base} />}
-    </>
-)
+const Notices = (props: NoticesProps) =>
+    props.view.missing === undefined ? null : <Notice notice={props.view.missing} base={props.base} />
 
 /** Main column of a split page with page notices centered at the reading measure above the primary content. */
 const withNotices = (props: CourseLessonBaseProps, view: CourseLessonScreenView, primary: ReactNode): ReactNode =>
-    view.missing === undefined && view.hintNotice === undefined ? (
+    view.missing === undefined ? (
         primary
     ) : (
         <Stack gap="section">
@@ -256,7 +252,7 @@ const headerOf = (view: CourseLessonScreenView, props: CourseLessonBaseProps): P
                       variant={nextVariantOf(view, props)}
                       {...(view.isDone
                           ? { href: props.props.catalogHref }
-                          : { onPress: () => props.on.openPage(view.next?.page ?? "intro") })}
+                          : { href: props.props.pageHref(view.next?.page ?? "intro") })}
                       endArrow
                   >
                       {(view.isDone ? props.props.labels.nextLesson : view.next?.label) ?? ""}

@@ -16,7 +16,7 @@ import {
     type PracticeSolveView,
     type SlotLabels,
 } from "@/modules/types"
-import { languageOf, languageOptions, type PracticeIssue } from "./practice.shared"
+import { languageOf, languageOptions } from "./practice.shared"
 import { usePracticeSolve } from "./usePracticeSolve"
 import type { PracticeSolveLabels, PracticeSolveTab } from "./useSolveFixedWords"
 import { usePracticeSolveLabels, type PracticeSolveLabelBundle } from "./usePracticeSolveLabels"
@@ -43,10 +43,8 @@ export type PracticeSolveState = {
     readonly languages: ReadonlyArray<PracticeSolveStateLanguagesItem>
     readonly language: string
     readonly code: string
-    readonly issue: PracticeIssue
     readonly result: PracticeResultState
     readonly hints: ReadonlyArray<PracticeHintItem>
-    readonly hintIssue: PracticeIssue
     readonly isBusy: boolean
     readonly isRevealingHint: boolean
     readonly tab: PracticeSolveTab
@@ -101,7 +99,10 @@ const submissionsStateOf = (
 /** The sample solution as the page shows it: the text, whether it counted, and its confirm step. */
 const solutionStateOf = (
     answer: SolutionReveal,
-): Pick<PracticeSolveState, "solution" | "isSolutionCounted" | "isSolutionPending" | "isSolutionFailed" | "isConfirmOpen"> => ({
+): Pick<
+    PracticeSolveState,
+    "solution" | "isSolutionCounted" | "isSolutionPending" | "isSolutionFailed" | "isConfirmOpen"
+> => ({
     solution: answer.solution,
     isSolutionCounted: answer.isCounted,
     isSolutionPending: answer.isPending,
@@ -150,10 +151,8 @@ export const usePracticeSolveScreen = (slug: string): PracticeSolveScreen => {
                 languages: languageOptions(),
                 language: work.draft.language,
                 code: work.draft.code,
-                issue: work.issue,
                 result: resultStateOf(work.submission, work.isStarting, usedHints, words),
                 hints: hintsOf(work.hints.hints),
-                hintIssue: work.hints.issue,
                 isBusy: work.isBusy,
                 isRevealingHint: work.hints.isRevealing,
                 tab,

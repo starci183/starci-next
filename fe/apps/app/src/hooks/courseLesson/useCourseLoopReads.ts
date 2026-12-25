@@ -16,8 +16,12 @@ const withBeforeAfter = (
     const blockOf = new Map(blocks.map((each) => [each.id, each.beforeAfter] as const))
     return {
         ...lesson,
-        happy: lesson.happy.map((each) => (blockOf.has(each.id) ? { ...each, beforeAfter: blockOf.get(each.id) ?? null } : each)),
-        unhappy: lesson.unhappy.map((each) => (blockOf.has(each.id) ? { ...each, beforeAfter: blockOf.get(each.id) ?? null } : each)),
+        happy: lesson.happy.map((each) =>
+            blockOf.has(each.id) ? { ...each, beforeAfter: blockOf.get(each.id) ?? null } : each,
+        ),
+        unhappy: lesson.unhappy.map((each) =>
+            blockOf.has(each.id) ? { ...each, beforeAfter: blockOf.get(each.id) ?? null } : each,
+        ),
     }
 }
 
@@ -41,7 +45,10 @@ export type CourseLoopReads = {
 export const useCourseLoopReads = (input: CourseLoopReadsInput): CourseLoopReads => {
     const { lessonId, locale, record, marks, isEnabled } = input
     const progressKey = (marks?.cases ?? [])
-        .map((each) => `${each.caseId}:${each.everGreen ? "1" : "0"}:${each.solutionOpened ? "1" : "0"}:${each.lastRun?.ranAt ?? ""}`)
+        .map(
+            (each) =>
+                `${each.caseId}:${each.everGreen ? "1" : "0"}:${each.solutionOpened ? "1" : "0"}:${each.lastRun?.ranAt ?? ""}`,
+        )
         .join(",")
     const beforeAfterRead = useQueryCourseLessonBeforeAfterSwr(lessonId, locale, progressKey, isEnabled)
     const lesson = useMemo(() => withBeforeAfter(record, beforeAfterRead.data), [record, beforeAfterRead.data])

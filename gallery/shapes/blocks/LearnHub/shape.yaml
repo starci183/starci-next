@@ -5,31 +5,74 @@ area: learn
 source: fe/apps/app/src/components/blocks/LearnHub
 app: app
 at: /
+purpose: "Người học muốn biết hôm nay nên làm gì tiếp và đi thẳng vào việc đó."
 parts:
   page-title:
-    title: tiêu đề Học và dòng phụ của trang
+    title: tiêu đề Học của trang
+    component: Page
+    pick: "page-header.choose.head:page"
   next-row:
     title: hàng việc tiếp theo có nút Làm tiếp
+    actions: [Làm tiếp]
+    component: Section
+    pick: ["list-table.choose.role:list", "menu.choose.placement:commit"]
   today-rows:
-    title: các hàng việc hôm nay bấm được có nhãn phần học
+    title: các hàng việc hôm nay bấm được, dưới tên là phần học
+    actions: [Mở việc]
+    component: Section
+    pick: "list-table.choose.role:list"
   left-caption:
     title: dòng trả lời một câu được chấm ở Essentials để giữ chuỗi
+    component: Page
+    pick: "page-header.choose.head:page"
+    why: "Câu do Page vẽ từ `header.description`."
   figures:
     title: "dải hai con số: chuỗi ngày và kinh nghiệm đã xác minh (ô kinh nghiệm bấm được)"
+    actions: [Mở Kinh nghiệm]
+    component: Section
+    pick: "data-views.choose.view:figures"
   part-list:
     title: danh sách Các phần học bấm được kèm thanh tiến độ
+    actions: [Mở phần học, Thử lại]
+    component: Section
+    pick: ["list-table.choose.role:list", "state.choose.progress:share"]
+  today-badge:
+    title: nhãn Đã học hôm nay trên phần học đã tính
+    component: Section
+    pick: "chip.choose.repeat:progress"
   path-row:
-    title: Hàng Lộ trình có nút Chọn lộ trình
+    title: tiêu đề Của bạn và hàng Lộ trình có nút Chọn lộ trình
+    actions: [Chọn lộ trình, Làm tiếp]
+    component: Section
+    pick: ["card.choose.role:collection", "menu.choose.placement:visible"]
   goal-row:
     title: hàng Mục tiêu tuần có nút Đổi
+    actions: [Đổi]
+    component: Section
+    pick: ["card.choose.role:collection", "menu.choose.placement:visible"]
   seven-days:
-    title: hàng gấp 7 ngày gần đây bấm mở được
+    title: hàng gấp 7 ngày gần đây bấm mở được, trong đó các chấm theo ngày
+    actions: [Mở hàng 7 ngày]
+    component: Accordion
+    pick: "section.choose.body:support"
+  week-meter:
+    title: thanh mục tiêu tuần trong hàng 7 ngày
+    component: Meter
+    pick: "state.choose.progress:goal"
   all-done-notice:
     title: dấu đã xong thay danh sách Hôm nay
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:all-clear"
   sign-in-notice:
     title: câu cần đăng nhập và lời giải thích
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
   sign-in-button:
     title: nút Đăng nhập
+    actions: [Đăng nhập]
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
+    why: "Nút do EmptyNotice vẽ từ `actionLabel`."
   guide-button:
     title: "Nút Xem hướng dẫn"
     why: "Hộp thoại nó mở chỉ nhắc lại điều trang đã nói, nên cả nút lẫn hộp thoại đã bỏ"
@@ -39,14 +82,16 @@ shapes:
     title: Còn việc hôm nay
     has:
       - page-title
+      - left-caption
       - next-row
       - today-rows
-      - left-caption
       - figures
       - part-list
+      - today-badge
       - path-row
       - goal-row
       - seven-days
+      - week-meter
     covers:
       - đang theo lộ trình hay chưa
       - phần học không đọc được có thêm nút Thử lại
@@ -59,9 +104,11 @@ shapes:
       - all-done-notice
       - figures
       - part-list
+      - today-badge
       - path-row
       - goal-row
       - seven-days
+      - week-meter
     data: learn/learn-hub-all-done
   signed-out:
     title: Chưa đăng nhập

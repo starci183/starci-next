@@ -13,16 +13,17 @@ import type {
 export type ProjectDetailCommands = {
     readonly retry: () => void
     readonly deployed: (value: string) => void
-    readonly saveDeployed: () => void
+    readonly saveDeployed: () => Promise<boolean>
     readonly repo: (value: string) => void
-    /** Sends the address; false when it is not a GitHub repository, so nothing was sent. */
-    readonly saveRepo: () => boolean
-    readonly removeRepo: () => void
+    /** Sends the address; true once the server took it, false when it was not sent or was refused. */
+    readonly saveRepo: () => boolean | Promise<boolean>
+    /** Rejects when the removal is refused. */
+    readonly removeRepo: () => Promise<void>
     /** Opens a dialog of the repository, or closes it. */
     readonly openRepoDialog: (dialog: RepoDialog) => void
     readonly runProbes: () => void
     readonly sync: () => void
-    readonly rotate: () => void
+    readonly rotate: () => Promise<void>
 }
 
 /** Resolved view data of the project page block. */
@@ -65,7 +66,8 @@ export const PROJECT_DETAIL_PLACEHOLDER: ProjectDetailView = {
         id: `placeholder-${index}`,
         title: blank(10),
         meta: blank(8),
-        percent: 0,
+        provedCount: 0,
+        conceptCount: 4,
         chip: { label: blank(6), state: undefined },
         href: "",
     })),

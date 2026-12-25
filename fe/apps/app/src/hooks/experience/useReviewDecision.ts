@@ -3,10 +3,10 @@
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { useMutateDecideExperienceSwr, useMutateRevokeExperienceSwr } from "@/hooks/swr"
-import type { ReviewOutcomeView } from "@/modules/types"
+import { useGoodNewsToast, useRefusalToast } from "@/modules/toast"
 import { REVIEW_REFUSALS, failureCodeOf } from "./experience.shared"
 
-/** The decision a signer is writing on one item: the note, whether a write runs, what the last one did, and the commands. */
+/** The decision a signer is writing on one item: the note, whether a write runs and the commands. */
 export interface ReviewDecision {
     readonly note: string
     /** Why the note cannot be sent as it is. */
@@ -14,14 +14,47 @@ export interface ReviewDecision {
     /** The question before a revoke is on screen. */
     readonly isRevokeAsked: boolean
     readonly isWorking: boolean
-    readonly outcome: ReviewOutcomeView | undefined
     readonly editNote: (text: string) => void
     readonly approve: () => void
     readonly giveBack: () => void
     readonly askRevoke: () => void
     readonly cancelRevoke: () => void
-    readonly revoke: () => void
+    /** Rejects when the revoke is refused. */
+    readonly revoke: () => Promise<void>
     readonly clear: () => void
+}
+
+/** Runs one review write: whether it runs, and a toast for what became of it. */
+const useReviewWrite = (reload: () => Promise<unknown>, onDone: () => void) => {
+    const t = useTranslations("app.experience.queue")
+    const { refuse, closeLast } = useRefusalToast()
+    const tell = useGoodNewsToast()
+    const [isWorking, setIsWorking] = useState(false)
+    /** Says a refused write by its code. */
+    const refused = (code: string): void => {
+        refuse({ title: t(`refusal.${REVIEW_REFUSALS.has(code) ? code : "other"}`) })
+    }
+    /** True when the write was accepted. */
+    const run = async (write: () => Promise<string | null>, done: string): Promise<boolean> => {
+        closeLast()
+        setIsWorking(true)
+        let isDone = false
+        try {
+            const refusal = await write()
+            if (refusal === null) {
+                isDone = true
+                tell({ title: done })
+                onDone()
+            } else refused(refusal)
+            await reload()
+        } catch (error: unknown) {
+            refused(failureCodeOf(error))
+        } finally {
+            setIsWorking(false)
+        }
+        return isDone
+    }
+    return { isWorking, run }
 }
 
 /**
@@ -36,25 +69,7 @@ export const useReviewDecision = (itemId: string | undefined, reload: () => Prom
     const [note, setNote] = useState("")
     const [noteProblem, setNoteProblem] = useState<string>()
     const [isRevokeAsked, setIsRevokeAsked] = useState(false)
-    const [isWorking, setIsWorking] = useState(false)
-    const [outcome, setOutcome] = useState<ReviewOutcomeView>()
-    const refused = (code: string): void =>
-        setOutcome({ text: t(`refusal.${REVIEW_REFUSALS.has(code) ? code : "other"}`), tone: "negative" })
-    const run = async (write: () => Promise<string | null>, done: ReviewOutcomeView): Promise<void> => {
-        setIsWorking(true)
-        try {
-            const refusal = await write()
-            if (refusal === null) {
-                setOutcome(done)
-                setNote("")
-            } else refused(refusal)
-            await reload()
-        } catch (error: unknown) {
-            refused(failureCodeOf(error))
-        } finally {
-            setIsWorking(false)
-        }
-    }
+    const { isWorking, run } = useReviewWrite(reload, () => setNote(""))
     /** Whether the note says something; when it does not, its field says what is missing. */
     const hasNote = (problem: string): boolean => {
         const isWritten = note.trim() !== ""
@@ -63,10 +78,7 @@ export const useReviewDecision = (itemId: string | undefined, reload: () => Prom
     }
     const verdict = (kind: "approve" | "return"): void => {
         if (itemId === undefined) return
-        const done: ReviewOutcomeView =
-            kind === "approve"
-                ? { text: t("approved"), tone: "affirmative" }
-                : { text: t("returned"), tone: "cautionary" }
+        const done = kind === "approve" ? t("approved") : t("returned")
         const decisions = [{ itemId, verdict: kind, note: note.trim() === "" ? null : note }]
         void run(async () => (await decide.trigger({ decisions }))[0]?.refusal ?? null, done)
     }
@@ -75,7 +87,6 @@ export const useReviewDecision = (itemId: string | undefined, reload: () => Prom
         noteProblem,
         isRevokeAsked,
         isWorking,
-        outcome,
         editNote: (text) => {
             setNote(text)
             setNoteProblem(undefined)
@@ -89,19 +100,20 @@ export const useReviewDecision = (itemId: string | undefined, reload: () => Prom
         },
         askRevoke: () => setIsRevokeAsked(hasNote(t("revokeNoteRequired"))),
         cancelRevoke: () => setIsRevokeAsked(false),
-        revoke: () => {
+        revoke: async () => {
+            if (itemId === undefined) {
+                setIsRevokeAsked(false)
+                return
+            }
+            const isDone = await run(async () => {
+                await revokeWrite.trigger({ itemId, reason: note })
+                return null
+            }, t("revoked"))
+            // A refused revoke keeps the question on screen.
+            if (!isDone) throw new Error("revoke refused")
             setIsRevokeAsked(false)
-            if (itemId === undefined) return
-            void run(
-                async () => {
-                    await revokeWrite.trigger({ itemId, reason: note })
-                    return null
-                },
-                { text: t("revoked"), tone: "cautionary" },
-            )
         },
         clear: () => {
-            setOutcome(undefined)
             setNoteProblem(undefined)
             setIsRevokeAsked(false)
         },

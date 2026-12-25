@@ -4,24 +4,31 @@ title: Trang giới thiệu, địa chỉ ngoài mọi ngôn ngữ
 area: app
 source: fe/apps/landing/src/features/pages/LandingGlobalNotFoundPage
 at: /
+purpose: "Khách mở một địa chỉ nằm ngoài mọi ngôn ngữ muốn biết trang không có và quay về trang giới thiệu."
 parts:
   hinh-404:
     title: Hình 404
     shows: Hình 404
-    why: Hình nói ngay đây là trạng thái lỗi trước khi đọc chữ.
+    why: Hình nói ngay đây là trạng thái lỗi trước khi đọc chữ. EmptyNotice tự vẽ hình từ props media.
     place: open
+    component: EmptyNotice
+    pick: "illustration.choose.place:page-state"
   thong-bao:
     title: Tiêu đề và câu giải thích
     shows: Tiêu đề lớn và một câu dưới nó
-    why: Nói chuyện gì đã xảy ra và làm gì tiếp.
+    why: Nói chuyện gì đã xảy ra và làm gì tiếp. EmptyNotice tự vẽ tiêu đề, câu giải thích và lối ra từ props.
     place: open
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:system-page"
   nut-ve-trang-chu:
     title: Nút Về trang chủ
     shows: Nút Về trang chủ
-    why: Lối ra chắc chắn, là nút chính duy nhất.
+    why: Lối ra chắc chắn, là nút chính duy nhất. Nút do EmptyNotice vẽ từ actionLabel và actionHref.
     place: open
     actions:
       - Về trang chủ
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:system-page"
 shapes:
   outside:
     title: Ngoài mọi ngôn ngữ

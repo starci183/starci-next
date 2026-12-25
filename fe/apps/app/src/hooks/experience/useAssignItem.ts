@@ -43,7 +43,6 @@ export const useAssignItem = (input: AssignItemInput): AssignItemCardProps => {
         isLoading: input.areReviewersLoading || names.isNaming,
         isWorking: write.isWorking,
         isOpen: openForm === "assign",
-        outcome: write.outcome,
         on: {
             open: () => open("assign"),
             close,

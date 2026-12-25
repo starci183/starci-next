@@ -5,23 +5,35 @@ area: essentials
 source: fe/packages/starci-next-ui/src/composites/CourseAudit
 component: CourseLesson
 at: /essentials/[course]/[lesson]?page=
+purpose: "Người soạn bài (bản dev) muốn biết bài lab còn chỗ nào người học dễ vấp để sửa trước."
 parts:
   dau-bai-lab:
     title: tiêu đề, dòng số liệu, dãy tab
+    component: Page
+    pick: ["page-header.choose.head:page", "tabs.choose.role:panels"]
+    why: "Tiêu đề, số liệu và dãy tab do Page vẽ từ `header`."
+    actions: ["Chuyển trang bằng tab"]
   danh-gia-va-cho-sua:
     title: các chỗ cần sửa trước, bảng path, đánh giá trang
+    component: Section
+    pick: ["list-table.choose.role:list", "list-table.choose.role:table", "identity-mark.choose.status:progress"]
   hang-tung-ca-tung-trang:
-    title: hàng đóng từng ca kèm cảnh báo; từng trang khi còn chỗ chưa xếp hạng
+    title: "hàng đóng từng ca; từng trang khi còn chỗ chưa xếp hạng"
+    component: Accordion
+    pick: "section.choose.body:support"
+    actions: ["Mở một ca", "Mở một trang"]
   du-kien-audit:
     title: dữ kiện audit trên nền
+    component: DescriptionList
+    pick: ["section.choose.body:facts", "section.choose.body:prose"]
+  canh-bao:
+    title: "cảnh báo của ca, đứng mở trên cùng"
+    component: "Alert"
+    pick: "toast-alert.choose.owner:wrong"
 shapes:
   audit:
     title: Audit (bản dev)
-    has:
-      - dau-bai-lab
-      - danh-gia-va-cho-sua
-      - hang-tung-ca-tung-trang
-      - du-kien-audit
+    has: [dau-bai-lab, canh-bao, danh-gia-va-cho-sua, hang-tung-ca-tung-trang, du-kien-audit]
     loading: false
     at: /essentials/c1/l1?page=audit
     data: essentials/course-audit-audit

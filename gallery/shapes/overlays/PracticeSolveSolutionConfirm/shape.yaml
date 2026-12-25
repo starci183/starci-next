@@ -4,15 +4,32 @@ title: Xác nhận xem lời giải
 area: practice
 source: fe/apps/app/src/components/blocks/PracticeSolve
 at: /practice/[slug]
+purpose: "Người học muốn cân nhắc điều mình mất trước khi mở lời giải mẫu."
 parts:
   question:
     title: dấu cảnh báo và câu hỏi Xem lời giải mẫu
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
+    why: "Mã vẽ khác ở màu, hộp để `tone` cautionary, hàng này nói negative."
   what-is-lost:
     title: điều sẽ mất
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
+    why: "Mã vẽ khác ở màu, hộp để `tone` cautionary, hàng này nói negative."
   keep-trying:
     title: nút Chưa, để tôi thử
+    actions:
+      - Chưa, để tôi thử
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
+    why: "Mã vẽ khác ở màu, hộp để `tone` cautionary, hàng này nói negative."
   open-solution:
     title: nút Xem lời giải
+    actions:
+      - Xem lời giải
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
+    why: "Mã vẽ khác ở màu, hộp để `tone` cautionary, hàng này nói negative."
 shapes:
   confirm:
     title: Hỏi trước khi mở lời giải
@@ -21,6 +38,9 @@ shapes:
       - what-is-lost
       - keep-trying
       - open-solution
+    covers:
+      - đã mở hết gợi ý
+      - mới mở một phần gợi ý
     loading: false
     at: /practice/container-with-most-water
     data: practice/practice-solve-solution-confirm-confirm

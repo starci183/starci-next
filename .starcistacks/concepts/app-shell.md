@@ -35,6 +35,6 @@ session refreshes, the lockup reads "Học viên · Chưa có Premium", and the 
 
 ## Where
 `fe/apps/app/src/features/layouts/`, `fe/apps/app/src/components/blocks/AppHeader/`, `fe/apps/app/src/components/blocks/AppSidebar/`,
-`fe/apps/app/src/components/blocks/LocaleSwitch/`, `fe/apps/app/src/components/blocks/LearnHub/`
+`fe/apps/app/src/components/blocks/LocaleSwitch/`, `fe/apps/app/src/components/blocks/LearnHub/`, `fe/apps/app/src/components/blocks/AppBottomNav/`
 
 Related: [premium](premium.md), [identity](identity.md), [surface-layering](surface-layering.md), [theme-and-type](theme-and-type.md)

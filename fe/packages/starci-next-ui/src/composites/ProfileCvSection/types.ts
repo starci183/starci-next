@@ -29,7 +29,7 @@ export type ProfileCvLine = {
     readonly url: string
     readonly isPublic: boolean
     /** Whether the last change of the public switch is still saving or failed. */
-    readonly lineState: "idle" | "saving" | "failed"
+    readonly lineState: "idle" | "saving"
 }
 
 /** The verified CV lines and what still waits. */
@@ -131,7 +131,6 @@ export type ProfileHubLabels = {
     readonly lineShown: string
     readonly lineShownHint: string
     readonly lineSaving: string
-    readonly lineFailed: string
     readonly lineCopy: string
     readonly lineCopied: string
     readonly accountTitle: string
@@ -149,8 +148,6 @@ export type ProfileHubLabels = {
     readonly progressHref: string
     readonly experienceLink: string
     readonly experienceHref: string
-    readonly savedTitle: string
-    readonly savedText: string
     readonly removeTitle: string
     readonly removeText: string
     readonly removeKeep: string

@@ -1,6 +1,6 @@
-import { Alert, Button, Dialog, Form, Select, Stack } from "@starci/grammar/common"
+import { Button, Dialog, Form, Select, Stack } from "@starci/grammar/common"
 import type { ReviewerChoice } from "../AppointReviewerCard"
-import { ReviewerFormActions, type ReviewerAdminOutcome, type ReviewerFormLabels } from "../ReviewerFormActions"
+import { ReviewerFormActions, type ReviewerFormLabels } from "../ReviewerFormActions"
 
 /** The words of the reassign form. */
 export type AssignItemLabels = ReviewerFormLabels & {
@@ -25,7 +25,6 @@ export type AssignItemCardProps = {
     readonly isLoading: boolean
     readonly isWorking: boolean
     readonly isOpen: boolean
-    readonly outcome: ReviewerAdminOutcome | undefined
     readonly on: AssignItemCardPropsOn
 }
 
@@ -38,9 +37,6 @@ export const AssignItemCard = (props: AssignItemCardProps) => (
         <Button variant="border" onPress={props.on.open}>
             {props.labels.title}
         </Button>
-        {props.isOpen || props.outcome === undefined ? null : (
-            <Alert tone={props.outcome.tone} title={props.outcome.text} />
-        )}
         <Dialog
             title={props.labels.title}
             closeLabel={props.labels.closeLabel}
@@ -66,7 +62,6 @@ export const AssignItemCard = (props: AssignItemCardProps) => (
                     isLoading={props.isLoading}
                     onValueChange={(id) => props.on.select(id ?? "")}
                 />
-                {props.outcome === undefined ? null : <Alert tone={props.outcome.tone} title={props.outcome.text} />}
             </Form>
         </Dialog>
     </Stack>

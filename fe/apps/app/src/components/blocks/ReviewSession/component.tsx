@@ -25,8 +25,6 @@ export const REVIEW_SESSION_PLACEHOLDER: ReviewSessionScreen = {
     issue: "none",
     back: undefined,
     isGrading: false,
-    isGradeFailed: false,
-    isConflict: false,
 }
 
 interface ReviewSessionData {

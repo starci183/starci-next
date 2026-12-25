@@ -5,54 +5,70 @@ area: learn
 source: fe/apps/app/src/components/blocks/AppHeader
 app: app
 at: /
+purpose: "Người dùng muốn biết mình đang ở ứng dụng nào và, từ bất kỳ trang nào, đổi ngôn ngữ, sáng tối, vào tài khoản hoặc đăng nhập."
 parts:
   logo:
     title: Logo
+    component: IdentityLockup
+    pick: "identity-mark.choose.role:brand"
+    why: "Mã vẽ khác: IdentityLockup không mang địa chỉ, về trang chủ bằng `onPress`; hàng này đòi Link mang logo và tên bằng Text."
+    actions: ["Về trang chủ"]
   name:
     title: Tên và dòng phụ
+    component: IdentityLockup
+    pick: "identity-mark.choose.role:brand"
+    why: "Mã vẽ khác: IdentityLockup không mang địa chỉ, về trang chủ bằng `onPress`; hàng này đòi Link mang logo và tên bằng Text."
   locale:
     title: Nút ngôn ngữ
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
+    actions: ["Chọn ngôn ngữ"]
   theme:
     title: Công tắc sáng tối
+    component: Switch
+    pick: "select.choose.role:switch"
+    actions: ["Đổi sáng tối"]
   avatar:
     title: Avatar mở menu tài khoản
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
+    actions: ["Mở menu tài khoản"]
   menu-button:
     title: Nút Mở menu
+    place: omitted
+    why: "Điện thoại không còn ngăn kéo: năm nơi của app đứng trong thanh dưới (bottom-nav.choose.compact:few)."
   sign-in:
     title: Nút Đăng nhập
+    component: Button
+    pick: "button.choose.role:text"
+    actions: ["Đăng nhập"]
 shapes:
   wide:
-    title: Màn rộng
-    has:
-      - logo
-      - name
-      - locale
-      - theme
-      - avatar
+    title: Đã đăng nhập
+    has: [logo, name, locale, theme, avatar]
     covers:
       - đã đăng nhập
       - chưa biết phiên (avatar tắt)
+    widths: [1440]
     loading: false
-    widths:
-      - 1440
   phone:
-    title: Điện thoại
-    has:
-      - menu-button
-      - logo
-      - name
-      - avatar
-    widths:
-      - 390
+    title: Đã đăng nhập, điện thoại
+    has: [logo, name, avatar]
+    covers:
+      - ngôn ngữ và sáng tối nằm trong menu tài khoản
+    widths: [390]
+    loading: false
   guest:
     title: Khách
-    has:
-      - menu-button
-      - logo
-      - name
-      - locale
-      - theme
-      - sign-in
+    has: [logo, name, locale, theme, sign-in]
+    widths: [1440]
+    data: learn/app-header-guest
+  guest-phone:
+    title: Khách, điện thoại
+    has: [logo, name, locale, sign-in]
+    covers:
+      - khách không có menu tài khoản nên nút ngôn ngữ ở lại thanh
+    widths: [390]
     data: learn/app-header-guest
 considered: []
 review:
@@ -96,12 +112,4 @@ review:
         phone.390: 98f2528915546eaeabae7c390ae9ae99c0d5bb3f1d1e1bdc0cd511e2e8185662
         guest.1440: 2875533b13ba2ea87b5da6c159523990ce1e475e5885f574c9f1f528d6c06181
         guest.390: bc375de44c19da5cd28d628d1baaa33071ebc14f475e7254f6317668737a79ea
-      findings:
-        - shape: phone
-          law: contexts/grammars/core/look.md
-          says: Ở 390 nút Mở menu bên trái thanh trên có một vòng viền xám, còn nút ngôn ngữ cùng thanh
-            thì không. Nút chỉ có biểu tượng trong thanh không mang viền; hai nút cùng loại phải trông
-            như nhau.
-          root: grammar
-          verdict: fixed
-          why: "Gốc ở Grammar: nút menu của TopBar. Đã sửa ở 018423700 cho bản 1.0.32; chụp lại trên Grammar 0.64.127 ngày 25/12, người đọc độc lập thấy đã hết."
+      findings: []

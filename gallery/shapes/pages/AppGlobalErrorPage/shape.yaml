@@ -4,14 +4,17 @@ title: Ứng dụng, hỏng toàn bộ
 area: app
 source: fe/apps/app/src/features/pages/AppGlobalErrorPage
 at: /sys-globalerror
+purpose: "Người dùng gặp lúc cả ứng dụng không dựng được muốn thử tải lại hoặc quay về trang chủ."
 parts:
   thong-bao:
     title: Hình 500, tiêu đề, câu giải thích và lối ra
     place: open
-    why: Cả ứng dụng không dựng được, chỉ còn thông báo và lối ra.
+    why: "Cả ứng dụng không dựng được, chỉ còn thông báo và lối ra. EmptyNotice vẽ cả hình và hai nút từ props của nó."
     actions:
       - Về trang chủ
       - Thử lại
+    component: EmptyNotice
+    pick: ["empty-state.choose.cause:system-page", "illustration.choose.place:page-state"]
 shapes:
   dead:
     title: Không tiếp tục được

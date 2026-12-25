@@ -4,6 +4,7 @@ title: Giải bài
 area: practice
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/practice/[slug]/page.tsx
 at: /practice/[slug]
+purpose: "Người học muốn đọc đề, viết mã, chạy thử và nộp để được chấm, rồi xem lại lần nộp hoặc lời giải."
 workspace: "ô soạn mã cạnh đề là chỗ làm việc: hai ô cuộn riêng, chiếm hết chiều cao"
 parts:
   header:
@@ -13,9 +14,12 @@ parts:
     actions:
       - Chạy thử
       - Nộp bài
+      - Bài tiếp theo
       - Tab Đề bài
       - Tab Bài nộp
       - Tab Lời giải
+    component: Page
+    pick: "page-header.choose.head:panes"
   problem:
     title: Đề bài và ví dụ
     why: đọc mỗi lần làm bài; chỉ để đọc nên đứng trên nền, ở một ô cuộn riêng cạnh ô mã
@@ -28,6 +32,10 @@ parts:
       - s5
       - s6
       - s7
+    actions:
+      - Sao chép
+    component: Markdown
+    pick: ["markdown.choose.renderer:article", "lesson.choose.code:titled"]
   editor:
     title: Ô làm bài
     why: "việc chính của trang: chọn ngôn ngữ, viết mã, về mã khởi đầu"
@@ -38,6 +46,8 @@ parts:
       - Chọn ngôn ngữ
       - Viết mã
       - Về mã khởi đầu
+    component: Textarea
+    pick: ["text-field.choose.role:prose", "select.choose.role:select"]
   hints:
     title: Gợi ý
     why: chỗ dựa khi kẹt, không phải việc chính; hàng gập nói đã mở mấy gợi ý
@@ -45,14 +55,68 @@ parts:
     answer: Đã mở 1/3
     actions:
       - Mở gợi ý
+    component: Accordion
+    pick: "section.choose.body:support"
+  result:
+    title: "Kết quả chấm"
+    shows: "dải trên cùng: kết quả chạy thử hoặc bài nộp"
+    why: "kết quả phải đứng trên cùng"
+    place: open
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
+  tests:
+    title: "Kết quả từng test"
+    shows: "dưới ô mã: từng test kèm thời gian và bộ nhớ"
+    why: "biết test nào trượt"
+    place: open
+    actions:
+      - Sao chép
+    component: Section
+    pick: "list-table.choose.role:list"
+  compile:
+    title: "Đầu ra trình biên dịch"
+    shows: "dưới ô mã: đầu ra của trình biên dịch"
+    why: "sửa lỗi biên dịch theo đúng lời của nó"
+    place: open
+    actions:
+      - Sao chép
+    component: CodeBlock
+    pick: "lesson.choose.code:titled"
+  accepted:
+    title: "Dải đạt"
+    shows: "dải đạt kèm nút Xem lời giải"
+    why: "Mã vẽ khác: một Alert trên đầu trang, không phải Badge trên chính bài."
+    place: open
+    actions:
+      - Xem lời giải
+    component: Alert
+    pick: "toast-alert.choose.owner:durable"
   tab-content:
     title: Nội dung tab Bài nộp hoặc Lời giải
     why: "chỉ hiện khi chọn một trong hai tab: danh sách lần nộp, hoặc lời giải mẫu; thay cả hai ô làm
-      việc"
+      việc. Mã vẽ khác ở tab Bài nộp, các lần nộp là sự việc theo thứ tự thời gian kèm kết quả nên là Timeline, mã vẽ Section kiểu danh sách."
     place: open
     actions:
       - Viết bài nộp đầu tiên
       - Xem lời giải
+      - Xem thêm
+      - Sao chép
+    component: Section
+    pick: ["list-table.choose.role:timeline", "markdown.choose.renderer:article"]
+  run-limit:
+    title: Hết lượt chạy
+    shows: cảnh báo chờ rồi thử lại
+    why: "giới hạn còn đó tới khi qua hết lượt chờ, nên đứng tại chỗ"
+    place: open
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
+  refused:
+    title: Gửi không được
+    shows: "thông báo chưa chạy, nộp hoặc mở gợi ý được"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói."
+    place: open
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
 shapes:
   workspace:
     title: "Tab Đề bài: hai ô làm việc"
@@ -61,9 +125,44 @@ shapes:
       - problem
       - editor
       - hints
+      - run-limit
+      - refused
+    covers:
+      - hết lượt chạy
+      - gửi không được
     loading: true
     at: /practice/container-with-most-water
     data: practice/practice-solve-workspace
+  judged:
+    title: "Đã chấm"
+    has:
+      - header
+      - problem
+      - editor
+      - hints
+      - result
+      - tests
+    covers:
+      - đang chấm
+      - chạy thử hoặc bài nộp chưa đạt
+  will-not-compile:
+    title: "Lỗi biên dịch"
+    has:
+      - header
+      - problem
+      - editor
+      - hints
+      - result
+      - compile
+  accepted:
+    title: "Accepted"
+    has:
+      - header
+      - problem
+      - editor
+      - hints
+      - accepted
+      - tests
   column:
     title: "Tab Bài nộp hoặc Lời giải: một cột"
     has:

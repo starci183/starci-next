@@ -1,11 +1,4 @@
-export type {
-    ReviewOutcomeView,
-    ReviewPanelLabels,
-    ReviewPreviewView,
-    DataSlot,
-    SlotLabels,
-    SlotRead,
-} from "@starci-next/ui"
+export type { ReviewPanelLabels, ReviewPreviewView, DataSlot, SlotLabels, SlotRead } from "@starci-next/ui"
 export { DEFAULT_PRACTICE_LANGUAGE, PRACTICE_LANGUAGES, PRACTICE_SOLVE_PLACEHOLDER } from "./practice"
 export type {
     PracticeHintView,
@@ -40,7 +33,7 @@ export type {
     ReviewQueueScreenView,
 } from "./experience"
 export type { AppHeaderLanguage, AppHeaderTheme, AppHeaderAccountShape, AppHeaderBaseProps } from "./appHeader"
-export type { AuthNoticeTone, AuthNoticeView, FieldErrors } from "./authNotice"
+export type { FieldErrors } from "./authNotice"
 export type {
     ChipView,
     ConceptCardView,
@@ -61,7 +54,7 @@ export type {
     ReviewSessionLabels,
     ReviewSummaryScreen,
 } from "@starci-next/ui"
-export type { AppSidebarEntry, AppSidebarBaseProps } from "./appSidebar"
+export type { AppSidebarEntry, AppSidebarGroupShape, AppSidebarBaseProps } from "./appSidebar"
 export { HARNESS_PARTS, HARNESS_TOOLS } from "./harness"
 export type {
     HarnessBuildRowView,
@@ -131,6 +124,7 @@ export {
     PLAN_PLACEHOLDER,
 } from "@starci-next/ui"
 export { slotFrameOf } from "./slot"
+export { stageRowOf } from "./harnessBuild"
 export type {
     CourseLessonBaseProps,
     CourseLessonNoticeView,

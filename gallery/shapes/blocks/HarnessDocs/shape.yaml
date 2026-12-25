@@ -4,29 +4,64 @@ title: "Harness: danh sách bài Docs"
 area: harness
 source: fe/apps/app/src/components/blocks/HarnessDocs
 at: /harness/docs
+purpose: "Người học muốn tìm và mở một bài Docs về Harness."
 parts:
   crumbs:
     title: Đường dẫn
+    component: Page
+    pick: "page-header.choose.head:page"
   intro:
     title: Tiêu đề và mô tả
+    component: Page
+    pick: "page-header.choose.head:page"
   tabs:
     title: Bốn tab Tổng quan, Build, Xài, Docs
+    component: Page
+    pick:
+      - "page-header.choose.head:page"
+      - "tabs.choose.role:panels"
+    why: "Page vẽ các tab từ `header.tabs`."
+    actions: ["Chuyển tab"]
   heading:
     title: Đầu mục Các bài kèm số bài
+    component: Section
+    pick: "list-table.choose.role:list"
+    why: "Section vẽ đầu mục từ `title` và `count`."
   filter:
     title: Ô lọc theo tên bài
+    component: SearchField
+    pick: "text-field.choose.role:search"
+    actions: ["Lọc theo tên bài"]
   list:
     title: Danh sách bài
+    component: Section
+    pick: "list-table.choose.role:list"
+    actions: ["Mở bài"]
   no-match:
     title: Một dòng không khớp
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:filtered"
   clear:
     title: Nút Xoá bộ lọc
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:filtered"
+    why: "EmptyNotice vẽ nút này từ `actionLabel`."
+    actions: ["Xoá bộ lọc"]
   empty-icon:
     title: Biểu tượng Harness
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:not-mine"
+    why: "EmptyNotice vẽ biểu tượng từ `media`."
   empty-line:
     title: Câu chưa có bài
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:not-mine"
   back:
     title: Nút Về tổng quan Harness
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:not-mine"
+    why: "Mã vẽ khác hàng này: thông báo có thêm nút quay về, còn hàng `not-mine` không cho hành động."
+    actions: ["Về tổng quan Harness"]
 shapes:
   list:
     title: Có bài

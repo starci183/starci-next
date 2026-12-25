@@ -4,45 +4,69 @@ title: Kết nối Claude / ChatGPT
 area: connect
 source: fe/apps/app/src/components/blocks/ConnectAi
 at: /connect
+purpose: "Người học muốn nối Claude, Codex hoặc ChatGPT của mình với StarCi: lấy địa chỉ, tạo mã truy cập và thu hồi mã không dùng nữa."
 parts:
   title:
     title: Tiêu đề và mô tả
+    component: Page
+    pick: "page-header.choose.head:page"
   address:
     title: Địa chỉ MCP kèm lời dặn và nút sao chép
     actions:
       - Sao chép
+    component: CopyField
+    pick: "text-field.choose.role:copy"
   create-button:
     title: Nút Tạo mã ở đầu trang
     actions:
       - Tạo mã
+    component: Button
+    pick: "button.choose.role:text"
   token-list:
-    title: Danh sách mã kèm nút Thu hồi
+    title: "Danh sách mã, menu của hàng có Thu hồi"
     actions:
       - Thu hồi
+    component: Section
+    pick: ["list-table.choose.role:list", "menu.choose.placement:overflow"]
   limit-line:
     title: Dòng giới hạn mã
+    component: Section
+    pick: "text.choose.role:copy"
+    why: "Dòng này do Section vẽ từ `caption`."
   guides:
     title: Mục Cách nối công cụ (hàng gấp Claude, Codex, ChatGPT) và hàng gấp riêng AI đọc và làm được gì
+    component: Accordion
+    pick: "section.choose.body:support"
   no-token:
     title: Đầu mục mã, câu chưa có mã và nút Tạo mã
     actions:
       - Tạo mã
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:empty"
   new-token:
     title: "Mã hiện một lần: tiêu đề, lời dặn, ô sao chép và nút chính Tôi đã lưu mã; lúc này nút Tạo mã
       ở đầu trang là nút viền"
     actions:
       - Sao chép
       - Tôi đã lưu mã
+    component: CopyField
+    pick: ["text-field.choose.role:secret", "button.choose.role:text"]
+  refused:
+    title: "lời chưa tạo được mã hoặc chưa thu hồi được mã"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói, theo lời chủ."
 shapes:
   listed:
     title: Đã có mã
     has:
       - title
-      - address
       - create-button
+      - address
       - token-list
       - limit-line
       - guides
+      - refused
     loading: true
     data: connect/connect-ai-tokens
   none-yet:
@@ -57,9 +81,9 @@ shapes:
     title: Mã vừa tạo
     has:
       - title
-      - address
       - create-button
       - new-token
+      - address
       - token-list
       - limit-line
       - guides

@@ -19,8 +19,9 @@ export type CourseIntroLabView = {
     readonly title: string
     /** The passed figure as the learner reads it ("0 / 8 ca qua"). */
     readonly figure: string
-    /** Passed cases out of all, 0 to 100. */
-    readonly percent: number
+    /** How many cases there are and how many are passed. */
+    readonly total: number
+    readonly passed: number
     /** The shape of the lab in one line ("2 dich vu · 2 ca binh thuong · 6 ca su co"). */
     readonly meta: string
     /** The first cases, in the order the learner meets them. */
@@ -51,7 +52,11 @@ export const CourseIntroLab = (props: CourseIntroLabProps) => {
     return (
         <Section title={view.title} headingLevel={2} isLoading={isLoading} fact={view.figure}>
             <Stack gap="inline">
-                <Progress label={view.figure} value={view.percent} isLoading={isLoading} />
+                <Progress
+                    label={view.figure}
+                    steps={{ total: view.total, completed: view.passed }}
+                    isLoading={isLoading}
+                />
                 {view.rows.map((row) => (
                     <Cluster key={row.id} gap="identity" justify="between" align="center" wrap={false}>
                         <Text isLoading={isLoading}>{row.title}</Text>

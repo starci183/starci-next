@@ -4,31 +4,71 @@ title: Kinh nghiệm
 area: career
 source: fe/apps/app/src/components/blocks/ExperienceList
 at: /experience
+purpose: "Người học muốn biết mục nào đang chờ mình, gửi thầy duyệt hoặc nhận thêm kinh nghiệm, và chọn mục đã xác minh nào hiện trên CV."
 parts:
   dau-trang:
     title: đường dẫn Hồ sơ, tên trang, câu số mục cần để được giới thiệu việc làm
+    component: Page
+    pick: "page-header.choose.head:page"
   tab-trang-thai:
     title: tab trạng thái
+    actions: [Chọn trạng thái]
+    component: Tabs
+    pick: "tabs.choose.role:filter"
   loc-nguon:
-    title: ô chọn nguồn, trong đầu trang cạnh tab trạng thái
+    title: ô chọn nguồn, trong hàng lọc của danh sách cạnh tab trạng thái
+    actions: [Chọn nguồn]
+    component: Select
+    pick: "select.choose.role:select"
   viec-cho-ban:
     title: "mục Chờ bạn: mục bị trả (nút Sửa dòng CV và gửi lại, lời thầy), mục AI đã chấm (nút Gửi thầy
       duyệt), ba nhóm bài (nút Nhận kinh nghiệm)"
+    actions: [Sửa dòng CV và gửi lại, Gửi thầy duyệt, Nhận kinh nghiệm]
+    component: Section
+    pick:
+      - "list-table.choose.role:list"
+      - "menu.choose.placement:visible"
   kinh-nghiem-cua-ban:
     title: "mục Kinh nghiệm của bạn: hàng đã xác minh (người ký và ngày ký, mã xác minh trên dòng riêng,
       công tắc Hiện trên CV công khai, nút Sao chép liên kết), hàng chờ thầy duyệt"
+    actions: [Bật hoặc tắt công khai, Sao chép liên kết]
+    component: Section
+    pick:
+      - "list-table.choose.role:list"
+      - "select.choose.role:switch"
   loc-khong-ra:
     title: câu không có mục ở trạng thái này
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:filtered"
   nut-xoa-loc:
     title: nút Xoá bộ lọc
+    actions: [Xoá bộ lọc]
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:filtered"
+    why: "EmptyNotice vẽ nút này từ `actionLabel`."
   loi-gioi-thieu:
     title: biểu tượng và lời giải thích
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:several"
   nhom-bai-nhan-duoc:
     title: "mục Chờ bạn: ba nhóm bài đã Accepted, mỗi hàng nút Nhận kinh nghiệm"
+    actions: [Nhận kinh nghiệm]
+    component: Section
+    pick:
+      - "list-table.choose.role:list"
+      - "menu.choose.placement:visible"
   noi-tao-kinh-nghiem:
     title: "bốn hàng nơi tạo kinh nghiệm: Essentials, Dự án, Harness, Luyện code"
+    component: Section
+    pick: "list-table.choose.role:list"
   nhom-bai-bi-tu-choi:
-    title: mục Chờ bạn có hàng nhóm bài kèm cảnh báo không nhận được và nút Thử lại
+    title: thông báo nổi không nhận được kinh nghiệm
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+  loi-thay:
+    title: lời thầy trả lại, đứng trong hàng của mục bị trả
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
 shapes:
   waiting:
     title: Có việc chờ bạn
@@ -37,6 +77,7 @@ shapes:
       - tab-trang-thai
       - loc-nguon
       - viec-cho-ban
+      - loi-thay
       - kinh-nghiem-cua-ban
     loading: true
     data: career/experience-list-waiting
@@ -71,8 +112,10 @@ shapes:
       - dau-trang
       - tab-trang-thai
       - loc-nguon
+      - nhom-bai-nhan-duoc
       - nhom-bai-bi-tu-choi
       - kinh-nghiem-cua-ban
+    select: body
     data: career/experience-list-claim-refused
 considered: []
 review:

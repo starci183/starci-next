@@ -4,6 +4,7 @@ title: Hồ sơ của bạn
 area: profile
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/profile/page.tsx
 at: /profile
+purpose: "Người học muốn biết hồ sơ của mình đang cho người khác thấy gì, bật tắt từng dòng CV và đi tới nơi đổi mục tiêu, máy hay gói."
 parts:
   header:
     title: Tên, gói và nút sửa
@@ -14,6 +15,8 @@ parts:
       - s1
     actions:
       - Sửa hồ sơ
+    component: Page
+    pick: "page-header.choose.head:page"
   figures:
     title: Con số tiến độ
     shows: Dải số (khái niệm, bài Accepted, chuỗi ngày, kinh nghiệm xác minh) và liên kết Xem tiến độ.
@@ -24,9 +27,11 @@ parts:
     actions:
       - Xem tiến độ
       - Mở Kinh nghiệm
+    component: Section
+    pick: "data-views.choose.view:figures"
   cv:
     title: CV đã xác minh
-    shows: "Liên kết CV công khai với công tắc; mỗi dòng một hàng (người ký, ngày, bằng chứng, đang hiện
+    shows: "Câu về ngưỡng giới thiệu, liên kết CV công khai với công tắc; mỗi dòng một hàng (người ký, ngày, bằng chứng, đang hiện
       hay không) kèm công tắc và nút sao chép liên kết xác minh. Chưa có dòng: chữ trên nền với biểu
       tượng Kinh nghiệm và một nút."
     why: "Thứ người khác sẽ thấy: liên kết CV và từng dòng đã ký, đổi được ngay tại chỗ."
@@ -41,6 +46,8 @@ parts:
       - Bật hoặc tắt từng dòng
       - Sao chép liên kết
       - Xem việc có thể làm
+    component: Section
+    pick: ["list-table.choose.role:list", "text-field.choose.role:copy", "select.choose.role:switch", "empty-state.choose.cause:empty", "page-header.choose.head:region"]
   account:
     title: Mục tiêu, máy và gói
     shows: "Ba hàng: lộ trình mục tiêu, máy đã nối, gói của bạn."
@@ -52,6 +59,8 @@ parts:
       - Đổi lộ trình
       - Quản lý máy
       - Xem Premium
+    component: Section
+    pick: ["list-table.choose.role:list", "empty-state.choose.cause:failed-value"]
   edit:
     title: Sửa hồ sơ
     shows: Trang profile/edit.
@@ -60,6 +69,13 @@ parts:
     to: profile/edit
     was:
       - s5
+  da-luu:
+    title: "Vừa lưu hồ sơ"
+    shows: "thông báo đã lưu hồ sơ ở đầu trang, sau khi sửa xong"
+    why: "Mã vẽ khác: việc vừa xong thì thông báo nổi nói, mã vẽ Alert đầu trang."
+    place: "open"
+    component: "Alert"
+    pick: "toast-alert.choose.owner:toast"
 shapes:
   profile:
     title: Hồ sơ
@@ -68,6 +84,7 @@ shapes:
       - figures
       - cv
       - account
+      - da-luu
     loading: true
     data: profile/profile-page-profile
 considered:

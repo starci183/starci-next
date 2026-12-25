@@ -1,8 +1,5 @@
 import { Button } from "@starci/grammar/common"
 
-/** What the last reviewer write did, or why it was refused, with its tone. */
-export type ReviewerAdminOutcome = { readonly text: string; readonly tone: "affirmative" | "negative" }
-
 /** The words every reviewer form has. */
 export type ReviewerFormLabels = {
     readonly title: string

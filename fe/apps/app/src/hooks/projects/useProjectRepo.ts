@@ -2,6 +2,7 @@ import { isGithubRepository, type RepoDialog } from "@starci-next/ui"
 import { useLocale } from "next-intl"
 import { useState } from "react"
 import { useMutateUpdateProjectSwr } from "@/hooks/swr"
+import { projectIssueOf } from "./projects.shared"
 
 /** The repository of one project: the address being typed, the dialog that stands open and the commands that write it. */
 export type ProjectRepo = {
@@ -10,10 +11,10 @@ export type ProjectRepo = {
     readonly setRepoDraft: (value: string) => void
     /** True when the address last sent was refused as not a GitHub repository; typing clears it. */
     readonly isRepoRefused: boolean
-    /** Sends the address; false when it is not a GitHub repository, so nothing was sent. */
-    readonly saveRepo: () => boolean
-    /** Removes the repository; the server removes its CI link with it. */
-    readonly removeRepo: () => void
+    /** Sends the address; true once the server took it, false when it was not sent or was refused. */
+    readonly saveRepo: () => boolean | Promise<boolean>
+    /** Removes the repository; the server removes its CI link with it. Rejects when that is refused. */
+    readonly removeRepo: () => Promise<void>
     /** The dialog of the repository that stands open. */
     readonly repoDialog: RepoDialog
     /** Opens a dialog of the repository over the address that stands, or closes it. */
@@ -21,9 +22,9 @@ export type ProjectRepo = {
     readonly isAttaching: boolean
 }
 
-/** What a write of the repository tells the page: that it started, that it is written, and why it was refused. */
+/** What a write of the repository tells the page: that it begins, that it is written, and why it was refused. */
 type ProjectRepoOn = {
-    readonly start: () => void
+    readonly begin: () => void
     readonly done: () => void
     readonly refuse: (error: unknown) => void
 }
@@ -35,9 +36,10 @@ export const useProjectRepo = (projectId: string, on: ProjectRepoOn): ProjectRep
     const [repoDraft, setRepoDraft] = useState<string | undefined>(undefined)
     const [isRepoRefused, setIsRepoRefused] = useState(false)
     const [repoDialog, setRepoDialog] = useState<RepoDialog>(undefined)
-    const write = (repoUrl: string): void => {
-        on.start()
-        attach
+    /** True once the server took the write; a refused address is said at its field, any other refusal is told by the page. */
+    const write = (repoUrl: string): Promise<boolean> => {
+        on.begin()
+        return attach
             .trigger({
                 projectId,
                 name: null,
@@ -48,8 +50,17 @@ export const useProjectRepo = (projectId: string, on: ProjectRepoOn): ProjectRep
                 deployedUrl: null,
                 locale,
             })
-            .then(on.done)
-            .catch(on.refuse)
+            .then(
+                () => {
+                    on.done()
+                    return true
+                },
+                (error: unknown) => {
+                    if (repoUrl !== "" && projectIssueOf(error) === "invalid") setIsRepoRefused(true)
+                    else on.refuse(error)
+                    return false
+                },
+            )
     }
     return {
         repoDraft,
@@ -62,12 +73,11 @@ export const useProjectRepo = (projectId: string, on: ProjectRepoOn): ProjectRep
             const repoUrl = repoDraft?.trim() ?? ""
             const isTaken = isGithubRepository(repoUrl)
             setIsRepoRefused(!isTaken)
-            if (isTaken) write(repoUrl)
-            return isTaken
+            return isTaken ? write(repoUrl) : false
         },
-        removeRepo: () => {
+        removeRepo: async () => {
+            if (!(await write(""))) throw new Error("repository removal refused")
             setRepoDraft(undefined)
-            write("")
         },
         repoDialog,
         openRepoDialog: (dialog) => {

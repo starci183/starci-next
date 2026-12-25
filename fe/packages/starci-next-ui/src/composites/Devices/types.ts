@@ -78,9 +78,6 @@ export type DevicesLabels = {
     readonly confirm: string
     readonly confirming: string
     readonly cancel: string
-    readonly limitTitle: string
-    /** What to do about a full plan; absent while the server has not said the limits. */
-    readonly limitText: string | undefined
     readonly plansLabel: string
     /** The row that leads to the page holding the MCP address, the access tokens and the commands. */
     readonly connectAiTitle: string
@@ -101,8 +98,6 @@ export type ConnectDialogView = {
     /** The machine behind the code is being read. */
     readonly isReading: boolean
     readonly isConfirming: boolean
-    /** The words of a refused confirm, or empty. */
-    readonly notice: string
     readonly isLimit: boolean
 }
 
@@ -113,7 +108,7 @@ type DevicesPairBasePropsOn = {
     /** Asks before this machine is revoked. */
     readonly askRevoke: (id: string) => void
     readonly cancelRevoke: () => void
-    readonly confirmRevoke: () => void
+    readonly confirmRevoke: () => Promise<void>
     readonly retry: () => void
 }
 
@@ -137,8 +132,6 @@ type DevicesPairBasePropsProps = {
     readonly dialog: ConnectDialogView
     /** The name of the machine the learner is about to revoke, while the question is on screen. */
     readonly revokingName: string | undefined
-    /** Which machine could not be revoked, in words. */
-    readonly revokeIssue: string | undefined
     /** The way to a larger plan; absent when the learner already holds the largest. */
     readonly plansHref: string | undefined
     readonly connectAiHref: string

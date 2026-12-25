@@ -36,12 +36,12 @@ export type { ProjectDetailBaseProps } from "@/modules/types"
 const currentMilestoneOf = (view: ProjectDetailView) =>
     view.milestones.find((row) => row.href !== "" && row.chip.state !== "done")
 
-/** What is wrong now, on top: a refused command, the secret handed once, and the red run or probe with its one way out. */
+/** What is wrong now, on top: the secret handed once, and the red run or probe with its one way out. */
 const Attention = (props: ProjectDetailPartProps) => {
     const { labels, fields, busy } = props.props
     const { broken } = props.view
     const current = currentMilestoneOf(props.view)
-    if (broken === undefined && fields.issueWords === "" && fields.secret === undefined) return null
+    if (broken === undefined && fields.secret === undefined) return null
     const probeAgain = {
         label: busy.isProbing ? labels.runningProbes : labels.runProbes,
         onAction: props.on.runProbes,
@@ -51,7 +51,6 @@ const Attention = (props: ProjectDetailPartProps) => {
     const way = action === undefined ? {} : { action }
     return (
         <Stack gap="row">
-            {fields.issueWords === "" ? null : <Alert tone="negative" title={fields.issueWords} />}
             {fields.secret === undefined ? null : (
                 <SecretCopy
                     title={labels.newSecretTitle}

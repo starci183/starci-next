@@ -4,34 +4,68 @@ title: "Harness: danh sách build"
 area: harness
 source: fe/apps/app/src/components/blocks/HarnessBuilds
 at: /harness/build
+purpose: "Người học muốn xem mình đã chứng minh được những build nào và chọn một build để làm tiếp."
 parts:
   breadcrumbs:
     title: đường dẫn (bấm được)
+    component: Page
+    pick: "page-header.choose.head:page"
   title:
     title: tiêu đề và mô tả
+    component: Page
+    pick: "page-header.choose.head:page"
   tabs:
     title: bốn tab Tổng quan, Build, Xài, Docs
+    component: Page
+    pick:
+      - "page-header.choose.head:page"
+      - "tabs.choose.role:panels"
+    why: "Page vẽ các tab từ `header.tabs`."
   list-head:
     title: đầu mục Các build kèm số
+    was:
+      - list-head-zero
+    component: Section
+    pick: "list-table.choose.role:list"
+    why: "Section vẽ đầu mục từ `title` và `count`."
   filters:
     title: tab lọc Tất cả, Đang luyện, Đã chứng minh, Chưa bắt đầu (màn hẹp cuộn ngang, có nút mũi tên
       trái phải)
+    was:
+      - filters-proved
+    component: Tabs
+    pick: "tabs.choose.role:filter"
+    actions: ["Lọc theo trạng thái"]
   build-rows:
     title: danh sách build với số chặng đã chứng minh, đã chạy, nhắc cần key; mỗi hàng bấm để mở
-  list-head-zero:
-    title: đầu mục Các build kèm số 0
-  filters-proved:
-    title: tab lọc đang ở Đã chứng minh (màn hẹp có nút mũi tên trái phải)
+    component: Section
+    pick: "list-table.choose.role:list"
+    actions: ["Mở build"]
   no-match-line:
     title: một dòng không có build
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:filtered"
   clear-filter:
     title: nút Xoá bộ lọc
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:filtered"
+    why: "EmptyNotice vẽ nút này từ `actionLabel`."
+    actions: ["Xoá bộ lọc"]
   empty-glyph:
     title: icon Harness
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:not-mine"
+    why: "EmptyNotice vẽ biểu tượng từ `media`."
   empty-line:
     title: câu chưa có build
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:not-mine"
   back-overview:
     title: nút Về tổng quan Harness
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:not-mine"
+    why: "Mã vẽ khác hàng này: thông báo có thêm nút quay về, còn hàng `not-mine` không cho hành động."
+    actions: ["Về tổng quan Harness"]
 shapes:
   list:
     title: Có build
@@ -50,8 +84,8 @@ shapes:
       - breadcrumbs
       - title
       - tabs
-      - list-head-zero
-      - filters-proved
+      - list-head
+      - filters
       - no-match-line
       - clear-filter
     data: harness/harness-builds-no-match

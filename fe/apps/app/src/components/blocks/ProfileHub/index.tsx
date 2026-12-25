@@ -17,7 +17,6 @@ export const ProfileHub = () => {
                 slotLabels: hub.slotLabels,
                 views: hub.views,
                 metaLine: hub.metaLine,
-                isSaved: hub.isSaved,
                 isCvLinkBusy: hub.isCvLinkBusy,
                 copied: hub.copied,
             }}

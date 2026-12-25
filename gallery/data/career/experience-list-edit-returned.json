@@ -1,0 +1,47 @@
+{
+  "mock": {
+    "MyExperience": {
+      "data": {
+        "myExperience": {
+          "hiringMinVerified": 3,
+          "items": [
+            {
+              "itemId": "00000000-0000-4000-8000-000000000002",
+              "state": "returned",
+              "part": "essentials",
+              "subject": "Idempotency trong thanh toán",
+              "line": {
+                "vi": "Hàng đợi gửi lại chịu tải cao",
+                "en": "Built a retry queue that holds up under high load"
+              },
+              "draftLine": {
+                "vi": "Chặn trừ tiền hai lần bằng khoá idempotency",
+                "en": "Prevented double charges with an idempotency key"
+              },
+              "shownPublicly": false,
+              "signature": null,
+              "returnNote": "Dòng CV nói chịu tải cao nhưng probe chỉ thử 50 request.",
+              "grade": null,
+              "defenseQuestions": [],
+              "evidence": [
+                {
+                  "kind": "ci-run"
+                }
+              ],
+              "verificationCode": "AB12-CD34-EF52",
+              "dueAt": null,
+              "revokedAt": null,
+              "updatedAt": "2026-12-18T09:00:00Z",
+              "subjectLabel": null
+            }
+          ]
+        }
+      }
+    }
+  },
+  "actions": [
+    {
+      "click": "button:has-text('Sửa dòng CV và gửi lại')"
+    }
+  ]
+}

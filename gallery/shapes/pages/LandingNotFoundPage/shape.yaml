@@ -4,6 +4,7 @@ title: Trang giới thiệu, không tìm thấy trang
 area: app
 source: fe/apps/landing/src/features/pages/LandingNotFoundPage
 at: /[...rest]
+purpose: "Khách vào một địa chỉ không có trên trang giới thiệu muốn biết chuyện gì xảy ra và quay về trang chủ."
 parts:
   thanh-tren:
     title: Thanh trên
@@ -13,23 +14,31 @@ parts:
     actions:
       - Đổi ngôn ngữ
       - Đăng nhập
+    component: TopBar
+    pick: ["button.choose.role:media-destination", "menu.choose.placement:account", "button.choose.role:text", "pane-grid.choose.frame:shell", "identity-mark.choose.role:brand"]
   hinh-404:
     title: Hình 404
     shows: Hình 404
-    why: Hình nói ngay đây là trạng thái lỗi trước khi đọc chữ.
+    why: "Hình nói ngay đây là trạng thái lỗi trước khi đọc chữ. EmptyNotice vẽ hình từ `media` của nó."
     place: open
+    component: EmptyNotice
+    pick: "illustration.choose.place:page-state"
   thong-bao:
     title: Tiêu đề và câu giải thích
     shows: Tiêu đề lớn và một câu dưới nó
     why: Nói chuyện gì đã xảy ra và làm gì tiếp.
     place: open
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:system-page"
   nut-ve-trang-chu:
     title: Nút Về trang chủ
     shows: Nút Về trang chủ
-    why: Lối ra chắc chắn, là nút chính duy nhất.
+    why: "Lối ra chắc chắn, là nút chính duy nhất. EmptyNotice vẽ nút này từ props của nó, nên lấy hàng của thông báo."
     place: open
     actions:
       - Về trang chủ
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:system-page"
 shapes:
   missing-address:
     title: Địa chỉ không có

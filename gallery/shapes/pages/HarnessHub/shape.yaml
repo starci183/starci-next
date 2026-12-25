@@ -4,6 +4,7 @@ title: Harness, tổng quan
 area: harness
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/harness/page.tsx
 at: /harness
+purpose: "Người học muốn biết mình đến đâu trong Harness, chọn phần làm tiếp và đặt công cụ agent mình dùng."
 parts:
   head:
     title: Tiêu đề và bốn tab
@@ -16,12 +17,16 @@ parts:
       - Build
       - Xài
       - Docs
+    component: Page
+    pick: ["page-header.choose.head:page", "tabs.choose.role:panels"]
   figures:
     title: Số liệu tiến độ
     why: Nói ngay học viên đang ở đâu; số liệu chính nên đứng trong mặt phẳng của chính nó (LAYOUT-8)
     place: open
     was:
       - s2
+    component: Section
+    pick: "data-views.choose.view:figures"
   parts:
     title: Ba phần
     why: "Việc làm tiếp: chọn một phần; cả hàng bấm được"
@@ -32,15 +37,19 @@ parts:
       - Mở Build
       - Mở Xài
       - Mở Docs
+    component: Section
+    pick: "list-table.choose.role:list"
   tool:
     title: Công cụ bạn dùng
-    why: "Đọc thường, ít đổi: một hàng cài đặt với ô chọn ngay trên hàng"
+    why: "Đọc thường, ít đổi: một hàng cài đặt với viên chọn ngay trên hàng."
     place: setting
     answer: Claude Code
     was:
       - s4
     actions:
       - Chọn Claude Code hoặc Codex
+    component: Tabs
+    pick: "tabs.choose.role:switch"
 shapes:
   overview:
     title: Tổng quan

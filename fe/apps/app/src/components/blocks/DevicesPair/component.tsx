@@ -1,6 +1,5 @@
 import {
     Accordion,
-    Alert,
     AlertDialog,
     Button,
     DescriptionList,
@@ -21,17 +20,21 @@ interface DevicesBodyProps extends DevicesPairBaseProps {
     readonly isLoading: boolean
 }
 
-/** What a machine's line says: its revoke under way, else the machine, and that it is connected now. */
-const deviceLineOf = (device: DeviceRow, { online, revoking }: DevicesPairBaseProps["props"]["labels"]): string => {
-    if (device.isRevoking) return revoking
-    return device.isOnline ? `${online} · ${device.detail}` : device.detail
+/** What a machine's line says: the machine, and that it is connected now. */
+const deviceLineOf = (device: DeviceRow, { online }: DevicesPairBaseProps["props"]["labels"]): string =>
+    device.isOnline ? `${online} · ${device.detail}` : device.detail
+
+/** The one state beside a machine: its revoke under way, else that it is offline; none while it is connected. */
+const deviceBadgesOf = (device: DeviceRow, { offline, revoking }: DevicesPairBaseProps["props"]["labels"]) => {
+    if (device.isRevoking) return { badges: [{ label: revoking, state: "running" }] as const }
+    return device.isOnline ? {} : { badges: [{ label: offline, tone: "warning" }] as const }
 }
 
 const deviceRowOf = (device: DeviceRow, props: DevicesPairBaseProps): ListRowData => ({
     id: device.id,
     title: device.name,
     description: deviceLineOf(device, props.props.labels),
-    ...(device.isOnline ? {} : { badges: [{ label: props.props.labels.offline, tone: "warning" }] as const }),
+    ...deviceBadgesOf(device, props.props.labels),
     menu: {
         label: props.props.labels.rowMenu(device.name),
         entries: [
@@ -247,7 +250,6 @@ export const DevicesPairBase = (props: DevicesPairBaseProps) => {
     return (
         <Page measure="reading" isLoading={isLoading} header={header}>
             <Stack gap="region">
-                {view.revokeIssue === undefined ? null : <Alert tone="negative" title={view.revokeIssue} />}
                 <SlotView<ReadonlyArray<DeviceRow>>
                     slot={view.devices}
                     placeholder={view.placeholder}

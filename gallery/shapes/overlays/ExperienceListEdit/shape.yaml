@@ -4,19 +4,39 @@ title: Sửa dòng CV
 area: career
 source: fe/apps/app/src/components/blocks/ExperienceList
 at: /experience
+purpose: "Người học muốn sửa câu chữ tiếng Việt và tiếng Anh của một dòng CV rồi gửi thầy duyệt."
 parts:
   title:
     title: tiêu đề, nguồn và tên mục, nút đóng
+    actions: [Đóng]
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   line-vi:
     title: ô dòng CV tiếng Việt
+    component: Textarea
+    pick: "text-field.choose.role:prose"
   line-en:
     title: ô dòng CV tiếng Anh
+    component: Textarea
+    pick: "text-field.choose.role:prose"
   send-hint:
     title: câu báo gửi xong không sửa được
+    component: Text
+    pick: "text.choose.role:copy"
   cancel:
     title: nút Huỷ
+    actions: [Huỷ]
+    component: Button
+    pick: "action-group.choose.kind:decision"
   send:
     title: nút Gửi thầy duyệt
+    actions: [Gửi thầy duyệt]
+    component: Button
+    pick: "action-group.choose.kind:decision"
+  return-note:
+    title: lời thầy của mục bị trả
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
 shapes:
   editor:
     title: Hộp sửa dòng CV
@@ -28,6 +48,17 @@ shapes:
       - cancel
       - send
     data: career/experience-list-edit-editor
+  returned:
+    title: Sửa dòng bị trả
+    has:
+      - title
+      - return-note
+      - line-vi
+      - line-en
+      - send-hint
+      - cancel
+      - send
+    data: career/experience-list-edit-returned
 considered: []
 review:
   builder: claude-opus-5-6

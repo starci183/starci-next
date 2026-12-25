@@ -4,6 +4,7 @@ title: Tạo dự án
 area: projects
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/projects/new/page.tsx
 at: /projects/new
+purpose: "Người học muốn khai một dự án của mình với StarCi và lấy bí mật CI cùng lệnh khởi tạo."
 form: trang tạo dự án, điền là việc chính
 parts:
   header:
@@ -11,16 +12,20 @@ parts:
     shows: đường dẫn Dự án, tiêu đề, mô tả
     why: đang làm gì, và đường quay lại
     place: frame
+    component: Page
+    pick: "page-header.choose.head:page"
   form-fields:
     title: Biểu mẫu
     shows: tên, loại (RadioGroup), công cụ agent khi là agent, repo, địa chỉ deploy, Huỷ rồi Tạo dự án
-    why: việc của trang
+    why: "việc của trang"
     place: open
     was:
       - s1
     actions:
       - Huỷ
       - Tạo dự án
+    component: Form
+    pick: ["entry-frame.choose.role:ordinary", "text-field.choose.role:line", "select.choose.role:radio", "select.choose.role:words", "action-group.choose.kind:decision"]
   commands:
     title: Chạy trong repo của bạn
     shows: terminal lệnh khởi tạo và câu StarCi không áp kiến trúc
@@ -29,6 +34,10 @@ parts:
     answer: starci-relay init
     was:
       - s2
+    actions:
+      - Sao chép lệnh
+    component: Accordion
+    pick: ["section.choose.body:support", "text-field.choose.role:copy"]
   after-create:
     title: Sau khi tạo
     shows: bí mật CI hiện một lần, lỗi lưu địa chỉ nếu có, nút Mở dự án, rồi terminal mở sẵn
@@ -40,6 +49,9 @@ parts:
     actions:
       - Sao chép bí mật
       - Mở dự án
+      - Sao chép lệnh
+    component: CopyField
+    pick: ["toast-alert.choose.owner:wrong", "text-field.choose.role:secret", "button.choose.role:text", "text-field.choose.role:copy"]
 shapes:
   form:
     title: Biểu mẫu

@@ -31,7 +31,6 @@ export type ExperienceListLabels = {
     readonly editorCancel: string
     readonly clearFilters: string
     readonly claimAction: string
-    readonly claimRetry: string
 }
 
 /** Actions handled by {@link ExperienceListBase}. */

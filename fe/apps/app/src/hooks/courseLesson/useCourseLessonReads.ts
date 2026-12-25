@@ -44,7 +44,10 @@ export const useCourseLessonReads = (
     const lessonRead = useQueryCourseLessonSwr(lessonId, locale, isSignedIn)
     const auditRead = useQueryCourseLessonAuditSwr(lessonId, locale, isSignedIn && isOnAudit)
     const record = useMemo(
-        () => (lessonRead.data === undefined || auditRead.data === undefined ? lessonRead.data : { ...lessonRead.data, audit: auditRead.data }),
+        () =>
+            lessonRead.data === undefined || auditRead.data === undefined
+                ? lessonRead.data
+                : { ...lessonRead.data, audit: auditRead.data },
         [lessonRead.data, auditRead.data],
     )
     const casesRead = useQueryCourseCasesSwr(lessonId, isSignedIn && record !== undefined, isOnLoop)

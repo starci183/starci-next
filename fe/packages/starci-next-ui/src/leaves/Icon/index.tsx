@@ -3,7 +3,6 @@ import type { ReactElement } from "react"
 import {
     AcademicCapIcon,
     ArrowPathIcon,
-    Bars3Icon,
     BellIcon,
     BoltIcon,
     CheckBadgeIcon,
@@ -58,9 +57,6 @@ export const DoneIcon = (props: DoneIconProps): ReactElement => (
 type LanguageGlyphProps = IconSourceProps
 /** The translate glyph that stands for choosing the language. */
 export const LanguageGlyph = (props: LanguageGlyphProps) => <LanguageIcon {...props} />
-type MenuGlyphProps = IconSourceProps
-/** The three-bar glyph of the menu trigger that replaces inline navigation on compact width. */
-export const MenuGlyph = (props: MenuGlyphProps) => <Bars3Icon {...props} />
 type BellGlyphProps = IconSourceProps
 /** The bell that stands for the reader's notifications. */
 export const BellGlyph = (props: BellGlyphProps) => <BellIcon {...props} />

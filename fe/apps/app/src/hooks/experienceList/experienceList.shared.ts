@@ -15,7 +15,6 @@ const placeholderCardOf = (itemId: string): ExperienceCardView => ({
     note: undefined,
     edit: undefined,
     verified: undefined,
-    notice: undefined,
     isBusy: false,
     isEditing: false,
     isReturned: false,
@@ -61,7 +60,6 @@ export interface ExperienceUiState {
     readonly claimBusy: string | undefined
     readonly copiedId: string | undefined
     readonly editorId: string | undefined
-    readonly failures: Readonly<Record<string, string>>
 }
 
 /** The page as it opens: every source, nothing typed, nothing waiting. */
@@ -74,5 +72,4 @@ export const INITIAL_EXPERIENCE_UI: ExperienceUiState = {
     claimBusy: undefined,
     copiedId: undefined,
     editorId: undefined,
-    failures: {},
 }

@@ -11,7 +11,7 @@ export interface ReviewerForm {
     readonly openForm: ReviewerFormName | undefined
     readonly open: (form: ReviewerFormName) => void
     readonly close: () => void
-    /** Runs a form's write and closes the form once the server accepts it; a refusal stays in the form. */
+    /** Runs a form's write and closes the form once the server accepts it; a refusal keeps the form open. */
     readonly send: (work: () => Promise<unknown>, done: string) => void
 }
 
@@ -23,7 +23,6 @@ export const useReviewerForm = (write: ReviewerWrite): ReviewerForm => {
         openForm,
         close,
         open: (form) => {
-            write.clear()
             setOpenForm(form)
         },
         send: (work, done) =>

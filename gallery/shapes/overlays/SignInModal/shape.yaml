@@ -3,53 +3,101 @@ kind: overlay
 title: Hộp đăng nhập
 area: app
 source: fe/apps/app/src/features/overlays/SignInModal
+purpose: "Người đang xem một trang muốn đăng nhập, đăng ký hoặc xin lại mật khẩu mà không rời trang đó."
 parts:
   hop-thoai:
     title: hộp thoại có tên đổi theo bước và nút Đóng
+    component: Dialog
+    pick: "dialog-drawer.choose.role:page"
+    why: "Mã vẽ khác, việc này đi qua nhiều bước nên hàng này đòi một trang riêng, mã giữ người đọc ở trang đang xem bằng Dialog."
   nut-google:
     title: nút Tiếp tục với Google
+    component: SocialSignIn
+    pick: "button.choose.role:provider"
   nut-github:
     title: nút Tiếp tục với GitHub
+    component: SocialSignIn
+    pick: "button.choose.role:provider"
   vach-hoac:
     title: vạch chữ hoặc
+    component: SocialSignIn
+    pick: "button.choose.role:provider"
   o-email:
     title: ô email
+    component: Input
+    pick: "text-field.choose.role:line"
   o-mat-khau:
     title: ô mật khẩu
+    component: Input
+    pick: "text-field.choose.role:line"
   quen-mat-khau:
     title: liên kết Quên mật khẩu?
+    component: TextAction
+    pick: "button.choose.role:text-action"
   nut-hien-mat-khau:
     title: nút hiện mật khẩu
+    component: Input
+    pick: "text-field.choose.role:line"
   nut-dang-nhap:
     title: nút Đăng nhập
+    component: Button
+    pick: "button.choose.role:text"
   moi-dang-ky:
     title: câu hỏi và nút Đăng ký
+    component: TextAction
+    pick: ["button.choose.role:text-action", "text.choose.role:copy"]
   tieu-de:
     title: câu phụ dưới tên hộp
+    component: Text
+    pick: "text.choose.role:copy"
   o-mat-khau-moi:
     title: ô mật khẩu mới
+    component: Input
+    pick: "text-field.choose.role:line"
   thuoc-mat-khau:
     title: thước độ dài mật khẩu
+    component: Meter
+    pick: "state.choose.progress:goal"
   o-nhap-lai:
     title: ô nhập lại mật khẩu
+    component: Input
+    pick: "text-field.choose.role:line"
   nut-hien-hai-o:
     title: hai nút hiện mật khẩu
+    component: Input
+    pick: "text-field.choose.role:line"
   o-dieu-khoan:
     title: ô đồng ý điều khoản (chưa tích mà bấm Đăng ký thì ô báo còn thiếu)
+    component: Checkbox
+    pick: ["select.choose.role:agree", "toast-alert.choose.owner:field"]
   nut-dang-ky:
     title: nút Đăng ký
+    component: Button
+    pick: "button.choose.role:text"
   moi-dang-nhap:
     title: câu hỏi và nút Đăng nhập
+    component: TextAction
+    pick: ["button.choose.role:text-action", "text.choose.role:copy"]
   nut-gui-lien-ket:
     title: nút Gửi liên kết
+    component: Button
+    pick: "button.choose.role:text"
   tieu-de-dia-chi:
     title: câu phụ ghi địa chỉ nhận
+    component: Text
+    pick: "text.choose.role:copy"
   thanh-ba-buoc:
     title: thanh ba bước Đã gửi, Mở thư, rồi Xác nhận hoặc Đặt lại
+    component: Stepper
+    pick: "state.choose.progress:process"
   nut-gui-lai:
     title: nút Gửi lại email đang đếm ngược
+    component: Button
+    pick: "button.choose.role:text"
   nut-email-khac:
     title: nút Dùng email khác
+    component: TextAction
+    pick: "button.choose.role:text-action"
 shapes:
   sign-in:
     title: Đăng nhập
@@ -65,8 +113,6 @@ shapes:
       - nut-dang-nhap
       - moi-dang-ky
     covers:
-      - đã đăng xuất
-      - vừa đặt lại mật khẩu
       - sai mật khẩu
       - thao tác quá nhanh
     at: /premium

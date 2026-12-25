@@ -23,9 +23,12 @@ export type HarnessBuildLabels = {
     readonly caseColumn: string
     readonly outcomeColumn: string
     readonly whyTitle: string
-    readonly onlyOpenLabel: string
-    readonly onlyOpenDescription: string
+    readonly filterLabel: string
+    readonly filterAll: string
+    readonly filterOpen: string
     readonly casesEmpty: string
+    readonly casesAllGreen: string
+    readonly showAllCases: string
     readonly logTitle: string
     readonly stepsTitle: string
     readonly moreStepsLabel: (n: number) => string
@@ -92,9 +95,12 @@ const buildLabelsOf = (t: ReturnType<typeof useTranslations<"app.harness.build">
     caseColumn: t("caseColumn"),
     outcomeColumn: t("outcomeColumn"),
     whyTitle: t("whyTitle"),
-    onlyOpenLabel: t("onlyOpenLabel"),
-    onlyOpenDescription: t("onlyOpenDescription"),
+    filterLabel: t("filterLabel"),
+    filterAll: t("filterAll"),
+    filterOpen: t("filterOpen"),
     casesEmpty: t("casesEmpty"),
+    casesAllGreen: t("casesAllGreen"),
+    showAllCases: t("showAllCases"),
     logTitle: t("logTitle"),
     stepsTitle: t("stepsTitle"),
     moreStepsLabel: (n) => t("moreSteps", { n }),
@@ -120,8 +126,8 @@ const buildLabelsOf = (t: ReturnType<typeof useTranslations<"app.harness.build">
 
 /**
  * The connected build page: reads the build (again every two seconds while a stage is running, else every ten, so the e2e results
- * the learner's machine sends over the relay show up live), words the stages and the stage on screen, and holds the "only open
- * cases" switch.
+ * the learner's machine sends over the relay show up live), words the stages and the stage on screen, and holds the case
+ * filter.
  */
 export const useHarnessBuildScreen = (route: BuildRoute): HarnessBuildScreen => {
     const locale = useLocale()

@@ -1,4 +1,4 @@
-import { Code, CodeBlock, IconTile, Section, Stack, Text } from "@starci/grammar/common"
+import { CheckList, Code, CodeBlock, IconTile, Section, Stack, Text } from "@starci/grammar/common"
 import { MermaidDiagram } from "@starci/grammar/core/ext/graph"
 import { useCodeTokens } from "@starci/grammar/core/ext/markdown/react"
 import { ITEM_TILE, situationGlyphOf } from "../../leaves/Icon"
@@ -64,11 +64,12 @@ type SituationListProps = {
 const SituationList = (props: SituationListProps) =>
     props.rows.length === 0 && !props.isLoading ? null : (
         <Section sublabel={props.title} isLoading={props.isLoading}>
-            <ItemLines
-                lines={props.rows.map((each) => ({
+            <CheckList
+                tone="neutral"
+                items={props.rows.map((each) => ({
                     id: each.id,
-                    mark: <IconTile source={situationGlyphOf(each.icon)} tone="neutral" {...ITEM_TILE} />,
-                    title: each.title,
+                    icon: situationGlyphOf(each.icon),
+                    label: <strong>{each.title}</strong>,
                     description: <NarrationText text={each.situation} terms={[]} />,
                 }))}
             />

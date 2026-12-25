@@ -4,11 +4,14 @@ title: Harness, Docs
 area: harness
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/harness/docs/page.tsx
 at: /harness/docs
+purpose: "Người học muốn tìm một bài hướng dẫn Harness theo tên rồi mở đọc."
 parts:
   head:
     title: Đường dẫn, tiêu đề, bốn tab
     why: Biết đang ở phần nào
     place: frame
+    component: Page
+    pick: ["page-header.choose.head:page", "tabs.choose.role:panels"]
   list:
     title: Các bài và ô lọc
     why: Tìm và mở một bài; lọc không khớp thì danh sách vẫn giữ ô lọc
@@ -19,6 +22,8 @@ parts:
       - Lọc theo tên bài
       - Xoá bộ lọc
       - Mở bài
+    component: Section
+    pick: ["list-table.choose.role:list", "command-palette.choose.search:page"]
 shapes:
   list:
     title: Danh sách bài

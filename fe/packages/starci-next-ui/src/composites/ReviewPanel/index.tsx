@@ -1,13 +1,4 @@
-import {
-    Accordion,
-    Alert,
-    EmptyNotice,
-    Section,
-    Stack,
-    SurfaceCard,
-    Text,
-    type AccordionItem,
-} from "@starci/grammar/common"
+import { Accordion, EmptyNotice, Section, Stack, SurfaceCard, Text, type AccordionItem } from "@starci/grammar/common"
 import { ReviewDecisionCard, type ReviewPanelActions, type ReviewPanelDecision } from "../ReviewDecisionCard"
 import { ReviewFacts } from "./facts"
 import type { ReviewPanelLabels, ReviewPreviewView } from "./types"
@@ -133,15 +124,12 @@ const ReviewItemFace = (props: ReviewCardProps) => {
     )
 }
 
-/** The item a signer decides: its card, what the last decision did, then the folded support. */
+/** The item a signer decides: its card, then the folded support. */
 const ReviewItemCard = (props: ReviewCardProps) => {
     const details = detailsOf({ item: props.item, labels: props.labels })
     return (
         <Stack gap="section">
             <ReviewItemFace {...props} />
-            {props.decision.outcome === undefined ? null : (
-                <Alert tone={props.decision.outcome.tone} title={props.decision.outcome.text} />
-            )}
             {details.length === 0 ? null : <Accordion label={props.labels.detailsLabel} items={details} />}
         </Stack>
     )

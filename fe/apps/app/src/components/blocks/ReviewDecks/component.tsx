@@ -1,10 +1,8 @@
 import {
-    Alert,
     EmptyNotice,
     Page,
     Section,
     Select,
-    Stack,
     Tabs,
     type ListRowData,
     type PageHeaderContent,
@@ -36,7 +34,6 @@ type ReviewDecksLabels = Readonly<
         | "add"
         | "remove"
         | "emptyAdded"
-        | "emptyAddedText"
         | "emptyAddedAction"
         | "errorText"
         | "noMatch"
@@ -76,8 +73,6 @@ interface ReviewDecksData {
     readonly filterOptions: ReadonlyArray<ReviewDecksFilterOption>
     readonly track: string
     readonly trackOptions: ReadonlyArray<ReviewDecksTrackOption>
-    /** Why the last add or removal did not go through, in words. */
-    readonly changeIssue: string | undefined
     readonly decksHref: string
 }
 
@@ -130,10 +125,10 @@ const emptyOf = (props: ReviewDecksBaseProps) => {
     }
     return (
         <EmptyNotice
-            media={{ icon: ReviewGlyph }}
+            mark="none"
             message={labels.emptyAdded}
-            description={labels.emptyAddedText}
             actionLabel={labels.emptyAddedAction}
+            actionVariant="border"
             onAction={props.on.showAll}
         />
     )
@@ -201,14 +196,7 @@ export const ReviewDecksBase = (props: ReviewDecksBaseProps) => {
                 emptyIconSource={ReviewGlyph}
                 emptyScope="page"
                 onRetry={props.on.retry}
-                render={(rows, loading) => (
-                    <Stack gap="section">
-                        {props.props.changeIssue === undefined ? null : (
-                            <Alert tone="negative" title={props.props.changeIssue} />
-                        )}
-                        <DeckList {...props} rows={rows} isLoading={loading} />
-                    </Stack>
-                )}
+                render={(rows, loading) => <DeckList {...props} rows={rows} isLoading={loading} />}
             />
         </Page>
     )

@@ -1,6 +1,6 @@
 "use client"
 
-import { useLocale } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { useCallback } from "react"
 import {
     useMutateCheckReviewClozeSwr,
@@ -8,6 +8,7 @@ import {
     useMutateSubmitReviewRetrievalSwr,
     useQueryRecallItemSwr,
 } from "@/hooks/swr"
+import { useRefusalToast } from "@/modules/toast"
 import type { ReviewGrade, ReviewGradeResultView } from "@/modules/types"
 import { isReviewAnswerInvalid, isReviewAnswerSoon, isReviewLocked } from "./review.shared"
 import { useReviewCardWork, type ReviewCardWork } from "./useReviewCardWork"
@@ -37,6 +38,23 @@ type ReviewCardParams = {
     readonly onGraded: (grade: ReviewGrade, result: ReviewGradeResultView) => void
 }
 
+/** What the save refusal of a card offers: say it, and close what it said before a new try. */
+type SaveFailed = {
+    readonly say: () => void
+    readonly closeLast: () => void
+}
+
+/** Says that the work on a card was not saved. */
+const useSaveFailed = (): SaveFailed => {
+    const t = useTranslations("app.review")
+    const { refuse, closeLast } = useRefusalToast()
+    const say = useCallback(
+        () => refuse({ title: t("session.saveFailedTitle"), description: t("session.saveFailedBody") }),
+        [refuse, t],
+    )
+    return { say, closeLast }
+}
+
 /** The hook of the item on screen. A new step starts clean, so a returning item starts clean too. */
 export const useReviewCard = (params: ReviewCardParams): ReviewCard => {
     const locale = useLocale() === "en" ? "en" : "vi"
@@ -47,12 +65,13 @@ export const useReviewCard = (params: ReviewCardParams): ReviewCard => {
     const flipper = useMutateFlipReviewCardSwr()
     const retrieval = useMutateSubmitReviewRetrievalSwr()
     const data = item.data
+    const { say: sayFailed, closeLast } = useSaveFailed()
     const isRetrieval = data?.source === "retrieval"
     const reloadCard = useCallback(() => {
-        update((before) => ({ ...before, flipped: undefined, isConflict: false, isGradeFailed: false }))
+        update((before) => ({ ...before, flipped: undefined }))
         void item.mutate()
     }, [item, update])
-    const gradeAction = useReviewGrade({ itemId, work, update, onGraded: params.onGraded })
+    const gradeAction = useReviewGrade({ itemId, work, onGraded: params.onGraded, reload: reloadCard })
 
     const pick = useCallback(
         (n: number, choice: string) => {
@@ -71,11 +90,12 @@ export const useReviewCard = (params: ReviewCardParams): ReviewCard => {
     const flip = useCallback(() => {
         if (itemId === undefined || work.flipped !== undefined || isRetrieval || flipper.isMutating) return
         update((before) => ({ ...before, issue: "none" }))
+        closeLast()
         void flipper
             .trigger({ itemId, locale })
             .then((flipped) => update((before) => ({ ...before, flipped })))
-            .catch(() => update((before) => ({ ...before, issue: "failed" })))
-    }, [flipper, isRetrieval, itemId, locale, update, work.flipped])
+            .catch(sayFailed)
+    }, [sayFailed, closeLast, flipper, isRetrieval, itemId, locale, update, work.flipped])
 
     const submitAnswer = useCallback(() => {
         if (itemId === undefined || data === undefined || retrieval.isMutating) return
@@ -84,16 +104,16 @@ export const useReviewCard = (params: ReviewCardParams): ReviewCard => {
             return
         }
         update((before) => ({ ...before, issue: "none" }))
+        closeLast()
         void retrieval
             .trigger({ itemId, locale, revision: data.revision, text: work.note })
             .then((flipped) => update((before) => ({ ...before, flipped })))
             .catch((error: unknown) => {
-                let issue: ReviewCardWork["issue"] = "failed"
-                if (isReviewAnswerSoon(error)) issue = "soon"
-                else if (isReviewAnswerInvalid(error)) issue = "invalid"
-                update((before) => ({ ...before, issue }))
+                if (isReviewAnswerSoon(error)) update((before) => ({ ...before, issue: "soon" }))
+                else if (isReviewAnswerInvalid(error)) update((before) => ({ ...before, issue: "invalid" }))
+                else sayFailed()
             })
-    }, [data, itemId, locale, retrieval, update, work.note])
+    }, [data, itemId, locale, retrieval, sayFailed, closeLast, update, work.note])
 
     useReviewShortcuts({
         canFlip: data !== undefined && !isRetrieval && work.flipped === undefined,

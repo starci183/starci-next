@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
 import { useSession } from "@/hooks/auth"
-import { hubScreenOf, isGoalInvalid, useHubLabels, useHubWords } from "@/hooks/hub"
+import { hubScreenOf, isGoalInvalid, useGoalRefusal, useHubLabels, useHubWords } from "@/hooks/hub"
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useMutateStreakGoalSwr, useQueryLearnerHubSwr, useQueryStreakSwr } from "@/hooks/swr"
 import { APP_ROUTES } from "@/modules/routes"
@@ -29,17 +29,19 @@ export const LearnHub = () => {
     const slotLabels = useSlotLabels()(t("today.empty"))
     const [isGoalOpen, setIsGoalOpen] = useState(false)
     const [choice, setChoice] = useState<string | undefined>(undefined)
-    const [status, setStatus] = useState("")
-    const labels = useHubLabels(status)
+    const [problem, setProblem] = useState("")
+    const labels = useHubLabels(problem)
+    const goalRefusal = useGoalRefusal()
     const chosen = choice ?? String(read.data?.streak.week.goal ?? DEFAULT_GOAL)
     const save = async (): Promise<void> => {
+        goalRefusal.closeLast()
         try {
             await write.trigger({ activeDays: Number(chosen), reminder: streak.data?.reminder ?? null })
-            setStatus(t("streak.goalSaved"))
             setIsGoalOpen(false)
             await Promise.all([read.mutate(), streak.mutate()])
         } catch (error) {
-            setStatus(isGoalInvalid(error) ? t("streak.goalInvalid") : t("streak.goalFailed"))
+            if (isGoalInvalid(error)) setProblem(t("streak.goalInvalid"))
+            else goalRefusal.say()
         }
     }
     return (
@@ -63,9 +65,12 @@ export const LearnHub = () => {
                 retry: () => void read.mutate(),
                 goalOpenChange: (isOpen) => {
                     setIsGoalOpen(isOpen)
-                    setStatus("")
+                    setProblem("")
                 },
-                goalChoose: setChoice,
+                goalChoose: (value) => {
+                    setChoice(value)
+                    setProblem("")
+                },
                 goalSave: () => void save(),
             }}
         />

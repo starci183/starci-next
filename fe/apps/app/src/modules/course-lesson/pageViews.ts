@@ -100,7 +100,7 @@ type LabCardWords = {
     readonly more: string
 }
 
-/** A lab card: the passed figure and bar over every case and the shape of the lab, with the words and the rows the page gives it. */
+/** A lab card: the passed figure and one bar step per case, over every case and the shape of the lab, with the words and the rows the page gives it. */
 const labCardOf = (
     lesson: CourseLessonRecord,
     cases: ReadonlyArray<CourseCase>,
@@ -112,7 +112,8 @@ const labCardOf = (
     return {
         title: card.title,
         figure: intro.labFigure(green, total, assistedCountOf(cases)),
-        percent: total === 0 ? 0 : Math.round((green / total) * 100),
+        total,
+        passed: green,
         meta: intro.labMeta({
             services: lesson.stack.services.length,
             happy: lesson.happy.length,

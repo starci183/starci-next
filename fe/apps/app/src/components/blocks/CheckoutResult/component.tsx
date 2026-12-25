@@ -5,8 +5,8 @@ import {
     DescriptionList,
     EmptyNotice,
     Page,
+    Progress,
     Section,
-    Spinner,
     Stack,
     Text,
     type BreadcrumbItem,
@@ -96,7 +96,7 @@ interface ResultBodyProps extends ResultNoticeProps {
 }
 
 /**
- * The state of the order, in the drawing its answer asks for: waiting turns, a paid order is a result, a failed or overdue one is
+ * The state of the order, in the drawing its answer asks for: waiting runs a bar with no end, a paid order is a result, a failed or overdue one is
  * bad news in content that was read, and an order that cannot be shown says why. The way on stands inside the notice.
  */
 const ResultNotice = (props: ResultNoticeProps) => {
@@ -107,12 +107,10 @@ const ResultNotice = (props: ResultNoticeProps) => {
         case "verifying":
             return (
                 <Stack gap="inline">
-                    <Cluster gap="identity" align="center">
-                        <Spinner label={view.title} />
-                        <Text role="label.item" isLoading={isLoading}>
-                            {view.title}
-                        </Text>
-                    </Cluster>
+                    <Text role="label.item" isLoading={isLoading}>
+                        {view.title}
+                    </Text>
+                    <Progress label={view.title} isIndeterminate isLoading={isLoading} />
                     <Text tone="muted" isLoading={isLoading}>
                         {view.body}
                     </Text>

@@ -4,21 +4,29 @@ title: Một mục cần duyệt
 area: career
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/review-queue/[itemId]/page.tsx
 at: /review-queue/[itemId]
+purpose: "Thầy hoặc người duyệt muốn cân nhắc một dòng CV cùng bằng chứng rồi xác minh, trả lại hoặc thu hồi."
 parts:
   header:
     title: Dải đầu trang
-    why: Đường dẫn Hồ sơ / Duyệt kinh nghiệm / mục, tên mục và thông tin của mục nằm trong đầu trang,
-      thay cho liên kết "quay lại" đứng riêng.
+    why: Đường dẫn Hồ sơ / Duyệt kinh nghiệm / mục và tên mục, thay cho liên kết "quay lại" đứng riêng.
     place: frame
+    component: Page
+    pick: "page-header.choose.head:page"
   panel:
     title: Bảng duyệt
     why: "Người duyệt đến để quyết định một mục: dòng CV, bằng chứng, điểm AI, ghi chú rồi Trả lại hoặc
-      Xác minh; tiêu chí, câu hỏi bảo vệ và lịch sử gập sẵn."
+      Xác minh; tiêu chí, câu hỏi bảo vệ và lịch sử gập sẵn; mục đã xác minh thì có Thu hồi dòng CV, hỏi lại trước khi làm."
     place: open
+    actions: [Trả lại kèm ghi chú, Xác minh, Thu hồi dòng CV]
+    component: SurfaceCard
+    pick: ["card.choose.role:object", "section.choose.body:object", "text-field.choose.role:prose", "action-group.choose.kind:approval", "section.choose.body:support", "dialog-drawer.choose.role:confirm"]
   missing:
     title: Không còn mục này
     why: Mục đã bị rút hoặc địa chỉ sai, nên trang chỉ nói vậy và chỉ đường về hàng đợi.
     place: open
+    actions: [Về hàng đợi]
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
 shapes:
   item:
     title: Một mục

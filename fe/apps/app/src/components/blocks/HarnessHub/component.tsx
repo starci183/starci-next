@@ -1,4 +1,4 @@
-import { Page, Section, Select, Stack, type ListRowData, type PageHeaderContent } from "@starci/grammar/common"
+import { Page, Section, Stack, Tabs, type ListRowData, type PageHeaderContent } from "@starci/grammar/common"
 import { AgentsGlyph, SlotView } from "@starci-next/ui"
 import { slotFrameOf, type DataSlot, type HarnessPart, type HarnessTool, type SlotLabels } from "@/modules/types"
 
@@ -62,7 +62,8 @@ export interface HarnessHubData {
     readonly labels: HarnessHubLabels
     readonly common: HarnessHubCommonLabels
     readonly tool: HarnessTool
-    readonly toolOptions: ReadonlyArray<HarnessToolOption>
+    /** The two tools, as the switch shows them. */
+    readonly toolOptions: readonly [HarnessToolOption, HarnessToolOption]
 }
 
 /** Actions handled by {@link HarnessHubBase}. */
@@ -151,15 +152,12 @@ export const HarnessHubBase = (props: HarnessHubBaseProps) => {
                             title: props.props.labels.toolTitle,
                             description: props.props.labels.toolDescription,
                             control: (
-                                <Select
+                                <Tabs
+                                    appearance="primary"
                                     label={props.props.common.toolLabel}
-                                    isLabelHidden
-                                    appearance="compact"
-                                    options={props.props.toolOptions}
-                                    value={props.props.tool}
-                                    onValueChange={(tool) => {
-                                        if (tool !== null) props.on.chooseTool(tool)
-                                    }}
+                                    items={props.props.toolOptions}
+                                    selectedKey={props.props.tool}
+                                    onSelect={props.on.chooseTool}
                                 />
                             ),
                         },

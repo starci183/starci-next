@@ -27,8 +27,9 @@ const labelsOf = (t: Translate): ConnectAiLabels => ({
     namePlaceholder: t("namePlaceholder"),
     create: t("create"),
     creating: t("creating"),
-    createNeedsName: t("createNeedsName"),
     revoke: t("revoke"),
+    revoking: t("revoking"),
+    rowMenu: (name) => t("rowMenu", { name }),
     revokeText: t("revokeText"),
     revokeConfirm: t("revokeConfirm"),
     revokeKeep: t("revokeKeep"),
@@ -54,7 +55,11 @@ const labelsOf = (t: Translate): ConnectAiLabels => ({
     boundarySummary: t("boundarySummary"),
 })
 
-const noticeOf = (t: Translate, issue: McpConnectIssue): string => (issue === "none" ? "" : t(`error.${issue}`))
+/** What is wrong with the typed name, said on its field: there is none yet, or the server did not take it. */
+const nameProblemOf = (t: Translate, isMissing: boolean, issue: McpConnectIssue): string | undefined => {
+    if (isMissing) return t("createNeedsName")
+    return issue === "name" ? t("error.name") : undefined
+}
 
 /** The connect screen of the learner: the MCP address, the access tokens and how to add the connector to Claude and ChatGPT. */
 export const ConnectAi = () => {
@@ -77,7 +82,10 @@ export const ConnectAi = () => {
                     : t("lastUsed", { hint: token.hint, when: format.relativeTime(new Date(token.lastUsedAt), NOW()) }),
             isRevoking: connect.revokingId === token.id,
         }))
-    const stepsOf = (guide: "claude" | "codex" | "chatgpt", keys: ReadonlyArray<string>): ReadonlyArray<DevicesPairStep> =>
+    const stepsOf = (
+        guide: "claude" | "codex" | "chatgpt",
+        keys: ReadonlyArray<string>,
+    ): ReadonlyArray<DevicesPairStep> =>
         keys.map((key) => ({
             title: t(`${guide}.${key}.title`),
             command: t.has(`${guide}.${key}.command`)
@@ -99,10 +107,9 @@ export const ConnectAi = () => {
                 tokens: settledListSlot(mapSlot(slotOfSwr(read), tokensOf)),
                 placeholder: CONNECT_AI_PLACEHOLDER,
                 name: connect.name,
-                isNameMissing,
+                nameProblem: nameProblemOf(t, isNameMissing, connect.issue),
                 isCreating: connect.isCreating,
                 createdSecret: connect.created?.secret,
-                notice: noticeOf(t, connect.issue),
                 isCreateOpen,
                 revokeTitle: t("revokeTitle", { name: question.name }),
                 isRevokeOpen: question.isOpen,
@@ -117,8 +124,7 @@ export const ConnectAi = () => {
                         setIsNameMissing(true)
                         return
                     }
-                    connect.create()
-                    setIsCreateOpen(false)
+                    connect.create(() => setIsCreateOpen(false))
                 },
                 openCreate: (isOpen) => {
                     setIsNameMissing(false)

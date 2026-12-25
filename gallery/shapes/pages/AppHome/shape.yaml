@@ -5,11 +5,14 @@ area: learn
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/page.tsx
 app: app
 at: /
+purpose: "Người học muốn biết hôm nay nên làm gì tiếp và mở ngay việc đó, đồng thời xem chuỗi ngày, tiến độ từng phần và đổi mục tiêu tuần."
 parts:
   header:
     title: Đầu trang
     why: Tên trang và một dòng phụ.
     place: frame
+    component: Page
+    pick: "page-header.choose.head:page"
   today:
     title: Hôm nay
     why: Việc cần làm ngay đứng đầu với nút chính duy nhất, các việc còn lại là hàng bấm được trong cùng
@@ -20,6 +23,8 @@ parts:
     actions:
       - Làm tiếp
       - Mở một việc hôm nay
+    component: Section
+    pick: ["list-table.choose.role:list", "menu.choose.placement:commit"]
   glance:
     title: Chuỗi ngày và kinh nghiệm đã xác minh
     why: Cho biết đang ở trạng thái nào; hai con số chỉ đọc, tuần này nằm ở dòng phụ của chuỗi (kinh
@@ -29,6 +34,8 @@ parts:
       - s3
     actions:
       - Mở kinh nghiệm
+    component: Section
+    pick: "data-views.choose.view:figures"
   parts:
     title: Các phần học
     why: Hàng để vào phần học, so sánh tiến độ giữa các phần.
@@ -36,6 +43,8 @@ parts:
     actions:
       - Mở phần học
       - Thử lại phần không đọc được
+    component: Section
+    pick: ["list-table.choose.role:list", "state.choose.progress:share"]
   yours:
     title: Lộ trình và mục tiêu tuần
     why: Đọc thường, đổi hiếm.
@@ -43,10 +52,9 @@ parts:
     answer: Tên lộ trình kèm bước tiếp theo; số ngày học mỗi tuần
     was:
       - s1
-    actions:
-      - Chọn mục tiêu
-      - Làm tiếp lộ trình
-      - Đổi mục tiêu tuần
+    actions: [Chọn lộ trình, Làm tiếp, Đổi mục tiêu tuần]
+    component: Section
+    pick: "list-table.choose.role:list"
   goal:
     title: Hộp đổi mục tiêu tuần
     why: Một trường, một nút lưu.
@@ -54,6 +62,8 @@ parts:
     actions:
       - Lưu mục tiêu
       - Huỷ
+    component: Dialog
+    pick: ["dialog-drawer.choose.role:short", "select.choose.role:words", "action-group.choose.kind:decision"]
   days:
     title: 7 ngày gần đây
     why: Chi tiết của chuỗi ngày; câu trả lời đã nằm trên hàng.
@@ -61,6 +71,8 @@ parts:
     answer: Số ngày có học trong 7 ngày
     actions:
       - Mở dải 7 ngày
+    component: Accordion
+    pick: ["section.choose.body:support", "state.choose.progress:goal"]
 shapes:
   column:
     title: Một cột
@@ -70,8 +82,8 @@ shapes:
       - glance
       - parts
       - yours
-      - goal
       - days
+      - goal
     loading: true
     data: learn/learn-hub-today
 considered:

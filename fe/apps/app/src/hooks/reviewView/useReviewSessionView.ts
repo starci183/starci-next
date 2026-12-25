@@ -27,7 +27,6 @@ export type ReviewSessionViewState = {
     readonly grade: (grade: ReviewGradeButton["grade"]) => void
     readonly skip: () => void
     readonly retry: () => void
-    readonly reload: () => void
 }
 
 /** A read that failed, with why (offline, gone, forbidden or failed). */
@@ -81,11 +80,9 @@ export const useReviewSessionView = (): ReviewSessionViewState => {
         submitAnswer: card.submitAnswer,
         grade: card.gradeAction.grade,
         skip: session.onSkip,
-        reload: card.reloadCard,
         retry: () => {
             if (card.item.error !== undefined) void card.item.mutate()
             else if (session.today.error !== undefined) void session.today.mutate()
-            else card.gradeAction.retry()
         },
     }
 }

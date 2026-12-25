@@ -5,27 +5,62 @@ area: learn
 source: fe/apps/app/src/features/layouts/AppLayout
 app: app
 at: /
+purpose: "Người dùng muốn đi giữa các khu của ứng dụng, đổi ngôn ngữ, sáng tối và vào tài khoản của mình từ bất kỳ trang nào."
 parts:
   logo:
     title: Logo
+    component: IdentityLockup
+    pick: "identity-mark.choose.role:brand"
+    why: "Mã vẽ khác: IdentityLockup không mang địa chỉ, về trang chủ bằng `onPress`; hàng này đòi Link mang logo và tên bằng Text."
+    actions: ["Về trang chủ"]
   name:
     title: Tên và dòng phụ
+    component: IdentityLockup
+    pick: "identity-mark.choose.role:brand"
+    why: "Mã vẽ khác: IdentityLockup không mang địa chỉ, về trang chủ bằng `onPress`; hàng này đòi Link mang logo và tên bằng Text."
   locale:
     title: Nút ngôn ngữ
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
+    actions: ["Chọn ngôn ngữ"]
   theme:
     title: Công tắc sáng tối
+    component: Switch
+    pick: "select.choose.role:switch"
+    actions: ["Đổi sáng tối"]
   avatar:
     title: Avatar mở menu tài khoản
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
+    actions: ["Mở menu tài khoản"]
   rail-toggle:
     title: Nút thu gọn hoặc mở rộng menu
+    component: Sidebar
+    pick: "sidebar.choose.places:sidebar"
+    why: "Nút thu gọn là của chính Sidebar."
+    actions: ["Thu gọn hoặc mở rộng menu"]
   menu:
     title: Menu có chữ
+    component: Sidebar
+    pick: "sidebar.choose.places:sidebar"
+    actions: ["Mở một nơi"]
   body:
     title: Vùng thân trang
+    component: WorkspaceShell
+    pick: "pane-grid.choose.frame:shell"
   menu-rail:
     title: Menu chỉ có biểu tượng
-  menu-button:
-    title: Nút Mở menu
+    component: Sidebar
+    pick: "sidebar.choose.places:sidebar"
+    actions: ["Mở một nơi"]
+  bottom-bar:
+    title: "thanh dưới trên điện thoại: Học, Essentials, Dự án, Harness, Hồ sơ"
+    was:
+      - menu-button
+    component: BottomNav
+    pick: "bottom-nav.choose.compact:few"
+    why: "Người học mở Học mỗi ngày và app có đúng năm nơi, nên cả năm đứng trong thanh."
+    actions: ["Mở một nơi"]
 shapes:
   menu-open:
     title: Menu mở
@@ -58,11 +93,11 @@ shapes:
   phone:
     title: Điện thoại
     has:
-      - menu-button
       - logo
       - name
       - avatar
       - body
+      - bottom-bar
     widths:
       - 390
 considered: []

@@ -4,6 +4,7 @@ title: Luyện code, danh mục pattern
 area: practice
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/practice/page.tsx
 at: /practice
+purpose: "Người học muốn chọn một pattern để luyện code hoặc làm tiếp bài đang dở."
 parts:
   page-header:
     title: "Đầu trang: Luyện code"
@@ -15,6 +16,8 @@ parts:
       - Làm bài tiếp theo
       - "Làm bài: <tên bài> (khi có bài dở)"
       - Bắt đầu với pattern đầu tiên
+    component: Page
+    pick: "page-header.choose.head:page"
   resume:
     title: Đang làm dở
     shows: Đang làm dở
@@ -23,42 +26,55 @@ parts:
     urgent: true
     actions:
       - Làm tiếp
+    component: Section
+    pick: "card.choose.role:line"
   patterns:
     title: Các pattern
     shows: Các pattern
-    why: Chọn pattern là việc của trang; hàng để so sánh không bao giờ gập.
+    why: "Chọn pattern là việc của trang; hàng để so sánh không bao giờ gập."
     place: open
     actions:
       - Tìm pattern
       - Lọc theo tiến độ
       - Mở một pattern
       - Xoá bộ lọc
+    component: Section
+    pick: ["list-table.choose.role:list", "command-palette.choose.search:page", "tabs.choose.role:filter", "state.choose.progress:count"]
   readiness:
     title: Sẵn sàng đi làm
     shows: Sẵn sàng đi làm
     why: Số Accepted đã có ở đầu trang; lời giải thích là phần tra cứu.
     place: accordion
     answer: Tính theo bài Accepted
+    component: Accordion
+    pick: "section.choose.body:support"
   grading:
     title: Chấm bài thế nào
     shows: Chấm bài thế nào
     why: Chỉ đọc khi muốn biết cách chấm.
     place: accordion
     answer: Có test ẩn
-  shot-note:
-    title: Ghi chú chưa chụp (không phải một vùng)
-    shows: Ghi chú chưa chụp (không phải một vùng)
-    why: Đây là ghi chú về ảnh, không phải vùng của trang.
-    place: omitted
+    component: Accordion
+    pick: "section.choose.body:support"
+  first-visit:
+    title: Lần đầu vào
+    shows: lời chào và nút bắt đầu pattern đầu tiên
+    why: người chưa làm bài nào cần biết bắt đầu từ đâu
+    place: open
+    component: Section
+    pick: "section.choose.body:prose"
 shapes:
   page:
     title: Cả trang
     has:
       - page-header
+      - first-visit
       - resume
       - patterns
       - readiness
       - grading
+    covers:
+      - lời chào chỉ ở lần đầu vào
     loading: true
     data: practice/practice-catalog-page
 considered:

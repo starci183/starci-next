@@ -44,7 +44,6 @@ export const PathsChoose = (props: PathsChooseProps) => {
                 confirmId: choice.confirmId,
                 hasActive: choice.hasActive,
                 isPending: choice.isPending,
-                status: choice.status,
             }}
             on={{
                 retry: () => void read.mutate(),

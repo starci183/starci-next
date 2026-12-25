@@ -4,6 +4,7 @@ title: Trang bài lab
 area: essentials
 source: fe/apps/app/src/features/pages/CourseLessonPage/index.tsx
 at: /essentials/[course]/[lesson]?page=
+purpose: "Học viên muốn đọc đề bài, cài máy, tự sửa code qua từng ca chạy thật rồi nộp bài để được chấm."
 parts:
   header:
     title: Đầu trang và các tab
@@ -16,17 +17,26 @@ parts:
     actions:
       - Chuyển trang bằng tab (?page=)
       - Đi tiếp bằng nút ở đầu trang
+    component: Page
+    pick: ["page-header.choose.head:page", "tabs.choose.role:panels", "button.choose.role:text"]
   missing:
     title: Trang đến sớm hoặc lab gặp sự cố
-    shows: thông báo vàng nói còn thiếu gì, thông báo của lab (mất kết nối, lệnh bị từ chối), thông báo
-      gợi ý chưa mở được
+    shows: thông báo vàng nói còn thiếu gì, thông báo của lab (mất kết nối)
     why: "Đang sai hoặc đang chờ học viên: đứng mở trên đầu cột đọc, kèm đúng một đường ra."
     place: open
     urgent: true
     actions:
       - Về trang hoặc ca còn thiếu
       - Kết nối lại, lấy mã mới, xem Premium
-      - Đóng thông báo gợi ý
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
+  refused:
+    title: Lời từ chối lệnh vừa bấm
+    shows: toast nói gợi ý, lời giải hoặc lệnh lab vừa bấm bị từ chối, kèm một đường ra khi có
+    why: Việc vừa bấm không thành mà không thuộc ô nào; báo một lần rồi người học đóng.
+    place: open
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
   forbidden:
     title: Thông báo không được xem
     shows: một thông báo cỡ trang nói vì sao không xem được, kèm đúng một lối ra
@@ -35,12 +45,15 @@ parts:
     urgent: true
     actions:
       - Đăng nhập, hoặc Xem Premium
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
   intro:
     title: Giới thiệu
-    shows: câu chuyện phỏng vấn do thầy kể, câu hỏi trích nguyên văn, rồi danh sách việc học viên làm
-      được, mỗi dòng kèm ca dạy nó
-    why: Bài đọc là việc chính của trang mở đầu, đứng trên nền ở độ rộng đọc.
+    shows: "tranh giải thích, câu chuyện phỏng vấn do thầy kể, câu hỏi trích nguyên văn, rồi danh sách việc học viên làm được, mỗi dòng kèm ca dạy nó"
+    why: Bài đọc là việc chính của trang mở đầu, đứng trên nền ở độ rộng đọc. Mã vẽ khác ở danh sách việc làm được, từng dòng đánh số bằng IconTile, không phải CheckList.
     place: open
+    component: Text
+    pick: ["section.choose.body:prose", "quote.choose.words:source", "list-table.choose.role:checklist", "identity-mark.choose.role:person", "image.choose.element:content"]
   lab-summary:
     title: Tiến độ bài lab bên cạnh
     shows: tên khối, số ca đã qua, thanh tiến độ, ở Giới thiệu thêm ba ca đầu; ở Tổng kết thêm nút Sang
@@ -50,6 +63,8 @@ parts:
     place: open
     actions:
       - Sang Nộp bài (trang Tổng kết)
+    component: Progress
+    pick: ["state.choose.progress:count", "chip.choose.repeat:progress", "button.choose.role:text"]
   setup:
     title: Cài đặt
     shows: relay làm gì, chọn hệ điều hành, ba bước cài, ghép, dựng lab; thẻ máy của bạn với năm chặng
@@ -62,6 +77,7 @@ parts:
       - Chép lệnh
       - Lấy mã mới
       - Tải code và dựng lab
+      - Chọn hệ điều hành
   setup-tutor:
     title: Trợ giảng AI trong editor
     shows: cách nối AI trong editor vào bài và lệnh starci-relay mcp
@@ -71,6 +87,8 @@ parts:
     answer: Không bắt buộc, cài một lần
     actions:
       - Chép lệnh starci-relay mcp
+    component: Accordion
+    pick: ["section.choose.body:support", "text-field.choose.role:copy"]
   architecture:
     title: Kiến trúc
     shows: luồng nghiệp vụ, sơ đồ, vì sao cách thường hỏng, code và request, các tình huống; cạnh đó là
@@ -81,6 +99,7 @@ parts:
     actions:
       - Phóng to, thu nhỏ sơ đồ
       - Sang ca bình thường (nút ở đầu trang)
+      - Chép code
   architecture-parts:
     title: Service và hạ tầng
     shows: hai hàng Service và Hạ tầng, mỗi phần một dòng cổng, công nghệ, database
@@ -89,6 +108,8 @@ parts:
     answer: Tên các service và hạ tầng
     actions:
       - Mở Service hoặc Hạ tầng
+    component: Accordion
+    pick: ["section.choose.body:support", "section.choose.body:facts"]
   loop:
     title: Ca bình thường và Ca sự cố
     shows: "câu dẫn, số ca đã qua, danh sách ca; trong ca mở: tình huống, điều kiện, lệnh chạy, chuyện
@@ -140,16 +161,11 @@ parts:
 shapes:
   split:
     title: Đầu trang, tab, cột đọc và cột phụ
-    has:
-      - header
-      - intro
-      - lab-summary
-      - missing
-      - setup-tutor
-      - architecture-parts
+    has: [header, missing, intro, lab-summary, setup-tutor, architecture-parts, refused]
     covers:
       - cả bảy tab
       - trang đến sớm thêm thông báo còn thiếu gì ở đầu cột đọc
+      - lệnh vừa bấm bị từ chối
     loading: true
     at: /essentials/c1/l1?page=intro
     data: essentials/course-lesson-page-split

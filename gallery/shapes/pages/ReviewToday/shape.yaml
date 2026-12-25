@@ -4,10 +4,11 @@ title: Ôn tập
 area: review
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/review/page.tsx
 at: /review
+purpose: "Người học muốn biết hôm nay có bao nhiêu thẻ cần ôn, bắt đầu ôn, và đặt số thẻ mỗi ngày."
 parts:
   dau-trang:
     title: Đầu trang
-    shows: Đầu trang
+    shows: đường dẫn, tên trang, số thẻ quá hạn, một nút chính
     why: Tên trang, lệnh duy nhất của hôm nay và, khi có thẻ để ôn, số thẻ quá hạn (số đến hạn đã có ở
       dải số).
     place: frame
@@ -16,46 +17,68 @@ parts:
       - Ôn thêm N thẻ mới
       - Chọn bộ thẻ
       - Chọn bộ thẻ đầu tiên
+    component: Page
+    pick: ["page-header.choose.head:page", "button.choose.role:text"]
   so-the:
     title: Số thẻ hôm nay
-    shows: Số thẻ hôm nay
+    shows: đến hạn, thẻ mới, đã ôn trên mục tiêu
     why: "Ba con số trả lời đang ở đâu: đến hạn, thẻ mới, đã ôn trên mục tiêu."
     place: open
+    component: Section
+    pick: "data-views.choose.view:figures"
   sap-on:
     title: Sắp ôn hôm nay
     shows: Tối đa 5 thẻ sắp ôn kèm hạn
     why: Đây là việc đang chờ; thẻ quá hạn đứng trên cùng, chỉ đọc nên nằm trên nền.
     place: open
     urgent: true
+    component: Section
+    pick: "list-table.choose.role:list"
+  khong-con-the:
+    title: Hôm nay không còn thẻ
+    shows: dấu đã xong, hoặc lời không có gì đến hạn kèm nút Đi tới Essentials
+    why: thay danh sách khi không còn việc
+    place: open
+    actions: [Đi tới Essentials]
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:all-clear"
   on-tap-cua-ban:
     title: Ôn tập của bạn
-    shows: Ôn tập của bạn
+    shows: mục tiêu mỗi ngày (nút Đổi) và bộ thẻ (Quản lý)
     why: "Mục tiêu và bộ thẻ đọc nhiều, ít đổi: một hàng mỗi giá trị, nút ở cuối hàng."
     place: setting
     answer: 10 thẻ mỗi ngày · chuỗi 5 ngày; 3 bộ kèm tên
     actions:
       - Đổi
       - Quản lý
+    component: Section
+    pick: "list-table.choose.role:list"
   bieu-do-nho:
     title: Bạn nhớ được bao nhiêu
-    shows: Bạn nhớ được bao nhiêu
+    shows: "hàng gập: biểu đồ tỷ lệ nhớ theo lần ôn"
     why: Số liệu để nhìn lại, không quyết định việc hôm nay; hàng đóng đã nói tỷ lệ lần đầu và lần mới
       nhất.
     place: accordion
     answer: Lần 1 nhớ 60%, Lần 4 nhớ 90%
+    component: Accordion
+    pick: ["section.choose.body:support", "data-views.choose.view:bars"]
   doi-muc-tieu:
     title: Hộp thoại đổi mục tiêu
-    shows: Hộp thoại đổi mục tiêu
+    shows: ô chọn số thẻ, ô nhập khi chọn khác, Huỷ và Lưu mục tiêu
     why: Một giá trị, một nút lưu ghi rõ lưu gì.
     place: dialog
     actions:
       - Huỷ
       - Lưu mục tiêu
+    component: Dialog
+    pick: ["dialog-drawer.choose.role:short", "select.choose.role:words", "action-group.choose.kind:decision"]
   cach-hoat-dong:
     title: Ôn tập hoạt động thế nào
     shows: Một đoạn ngắn về cách ôn
     why: Người mới cần biết luật trước khi chọn; chỉ đọc nên đứng trên nền.
     place: open
+    component: Text
+    pick: "section.choose.body:prose"
   muc-tieu-dau:
     title: Mục tiêu mỗi ngày
     shows: Một ô chọn số thẻ, lưu ngay khi chọn
@@ -63,6 +86,8 @@ parts:
     place: open
     actions:
       - Chọn số thẻ mỗi ngày
+    component: RadioGroup
+    pick: "select.choose.role:words"
 shapes:
   day:
     title: Một ngày ôn
@@ -75,9 +100,15 @@ shapes:
       - doi-muc-tieu
     loading: true
     data: review/review-today-day
-    covers:
-      - đã đạt mục tiêu
-      - không có gì đến hạn
+  rested:
+    title: Không còn thẻ hôm nay
+    has:
+      - dau-trang
+      - so-the
+      - khong-con-the
+      - on-tap-cua-ban
+      - bieu-do-nho
+    data: review/review-today-done
   first:
     title: Lần đầu
     has:

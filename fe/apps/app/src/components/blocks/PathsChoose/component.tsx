@@ -1,4 +1,4 @@
-import { Alert, AlertDialog, Grid, Page, Stack } from "@starci/grammar/common"
+import { AlertDialog, Grid, Page, Stack } from "@starci/grammar/common"
 import {
     LearnGlyph,
     OutcomePathCard,
@@ -74,7 +74,6 @@ export interface PathsChooseData {
     readonly confirmId: string | undefined
     readonly hasActive: boolean
     readonly isPending: boolean
-    readonly status: string
 }
 
 /** Actions handled by {@link PathsChooseBase}. */
@@ -83,7 +82,7 @@ export interface PathsChooseHandlers {
     readonly view: (id: string) => void
     readonly viewClose: () => void
     readonly choose: (id: string) => void
-    /** Saves the switch; rejects when it is refused, so the confirmation stays open with the reason. */
+    /** Saves the switch; rejects when it is refused, so the confirmation stays open. */
     readonly confirm: () => Promise<void>
     readonly cancel: () => void
 }
@@ -104,12 +103,11 @@ const cardsOf = (view: PathsScreenView): ReadonlyArray<OutcomePathView> =>
 
 /**
  * Draws the goal screen: a short intro, the outcome paths as peer cards, each with the dialog that opens its checks
- * and stages and follows it, and the confirmation before a switch. A refused choice says so where it was pressed.
+ * and stages and follows it, and the confirmation before a switch.
  */
 export const PathsChooseBase = (props: PathsChooseBaseProps) => {
-    const { slot, placeholder, slotLabels, labels, openId, confirmId, hasActive, isPending, status } = props.props
+    const { slot, placeholder, slotLabels, labels, openId, confirmId, hasActive, isPending } = props.props
     const { isLoading } = slotFrameOf(slot, placeholder)
-    const refusal = status === "" ? null : <Alert tone="negative" title={status} />
     return (
         <Page
             header={{
@@ -155,7 +153,6 @@ export const PathsChooseBase = (props: PathsChooseBaseProps) => {
                             hasActive={hasActive}
                             labels={labels.dialog}
                             isPending={isPending}
-                            notice={refusal}
                             onOpenChange={(isOpen) => {
                                 if (!isOpen) props.on.viewClose()
                             }}
@@ -173,9 +170,7 @@ export const PathsChooseBase = (props: PathsChooseBaseProps) => {
                             cancelLabel={labels.switchConfirm.cancel}
                             isConfirmPending={isPending}
                             onConfirm={props.on.confirm}
-                        >
-                            {refusal}
-                        </AlertDialog>
+                        />
                     </Stack>
                 )}
             />

@@ -142,20 +142,15 @@ const InstallStep = (props: StepProps) => {
     )
 }
 
-/** The OS tabs above the steps: they pick the Docker note the install step shows. */
-const OsTabs = (props: Pick<LabSetupProps, "setup" | "labels" | "on">) => {
-    const { setup, labels } = props
-    return (
-        <Tabs
-            label={labels.osTabs}
-            selectedKey={setup.os}
-            items={labels.os.map((os) => ({ id: os.id, label: os.label }))}
-            onSelect={(key) => {
-                const os = osOf(labels, key)
-                if (os !== undefined) props.on.selectOs(os)
-            }}
-        />
-    )
+/** The OS choices as the two to four options of a pill, or undefined while the catalog is not whole. */
+const osItemsOf = (labels: LabSetupLabels) => {
+    const [windows, macos, linux] = labels.os
+    if (windows === undefined || macos === undefined || linux === undefined) return undefined
+    return [
+        { id: windows.id, label: windows.label },
+        { id: macos.id, label: macos.label },
+        { id: linux.id, label: linux.label },
+    ] as const
 }
 
 /** Step 2: the pairing command with its one-use code, or the machine once it is paired. */
@@ -252,7 +247,9 @@ const BootPlan = (props: Pick<LabSetupProps, "bootLabels">) => (
 const RelayBadge = (props: Pick<LabSetupProps, "setup" | "labels">) => {
     const { setup, labels } = props
     return (
-        <Badge state={setup.isOnline ? "done" : "waiting"}>{setup.isOnline ? labels.relayOn : labels.relayOff}</Badge>
+        <Badge tone={setup.isOnline ? "success" : "warning"} isDot isLive>
+            {setup.isOnline ? labels.relayOn : labels.relayOff}
+        </Badge>
     )
 }
 
@@ -306,6 +303,7 @@ const MachineCard = (props: Omit<LabSetupProps, "notice" | "on">) => {
 export const LabSetup = (props: LabSetupProps) => {
     const { labels } = props
     const phases = stepPhasesOf(props.setup, props.ready)
+    const osItems = osItemsOf(labels)
     return (
         <Grid
             kind="main-rail"
@@ -319,11 +317,25 @@ export const LabSetup = (props: LabSetupProps) => {
                     <Confetti when={props.ready !== undefined} />
                     {props.notice}
                     {/* The page's one section head, drawn like every other section of a lesson (title.section 16 / 500, lessons.md "Type scale"). */}
-                    <Section title={labels.title} headingLevel={2}>
-                        <Stack gap="inline">
-                            <Text tone="muted">{labels.note}</Text>
-                            <OsTabs setup={props.setup} labels={labels} on={props.on} />
-                        </Stack>
+                    <Section
+                        title={labels.title}
+                        headingLevel={2}
+                        action={
+                            osItems === undefined ? undefined : (
+                                <Tabs
+                                    appearance="primary"
+                                    label={labels.osTabs}
+                                    selectedKey={props.setup.os}
+                                    items={osItems}
+                                    onSelect={(key) => {
+                                        const os = osOf(labels, key)
+                                        if (os !== undefined) props.on.selectOs(os)
+                                    }}
+                                />
+                            )
+                        }
+                    >
+                        <Text tone="muted">{labels.note}</Text>
                     </Section>
                     {/* Each step is a group of its own: the steps stand further apart than the parts of one step. */}
                     <InstallStep setup={props.setup} labels={labels} on={props.on} phase={phases.install} />

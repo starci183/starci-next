@@ -6,6 +6,7 @@ source: fe/apps/app/src/components/blocks/GlobalNotFound
 with:
   - fe/apps/landing/src/components/blocks/GlobalNotFound
 at: /sys-globalnotfound
+purpose: "Người mở một địa chỉ không tồn tại muốn biết là trang không có và quay về trang chủ."
 parts:
   thong-bao:
     title: Hình 404, tiêu đề, câu giải thích và lối ra
@@ -13,6 +14,10 @@ parts:
     why: Địa chỉ nằm ngoài mọi ngôn ngữ, chỉ còn thông báo và lối về.
     actions:
       - Về trang chủ
+    component: EmptyNotice
+    pick:
+      - "empty-state.choose.cause:system-page"
+      - "illustration.choose.place:page-state"
 shapes:
   outside:
     title: Ngoài mọi ngôn ngữ

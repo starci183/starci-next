@@ -1,6 +1,5 @@
 import {
     Accordion,
-    Alert,
     Button,
     Cluster,
     CopyField,
@@ -9,7 +8,6 @@ import {
     Page,
     RadioGroup,
     Section,
-    Select,
     Stack,
     Text,
 } from "@starci/grammar/common"
@@ -23,7 +21,7 @@ interface ProjectNewData {
     readonly tracks: ReadonlyArray<ProjectChoice>
     readonly state: ProjectNewState
     readonly isCreating: boolean
-    readonly issueWords: string
+    /** That the created project lacks its deploy address; undefined when it does not. */
     /** What is wrong with the repo address, said under its field; undefined when nothing is. */
     readonly repoProblem: string | undefined
     /** That the project still needs a name, said under its field once create is pressed; undefined when nothing is. */
@@ -82,15 +80,14 @@ type ChoiceProps = {
     readonly on: ProjectNewBaseProps["on"]
 }
 
-/** One choice of the form as a dropdown: one is always chosen. */
+/** One choice of the form among a few short names, all in sight: one is always chosen. */
 const Choice = (props: ChoiceProps) => (
-    <Select
+    <RadioGroup
         label={props.label}
-        options={props.options.map((each) => ({ id: each.id, label: each.label }))}
+        name={`project-${props.id}`}
+        options={props.options.map((each) => ({ value: each.id, label: each.label }))}
         value={props.props.state[props.id]}
-        onValueChange={(next) => {
-            if (next !== null) props.on.set(props.id, next)
-        }}
+        onValueChange={(next) => props.on.set(props.id, next)}
         isDisabled={props.props.isCreating}
     />
 )
@@ -155,7 +152,6 @@ const CreateForm = (props: FormProps) => {
                 {...props}
             />
             <TextField id="deployedUrl" label={labels.deployed} description={labels.deployedHint} {...props} />
-            {props.props.issueWords === "" ? null : <Alert tone="negative" title={props.props.issueWords} />}
             <Cluster gap="inline" wrap>
                 <Button variant="border" href={props.props.projectsHref}>
                     {labels.cancel}
@@ -193,18 +189,16 @@ const InitSteps = (props: InitPanelProps) => (
     </Stack>
 )
 
-/** What the created section needs: the words, the project just created and the refusal of the address, if any. */
+/** What the created section needs: the words, the project just created and the address that was not saved, if any. */
 type CreatedProps = {
     readonly labels: ProjectNewLabels
     readonly created: ProjectCreatedView
-    readonly issueWords: string
 }
 
 /** What stands after the create: the secret once, the way into the project and the commands to run next. */
 const Created = (props: CreatedProps) => (
     <Stack gap="region">
         <Section title={props.labels.createdTitle} headingLevel={2}>
-            {props.issueWords === "" ? null : <Alert tone="negative" title={props.issueWords} />}
             <SecretCopy
                 title={props.labels.createdNoticeTitle}
                 text={props.labels.createdNoticeText}
@@ -271,7 +265,7 @@ export const ProjectNewBase = (props: ProjectNewBaseProps) => {
                     />
                 </Stack>
             ) : (
-                <Created labels={labels} created={created} issueWords={props.props.issueWords} />
+                <Created labels={labels} created={created} />
             )}
         </Page>
     )

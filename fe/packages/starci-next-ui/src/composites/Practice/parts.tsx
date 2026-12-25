@@ -1,9 +1,9 @@
-import { Alert, Stack } from "@starci/grammar/common"
+import { Stack } from "@starci/grammar/common"
 import { PracticeEditor } from "../PracticeEditor"
 import { PracticeHints } from "../PracticeHints"
 import { PracticeProblemPanel } from "../PracticeProblemPanel"
 import { PracticeResult } from "../PracticeResult"
-import type { PracticeSolveBaseProps, PracticeSolveIssue, PracticeSolveView } from "./types"
+import type { PracticeSolveBaseProps, PracticeSolveView } from "./types"
 
 interface PracticeNoticeProps {
     readonly screen: PracticeSolveBaseProps
@@ -20,20 +20,6 @@ interface PracticeWorkSideProps {
     readonly isLoading: boolean
 }
 
-interface IssueNoticeProps {
-    readonly issue: PracticeSolveIssue
-    readonly wait: string
-    readonly failed: string
-}
-
-const IssueNotice = (props: IssueNoticeProps) =>
-    props.issue === "none" ? null : (
-        <Alert
-            tone={props.issue === "rateLimited" ? "cautionary" : "negative"}
-            title={props.issue === "rateLimited" ? props.wait : props.failed}
-        />
-    )
-
 const resultLabelsOf = (screen: PracticeSolveBaseProps) => {
     const { labels } = screen.props
     return {
@@ -49,12 +35,11 @@ const resultLabelsOf = (screen: PracticeSolveBaseProps) => {
     }
 }
 
-/** What is wrong or waiting: the command that did not go through, and the verdict of the last one that did. */
+/** What is waiting: the verdict of the last run that went through. */
 export const PracticeNotice = (props: PracticeNoticeProps) => {
-    const { labels, state } = props.screen.props
+    const { state } = props.screen.props
     return (
         <Stack gap="inline">
-            <IssueNotice issue={state.issue} wait={labels.rateLimited} failed={labels.failed} />
             <PracticeResult
                 part="verdict"
                 state={state.result}
@@ -103,7 +88,6 @@ export const PracticeProblemSide = (props: PracticeProblemSideProps) => {
                 onReveal={on.reveal}
                 isLoading={props.isLoading}
             />
-            <IssueNotice issue={state.hintIssue} wait={labels.hintFailed} failed={labels.hintFailed} />
         </>
     )
 }

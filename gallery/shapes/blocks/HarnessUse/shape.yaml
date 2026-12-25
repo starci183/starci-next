@@ -4,6 +4,7 @@ title: "Harness: phần Xài"
 area: harness
 source: fe/apps/app/src/components/blocks/HarnessUse
 at: /harness/use
+purpose: "Người học muốn biết máy mình đã chạy được Harness với công cụ mình dùng chưa, thiếu gì thì sửa theo bài nào."
 questions:
   - Máy mình dùng được chưa?
   - Thiếu gì và sửa sao?
@@ -11,14 +12,29 @@ questions:
 parts:
   crumbs:
     title: Đường dẫn
+    component: Page
+    pick: "page-header.choose.head:page"
+    actions: ["Harness"]
   intro:
     title: Tiêu đề, không có mô tả
+    component: Page
+    pick: "page-header.choose.head:page"
   tabs:
     title: Bốn tab Tổng quan, Build, Xài, Docs
+    component: Page
+    pick:
+      - "page-header.choose.head:page"
+      - "tabs.choose.role:panels"
+    why: "Page vẽ các tab từ `header.tabs`."
+    actions: ["Đổi tab"]
   tool:
     title: Công cụ bạn dùng, hai lựa chọn mở sẵn có logo
     actions:
       - Chọn công cụ
+    component: RadioGroup
+    pick:
+      - "select.choose.role:words"
+      - "identity-mark.choose.logo:option"
   verdict:
     title: Câu trả lời của lần kiểm máy, điều kiện hỏng kèm cách sửa đứng trước
     was:
@@ -26,28 +42,41 @@ parts:
       - unmet
     actions:
       - Xem cách sửa
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
   also-failing:
     title: "Điều kiện khác chưa đạt: từng điều kiện, điều máy thấy, và Xem cách sửa khi có bài"
     actions:
       - Xem cách sửa
+    component: DescriptionList
+    pick: "list-table.choose.role:list"
+    why: "Mã vẽ khác: `DescriptionList` với `Link` trong mô tả, không phải `Section kind=\"list\"`; mã nói lý do: điều kiện có bài và không có bài phải cùng một dạng."
   command:
     title: Lệnh kiểm tra có nút sao chép và giờ chạy gần nhất
     actions:
       - Sao chép lệnh
+    component: CopyField
+    pick: "text-field.choose.role:copy"
   rest:
     title: Hàng gấp Điều kiện còn lại
     actions:
       - Mở hàng
+    component: Accordion
+    pick: "section.choose.body:support"
   guides:
     title: Danh sách hướng dẫn, bài sửa lỗi đang gặp đứng đầu
     actions:
       - Mở bài
+    component: Section
+    pick: "list-table.choose.role:list"
   trials-link:
     title: Link sang trang Bẫy thử agent
     was:
       - trials
     actions:
       - Mở trang Bẫy thử agent
+    component: Link
+    pick: "button.choose.role:link"
   nothing:
     title: Một lời báo cho cả trang khi công cụ chưa có gì
     was:
@@ -56,6 +85,9 @@ parts:
     actions:
       - Xem công cụ kia
       - Mở trang Bẫy thử agent
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:several"
+    why: "Một thông báo thay cho cả kiểm máy lẫn hướng dẫn; EmptyNotice vẽ hai lối ra từ `actionLabel` và `secondary`."
 shapes:
   attention:
     title: Máy còn một điều kiện chưa đạt

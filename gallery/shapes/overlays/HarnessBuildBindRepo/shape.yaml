@@ -4,21 +4,42 @@ title: Kết nối repo để chứng minh
 area: harness
 source: fe/apps/app/src/components/blocks/HarnessBuild
 at: /harness/build/[build]
+purpose: "Người học muốn cho biết repo GitHub chứa bài của mình để build được chứng minh."
 parts:
   title:
     title: tiêu đề hộp thoại
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   close:
     title: nút đóng X
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
+    actions: ["Đóng"]
   intro:
     title: câu giải thích
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   repo-field:
     title: ô Repo GitHub
+    component: Input
+    pick: ["text-field.choose.role:line", "toast-alert.choose.owner:field"]
   cancel:
     title: nút Huỷ
+    component: Button
+    pick: "action-group.choose.kind:decision"
+    actions: ["Huỷ"]
   bind:
     title: "nút Kết nối repo, luôn bấm được; ô trống thì báo ngay dưới ô"
     was:
       - bind-disabled
+    component: Button
+    pick: "action-group.choose.kind:decision"
+    actions: ["Kết nối repo"]
+  refused:
+    title: "lời chưa kết nối được repo"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói, hộp thoại vẫn mở."
 shapes:
   form:
     title: Nhập repo
@@ -29,6 +50,8 @@ shapes:
       - repo-field
       - cancel
       - bind
+      - refused
+    covers: ["ô trống: báo ngay dưới ô", "nối không được: câu lỗi dưới ô"]
     at: /harness/build/agent
     data: harness/harness-build-bind-repo-form
 considered: []

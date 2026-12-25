@@ -18,21 +18,18 @@ export const noticeOfFailure = (failure: unknown, notices: CourseLabNotices): La
     return notices[key ?? "other"]
 }
 
-/** What decides the notice above the lab: the last failed command, if any, and the read. */
+/** What decides the notice above the lab: the read. A refused command is a toast, not a notice. */
 type NoticeInput = {
-    /** The failure of the newest command, or undefined when it went through or none was sent. */
-    readonly failure: unknown
     readonly lab: CourseLabRead
     readonly notices: CourseLabNotices
 }
 
 /**
- * The one notice above the lab: a refused command first, then a lost connection (the last synced code stays under it), then a failed
+ * The one notice above the lab: a lost connection first (the last synced code stays under it), then a failed
  * boot stage, then a paired machine whose relay does not run. A lab that is fine carries none.
  */
 export const labNoticeOf = (input: NoticeInput): LabNoticeView | undefined => {
-    const { failure, lab, notices } = input
-    if (failure !== undefined) return noticeOfFailure(failure, notices)
+    const { lab, notices } = input
     if (lab.connectionLost) return notices.lost
     if (hasBootFailed(lab)) return notices.boot
     return deviceOf(lab) === "offline" && phaseOf(lab) === "setup" ? notices.pair : undefined

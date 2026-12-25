@@ -5,21 +5,19 @@ import {
     CopyField,
     DataTable,
     EmptyNotice,
-    Heading,
     Page,
     Section,
     Stack,
-    Switch,
+    Tabs,
     Terminal,
     Text,
-    type ListRowData,
 } from "@starci/grammar/common"
 import { HarnessRepositoryDialog, HarnessRepositorySetting, RichMarkdown, SlotView, StateMark } from "@starci-next/ui"
 import {
     slotFrameOf,
+    stageRowOf,
     type HarnessBuildBaseProps,
     type HarnessBuildScreenView,
-    type HarnessStageItemView,
 } from "@/modules/types"
 
 interface RegionProps {
@@ -31,16 +29,6 @@ interface RegionProps {
 type CellsRow = { readonly id: string; readonly cells: Readonly<Record<string, ReactNode>> }
 
 const STEPS_IN_FULL = 3
-
-const stageRowOf = (stage: HarnessStageItemView): ListRowData => ({
-    id: stage.id,
-    title: stage.title,
-    description: stage.summary,
-    ...(stage.state === undefined ? {} : { badges: [{ label: stage.outcome, state: stage.state }] }),
-    meta: { text: stage.state === undefined ? `${stage.count} · ${stage.outcome}` : stage.count },
-    href: stage.href,
-    ...(stage.isSelected ? { isCurrent: true } : {}),
-})
 
 const CasesRegion = (props: RegionProps) => {
     const { labels, isOnlyOpen } = props.screen.props
@@ -55,13 +43,6 @@ const CasesRegion = (props: RegionProps) => {
     }))
     return (
         <Stack gap="inline">
-            <Switch
-                label={labels.onlyOpenLabel}
-                description={labels.onlyOpenDescription}
-                isSelected={isOnlyOpen}
-                onSelectedChange={props.screen.on.setOnlyOpen}
-                isLoading={props.isLoading}
-            />
             {why === "" ? null : (
                 <Alert tone="negative" title={labels.whyTitle} description={why} isLoading={props.isLoading} />
             )}
@@ -74,57 +55,75 @@ const CasesRegion = (props: RegionProps) => {
                 ]}
                 rows={rows}
                 renderCell={(row, columnId) => row.cells[columnId]}
-                emptyContent={<EmptyNotice mark="none" message={labels.casesEmpty} />}
+                emptyContent={
+                    isOnlyOpen && props.view.selected.cases.length > 0 ? (
+                        <EmptyNotice
+                            mark="none"
+                            message={labels.casesAllGreen}
+                            actionLabel={labels.showAllCases}
+                            actionVariant="border"
+                            onAction={() => props.screen.on.setOnlyOpen(false)}
+                        />
+                    ) : (
+                        <EmptyNotice mark="none" message={labels.casesEmpty} />
+                    )
+                }
             />
         </Stack>
     )
 }
 
-interface GuideStepProps extends RegionProps {
-    readonly index: number
-}
-
-/** One step of the guide: its number and name, then what to do. */
-const GuideStep = (props: GuideStepProps) => {
-    const step = props.view.selected.steps[props.index]
-    if (step === undefined) return null
+/** Narrows the case table to the cases that are not green yet, or shows them all. */
+const CasesFilter = (props: Pick<RegionProps, "screen">) => {
+    const { labels, isOnlyOpen } = props.screen.props
     return (
-        <Stack gap="identity">
-            <Heading level={3} isLoading={props.isLoading}>
-                {`${props.index + 1}. ${step.title}`}
-            </Heading>
-            <RichMarkdown
-                source={step.markdown}
-                labels={props.screen.props.common.markdown}
-                isLoading={props.isLoading}
-            />
-        </Stack>
+        <Tabs
+            kind="filter"
+            label={labels.filterLabel}
+            items={[
+                { id: "all", label: labels.filterAll },
+                { id: "open", label: labels.filterOpen },
+            ]}
+            selectedKey={isOnlyOpen ? "open" : "all"}
+            onSelect={(key) => props.screen.on.setOnlyOpen(key === "open")}
+        />
     )
 }
 
-/** The guide of the stage: the first steps in full, a section step apart so a code block stays with its own step, the rest closed. */
+/** The guide of the stage: the first steps in full as numbered rows, each with its own text and code, the rest closed. */
 const GuideRegion = (props: RegionProps) => {
     const { labels, common } = props.screen.props
     const { selected } = props.view
-    const laterSteps = selected.isLocked ? [] : selected.steps.slice(1, STEPS_IN_FULL)
     const extraSteps = selected.isLocked ? [] : selected.steps.slice(STEPS_IN_FULL)
     return (
         <Stack gap="section">
-            <Section
-                title={labels.stepsTitle}
-                headingLevel={2}
-                count={selected.steps.length}
-                isLoading={props.isLoading}
-            >
-                {selected.isLocked ? (
-                    <Alert tone="informative" title={labels.lockedTitle} description={labels.lockedText} />
-                ) : (
-                    <GuideStep {...props} index={0} />
-                )}
-            </Section>
-            {laterSteps.map((step, index) => (
-                <GuideStep key={step.id} {...props} index={index + 1} />
-            ))}
+            {selected.isLocked ? (
+                <Section
+                    title={labels.stepsTitle}
+                    headingLevel={2}
+                    count={selected.steps.length}
+                    isLoading={props.isLoading}
+                >
+                    <EmptyNotice mark="none" message={labels.lockedTitle} description={labels.lockedText} />
+                </Section>
+            ) : (
+                <Section
+                    kind="list"
+                    title={labels.stepsTitle}
+                    headingLevel={2}
+                    count={selected.steps.length}
+                    isLoading={props.isLoading}
+                    items={selected.steps.slice(0, STEPS_IN_FULL).map((step, index) => ({
+                        id: step.id,
+                        title: step.title,
+                        leading: { step: index + 1 },
+                        detail: (
+                            <RichMarkdown source={step.markdown} labels={common.markdown} isLoading={props.isLoading} />
+                        ),
+                    }))}
+                    empty={null}
+                />
+            )}
             {extraSteps.length === 0 ? null : (
                 <Accordion
                     allowsMultipleExpanded
@@ -234,7 +233,13 @@ const BuildBody = (props: RegionProps) => {
                 items={view.stages.map((stage) => stageRowOf(stage))}
                 empty={<EmptyNotice mark="none" message={labels.casesEmpty} />}
             />
-            <Section title={view.selected.title} headingLevel={2} meta={view.selected.position} isLoading={isLoading}>
+            <Section
+                title={view.selected.title}
+                headingLevel={2}
+                meta={view.selected.position}
+                isLoading={isLoading}
+                filter={<CasesFilter screen={props.screen} />}
+            >
                 <CasesRegion {...props} />
             </Section>
             <GuideRegion {...props} />

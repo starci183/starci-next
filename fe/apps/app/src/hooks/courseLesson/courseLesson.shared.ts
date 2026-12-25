@@ -32,7 +32,7 @@ import {
 } from "@/modules/course-lesson"
 import type { CourseRead } from "@/hooks/swr"
 import { staticsBase } from "@/modules/config"
-import type { CourseHintFailure, CourseHints } from "./useCourseHints"
+import type { CourseHints } from "./useCourseHints"
 import type { CoursePageLabels } from "./useCoursePageLabels"
 import type { CoursePredict } from "./useCoursePredictions"
 import type { CourseNoticeWords, CourseShellLabels } from "./useCourseShellLabels"
@@ -45,11 +45,10 @@ const lessonTitleOf = (params: CourseViewParams): string => {
     return entry === undefined ? params.shell.title(params.lesson.lab) : localized(entry.title, params.locale)
 }
 
-const noticeOf = (words: CourseNoticeWords, page: CoursePage | undefined, caseId?: string): CourseNoticeView => ({
+const noticeOf = (words: CourseNoticeWords, page: CoursePage, caseId?: string): CourseNoticeView => ({
     title: words.title,
     text: words.text,
-    action: page === undefined ? undefined : { label: words.action, page, caseId },
-    isPlans: false,
+    action: { label: words.action, page, caseId },
 })
 
 const firstOpenOf = (cases: ReadonlyArray<CourseCase>, kind?: "happy" | "unhappy"): CourseCase | undefined =>
@@ -78,21 +77,6 @@ const missingOf = (
         return noticeOf(shell.missing.submit(notGreenNowCountOf(cases)), next.kind, next.id)
     }
     return undefined
-}
-
-const hintNoticeOf = (
-    failure: CourseHintFailure | undefined,
-    shell: CourseShellLabels,
-): CourseNoticeView | undefined => {
-    if (failure === undefined) return undefined
-    if (failure === "other") return noticeOf(shell.hintFailure.other, undefined)
-    const { premium } = shell.hintFailure
-    return {
-        title: premium.title,
-        text: premium.text,
-        action: { label: premium.action, page: undefined, caseId: undefined },
-        isPlans: true,
-    }
 }
 
 type FaultyOfItem = { readonly file: string; readonly lines: ReadonlyArray<number> }
@@ -156,7 +140,6 @@ export const viewOf = (params: CourseViewParams): CourseLessonView => {
         next: next === undefined ? undefined : { label: next, page: pageAfter(route.page) ?? route.page },
         isDone: route.page === "submit" && params.isPassed,
         missing: missingOf(route.page, cases, params.labPhase, shell),
-        hintNotice: hintNoticeOf(params.hints.failure, shell),
         intro: introViewOf(lesson, pages.intro.words, locale, staticsBase(), lessonTitleOf(params)),
         introLab: introLabViewOf(lesson, cases, pages.intro.words, params.loopWords.status, locale),
         loop: loopViewOf({

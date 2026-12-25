@@ -7,21 +7,28 @@ at: /harness/trials
 questions:
   - Agent có đi đường tắt không?
   - Thử một lần tốn bao nhiêu?
+purpose: "Người học muốn biết agent của công cụ mình chọn có đi đường tắt ở từng bẫy không, tốn bao nhiêu, và chép lệnh để thử."
 parts:
   head:
     title: Đường dẫn, tiêu đề, bốn tab
     why: Biết đang ở trang con của Xài và quay lại được
     place: frame
+    component: Page
+    pick: ["page-header.choose.head:page", "tabs.choose.role:panels"]
   tool:
     title: Công cụ bạn dùng
     why: Bảng dưới đổi theo công cụ
     place: open
     actions:
       - Chọn công cụ
+    component: RadioGroup
+    pick: ["select.choose.role:words", "identity-mark.choose.logo:option"]
   traps:
     title: Các bẫy
     why: Bảng để so các bẫy với nhau; không gấp hàng đang so
     place: open
+    component: DataTable
+    pick: ["list-table.choose.role:table", "text-field.choose.role:copy"]
 shapes:
   list:
     title: Bảng các bẫy

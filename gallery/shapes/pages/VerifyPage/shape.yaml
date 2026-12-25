@@ -4,6 +4,7 @@ title: Trang xác minh
 area: career
 source: fe/apps/app/src/app/[locale]/(pages)/(public)/verify/[code]/page.tsx
 at: /verify/[code]
+purpose: "Nhà tuyển dụng muốn biết một dòng CV còn hiệu lực hay đã bị thu hồi, và ai đã ký."
 parts:
   header:
     title: Thanh trên công khai
@@ -14,18 +15,24 @@ parts:
       - Đổi ngôn ngữ
       - Đăng nhập
       - Về trang chủ
+    component: TopBar
+    pick: ["button.choose.role:media-destination", "menu.choose.placement:account", "button.choose.role:text"]
   status:
     title: Còn hiệu lực hay đã thu hồi
     shows: Đã xác minh bởi StarCi hoặc Mục này đã bị thu hồi, kèm ngày.
-    why: Câu hỏi duy nhất của người vào trang.
+    why: "Câu hỏi duy nhất của người vào trang. Mã vẽ khác khi còn hiệu lực: vẫn là Alert, không phải Badge trên chính dòng được xác minh."
     place: open
     was:
       - s1
+    component: Alert
+    pick: ["toast-alert.choose.owner:wrong", "toast-alert.choose.owner:durable"]
   facts:
     title: Dòng CV và thông tin công khai
     shows: Dòng đã ký, phần học, bằng chứng, người ký, ngày ký, mã, ghi chú.
-    why: Thứ được xác minh; chỉ đọc nên đứng trên nền.
+    why: "Thứ được xác minh; chỉ đọc nên đứng trên nền. Dòng CV được vẽ làm tiêu đề trang (Page), các thông tin còn lại là DescriptionList."
     place: open
+    component: DescriptionList
+    pick: ["section.choose.body:facts", "page-header.choose.head:page"]
 shapes:
   result:
     title: Kết quả xác minh

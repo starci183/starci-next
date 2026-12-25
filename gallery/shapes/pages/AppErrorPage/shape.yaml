@@ -4,11 +4,12 @@ title: Ứng dụng, trang bị hỏng
 area: app
 source: fe/apps/app/src/features/pages/AppErrorPage
 at: /sys-error
+purpose: "Người dùng gặp trang hỏng muốn biết chuyện gì xảy ra rồi thử lại hoặc đi sang chỗ khác."
 parts:
   khung-ung-dung:
-    title: Thanh đầu trang của ứng dụng
+    title: "Khung ứng dụng (thanh đầu trang và menu bên)"
     place: frame
-    why: Khung chung của ứng dụng vẫn đứng để người đọc đi tiếp nơi khác.
+    why: Khung chung của ứng dụng vẫn đứng để người đọc đi tiếp nơi khác. Phần này gồm TopBar (tên, ngôn ngữ, sáng tối, tài khoản) và Sidebar (các nơi của ứng dụng); Sidebar là phần quyết định.
     actions:
       - Học
       - Essentials
@@ -17,16 +18,25 @@ parts:
       - Hồ sơ
       - Đổi ngôn ngữ
       - Đổi sáng tối
+      - Mở menu tài khoản
+      - Đăng nhập
+      - Thu gọn hoặc mở rộng menu
+      - Về trang chủ
+      - Mở menu
+    component: Sidebar
+    pick: ["sidebar.choose.places:sidebar", "menu.choose.placement:account", "select.choose.role:switch"]
   thong-bao:
     title: Hình 500, tiêu đề, câu giải thích và lối ra
     place: open
-    why: Trang hỏng nên việc duy nhất là biết chuyện gì xảy ra và đi tiếp hoặc thử lại.
+    why: Trang hỏng nên việc duy nhất là biết chuyện gì xảy ra và đi tiếp hoặc thử lại. EmptyNotice tự vẽ tiêu đề, câu giải thích và lối ra từ props.
     actions:
       - Về trang chủ
       - Thử lại
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:system-page"
 shapes:
   broken:
-    title: Vẽ trang bị hỏng
+    title: Trang bị hỏng
     has:
       - khung-ung-dung
       - thong-bao

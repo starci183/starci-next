@@ -1,7 +1,7 @@
 {
   "schema": "starci/app-look",
   "envs": {
-    "dev": {
+    "dev/app": {
       "web": "https://starci-next-app-dev.starci.org",
       "api": "https://starci-next-api-dev.starci.org",
       "origin": "https://starci-next-app-dev.starci.org",

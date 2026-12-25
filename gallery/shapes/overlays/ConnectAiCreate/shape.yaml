@@ -4,18 +4,30 @@ title: Tạo mã truy cập
 area: connect
 source: fe/apps/app/src/components/blocks/ConnectAi
 at: /connect
+purpose: "Người học muốn đặt tên cho một mã truy cập mới để sau này biết công cụ nào đang dùng mã đó."
 parts:
   title-close:
     title: Tiêu đề hộp thoại và nút đóng
     actions:
       - Đóng
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   name-field:
     title: Ô tên mã
+    component: Input
+    pick: ["text-field.choose.role:line", "toast-alert.choose.owner:field"]
   footer:
     title: Nút Huỷ và nút Tạo mã; bấm khi chưa có tên thì ô tên báo còn thiếu
     actions:
       - Huỷ
       - Tạo mã
+    component: Button
+    pick: "action-group.choose.kind:decision"
+  refused:
+    title: "lời chưa tạo được mã"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói, theo lời chủ."
 shapes:
   form:
     title: Đặt tên mã
@@ -23,6 +35,7 @@ shapes:
       - title-close
       - name-field
       - footer
+      - refused
     data: connect/connect-ai-create-form
 considered: []
 review:
