@@ -4,17 +4,33 @@ title: Xác nhận đổi lộ trình
 area: paths
 source: fe/apps/app/src/components/blocks/PathsChoose
 at: /paths/choose
+purpose: "Người học muốn biết điều gì được giữ lại trước khi đổi sang lộ trình khác."
 parts:
   question:
     title: câu hỏi đổi sang lộ trình nêu tên
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:none"
+    why: "Mã vẽ khác, đổi lộ trình làm được ngay và đổi lại được, không mất gì đã lưu, nên hàng này không cần hộp hỏi, mã vẽ AlertDialog."
   kept-note:
     title: câu điều được giữ
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:none"
+    why: "Mã vẽ khác, đổi lộ trình làm được ngay và đổi lại được, không mất gì đã lưu, nên hàng này không cần hộp hỏi, mã vẽ AlertDialog."
   switch-button:
     title: nút Đổi lộ trình
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:none"
+    why: "Mã vẽ khác, đổi lộ trình làm được ngay và đổi lại được, không mất gì đã lưu, nên hàng này không cần hộp hỏi, mã vẽ AlertDialog."
   keep-button:
     title: nút Giữ lộ trình hiện tại
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:none"
+    why: "Mã vẽ khác, đổi lộ trình làm được ngay và đổi lại được, không mất gì đã lưu, nên hàng này không cần hộp hỏi, mã vẽ AlertDialog."
   refusal:
     title: cảnh báo lưu không thành
+    component: Alert
+    pick: "toast-alert.choose.owner:toast"
+    why: "Mã vẽ khác, lời từ chối đứng thành Alert trong hộp hỏi, không phải Toast."
 shapes:
   confirm:
     title: Hỏi trước khi đổi

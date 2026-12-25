@@ -4,15 +4,24 @@ title: Danh sách ngôn ngữ
 area: auth
 source: fe/apps/app/src/components/blocks/LocaleSwitch
 at: /sign-in
+purpose: "Người dùng muốn đọc màn đăng nhập bằng ngôn ngữ của mình."
 parts:
   tieu-de:
     title: tiêu đề Ngôn ngữ
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
   muc-tieng-viet:
     title: mục Tiếng Việt
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
   muc-english:
     title: mục English
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
   dau-chon:
     title: dấu chọn ở ngôn ngữ đang dùng
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
 shapes:
   list:
     title: Chọn ngôn ngữ

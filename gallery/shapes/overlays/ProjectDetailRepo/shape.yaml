@@ -4,29 +4,50 @@ title: Kết nối repo, đổi repo, gỡ repo
 area: projects
 source: fe/apps/app/src/components/blocks/ProjectDetail
 at: /projects/[projectId]
+purpose: "Người học muốn nối repo GitHub của dự án, đổi sang repo khác hoặc gỡ repo khỏi dự án."
 parts:
   title:
     title: tiêu đề hộp thoại
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   note:
     title: lời nói cần một repo GitHub và repo dùng để làm gì
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   url-field:
     title: ô địa chỉ repo
+    component: Input
+    pick: "text-field.choose.role:line"
   close:
     title: nút đóng ở góc
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   cancel:
     title: nút Huỷ
+    component: Button
+    pick: "action-group.choose.kind:decision"
   save:
     title: "nút chính: Lưu repo, hoặc Đổi repo khi đã kết nối; luôn bấm được, ô trống thì báo ngay dưới ô"
     was:
       - save-disabled
+    component: Button
+    pick: "action-group.choose.kind:decision"
   field-error:
     title: câu báo lỗi ngay dưới ô
+    component: Input
+    pick: "toast-alert.choose.owner:field"
   remove-question:
     title: dấu cảnh báo và câu hỏi Gỡ repo khỏi dự án
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
   remove-cost:
     title: "điều sẽ mất: liên kết CI và bí mật CI hiện tại"
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
   remove:
     title: nút Gỡ repo
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
 shapes:
   editor:
     title: Nhập địa chỉ repo

@@ -6,24 +6,44 @@ source: fe/apps/app/src/components/blocks/AppSidebar
 select: "[role=dialog]"
 app: app
 at: /
+purpose: "Người dùng trên điện thoại muốn chuyển sang khu khác của ứng dụng, hoặc đổi ngôn ngữ và sáng tối."
 parts:
   title:
     title: tiêu đề Điều hướng
+    component: Drawer
+    pick: "none"
+    why: "Chưa có hàng cho menu ngăn kéo khi các nơi vừa một thanh."
   close:
     title: nút đóng
+    component: Drawer
+    pick: "none"
+    why: "Chưa có hàng cho menu ngăn kéo khi các nơi vừa một thanh."
   language:
     title: nút ngôn ngữ
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
   theme:
     title: công tắc sáng tối
+    component: Switch
+    pick: "select.choose.role:switch"
   learn-item:
     title: mục Học
+    component: Sidebar
+    pick: "none"
+    why: "Chưa có hàng cho menu ngăn kéo khi các nơi vừa một thanh."
   area-group:
     title: "Nhóm Phần học: Essentials, Dự án (có khoá khi chưa có Premium), Harness"
     was:
       - projects-co-khoa-khi-chua
       - harness
+    component: Sidebar
+    pick: "none"
+    why: "Chưa có hàng cho menu ngăn kéo khi các nơi vừa một thanh."
   your-group:
     title: nhóm Của bạn (Hồ sơ)
+    component: Sidebar
+    pick: "none"
+    why: "Chưa có hàng cho menu ngăn kéo khi các nơi vừa một thanh."
 shapes:
   open:
     title: Đang mở

@@ -4,30 +4,53 @@ title: Chi tiết lộ trình
 area: paths
 source: fe/apps/app/src/components/blocks/PathsChoose
 at: /paths/choose
+purpose: "Người học muốn xem một lộ trình tính là xong thế nào và đi qua những chặng nào trước khi chọn nó."
 parts:
   title:
     title: tên lộ trình
+    component: Dialog
+    pick: "dialog-drawer.choose.role:page"
+    why: "Mã vẽ khác, chi tiết có các phần mang đầu mục và mở thêm một lớp hỏi lại nên hàng này đòi một trang riêng, mã vẽ Dialog cỡ lớn."
   close:
     title: nút đóng ×
+    component: Dialog
+    pick: "dialog-drawer.choose.role:page"
+    why: "Mã vẽ khác, chi tiết có các phần mang đầu mục và mở thêm một lớp hỏi lại nên hàng này đòi một trang riêng, mã vẽ Dialog cỡ lớn."
   pitch:
     title: lời hứa
+    component: Text
+    pick: "section.choose.body:prose"
   done-outcome:
     title: Đích của lộ trình
     why: Người học vừa đọc đích trên thẻ, và các mục tính là xong đã gồm đủ
     place: omitted
   checks:
     title: Cách tính là xong kèm các mục
+    component: Text
+    pick: "list-table.choose.role:checklist"
+    why: "Mã vẽ khác, mỗi mục là một dòng Text, không phải CheckList."
   stages:
     title: Các chặng; tên chặng là đầu mục của danh sách bước, mỗi bước là một hàng mở được, ghi phần nó
       dẫn tới
+    component: Section
+    pick: "list-table.choose.role:list"
   choose-button:
     title: nút Chọn lộ trình
+    component: Button
+    pick: "button.choose.role:text"
   sign-in-choose-button:
     title: nút Đăng nhập để chọn, mở hộp đăng nhập rồi trở lại đúng lộ trình này
+    component: Button
+    pick: "button.choose.role:text"
   current-badge:
     title: nhãn Đang theo cạnh tên lộ trình, không có chân hộp thoại
+    component: Badge
+    pick: "chip.choose.repeat:progress"
   refusal:
     title: cảnh báo lưu không thành
+    component: Alert
+    pick: "toast-alert.choose.owner:toast"
+    why: "Mã vẽ khác, lời từ chối đứng thành Alert trong hộp thoại, không phải Toast."
 shapes:
   choosable:
     title: Lộ trình chọn được

@@ -4,15 +4,24 @@ title: Xác nhận về mã khởi đầu
 area: practice
 source: fe/apps/app/src/components/blocks/PracticeSolve
 at: /practice/[slug]
+purpose: "Người học muốn chắc trước khi bỏ code mình đã viết để quay về mã khởi đầu."
 parts:
   question:
     title: dấu nguy hiểm và câu hỏi Về mã khởi đầu
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
   what-is-lost:
     title: code đã viết và bản nháp đã lưu sẽ mất
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
   keep-code:
     title: nút Giữ code của tôi
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
   delete-code:
     title: nút đỏ Xoá code của tôi
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
 shapes:
   confirm:
     title: Hỏi trước khi xoá code đã viết

@@ -4,16 +4,25 @@ title: Đổi bí mật CI
 area: projects
 source: fe/apps/app/src/components/blocks/ProjectDetail
 at: /projects/[projectId]
+purpose: "Người học muốn đổi bí mật CI khi cần và biết trước CI sẽ lỗi cho đến khi lưu bí mật mới."
 parts:
   question:
     title: câu hỏi Đổi bí mật CI?
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
   cost:
     title: "điều sẽ xảy ra: bí mật cũ hết dùng được ngay, CI báo lỗi cho đến khi lưu bí mật mới vào
       GitHub Secrets với tên STARCI_PROJECT_SECRET, bí mật mới chỉ hiện một lần"
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
   cancel:
     title: nút Huỷ
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
   confirm:
     title: nút Đổi bí mật
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
 shapes:
   confirm:
     title: Hỏi trước khi đổi bí mật CI

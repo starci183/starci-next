@@ -4,13 +4,21 @@ title: Đổi chỗ để code của concept
 area: projects
 source: fe/apps/app/src/components/blocks/ProjectConcept
 at: /projects/[projectId]/[milestoneId]/[conceptId]
+purpose: "Người học muốn chỉ cho hệ thống code của concept nằm ở đâu và probe nên gọi vào đâu."
 parts:
   title-close:
     title: tiêu đề và nút đóng
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   fields:
     title: "ba ô nhập: vị trí code, endpoint cho probe, body JSON mẫu"
+    component: Form
+    pick: ["entry-frame.choose.role:ordinary", "text-field.choose.role:line", "text-field.choose.role:prose"]
+    why: "Mã vẽ khác ở ô body JSON mẫu, một giá trị có thể nhiều dòng mà mã vẽ Input, không phải Textarea."
   footer:
     title: nút Huỷ và nút Lưu chỗ để code
+    component: Button
+    pick: "action-group.choose.kind:decision"
 shapes:
   form:
     title: "Ba ô: vị trí, endpoint, body mẫu"

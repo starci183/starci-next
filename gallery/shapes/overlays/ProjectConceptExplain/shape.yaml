@@ -4,17 +4,28 @@ title: Gửi đoạn code cho thầy đọc
 area: projects
 source: fe/apps/app/src/components/blocks/ProjectConcept
 at: /projects/[projectId]/[milestoneId]/[conceptId]
+purpose: "Người học muốn gửi đoạn code và lời giải thích của mình để thầy AI đọc và nhận xét."
 parts:
   title-close:
     title: tiêu đề và nút đóng
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   note:
     title: lời dặn, là câu mô tả của hộp thoại
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   code-field:
     title: ô Đoạn code
+    component: Textarea
+    pick: "text-field.choose.role:prose"
   explanation-field:
     title: ô Giải thích
+    component: Textarea
+    pick: "text-field.choose.role:prose"
   footer:
     title: nút Huỷ và nút Gửi thầy AI đọc
+    component: Button
+    pick: "action-group.choose.kind:decision"
 shapes:
   form:
     title: Đoạn code và lời giải thích

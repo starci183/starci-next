@@ -5,17 +5,28 @@ area: learn
 source: fe/apps/app/src/components/blocks/AppHeader
 app: app
 at: /
+purpose: "Người học đã đăng nhập muốn xem mình đang dùng tài khoản và gói nào, mở hồ sơ hoặc trang Premium, hay đăng xuất."
 parts:
   title:
     title: Tiêu đề Tài khoản
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
   identity:
     title: Email kèm tên gói
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
   premium:
     title: Mục gói Premium
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
   profile:
     title: Mục Hồ sơ
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
   sign-out:
     title: Mục Đăng xuất
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
 shapes:
   signed-in:
     title: Đã đăng nhập

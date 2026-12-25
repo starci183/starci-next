@@ -4,13 +4,20 @@ title: Hỏi kết thúc chỉ định
 area: career
 source: fe/apps/app/src/components/blocks/ReviewQueue
 at: /review-queue
+purpose: "Giảng viên muốn chắc trước khi kết thúc quyền duyệt của một người."
 parts:
   question:
     title: câu hỏi và hậu quả
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
   end:
     title: nút Kết thúc chỉ định
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
   keep:
     title: nút Giữ chỉ định
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
 shapes:
   confirm:
     title: Hỏi trước khi kết thúc chỉ định

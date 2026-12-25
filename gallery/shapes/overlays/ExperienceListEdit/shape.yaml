@@ -4,19 +4,32 @@ title: Sửa dòng CV
 area: career
 source: fe/apps/app/src/components/blocks/ExperienceList
 at: /experience
+purpose: "Người học muốn sửa câu chữ tiếng Việt và tiếng Anh của một dòng CV rồi gửi thầy duyệt."
 parts:
   title:
     title: tiêu đề, nguồn và tên mục, nút đóng
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   line-vi:
     title: ô dòng CV tiếng Việt
+    component: Textarea
+    pick: "text-field.choose.role:prose"
   line-en:
     title: ô dòng CV tiếng Anh
+    component: Textarea
+    pick: "text-field.choose.role:prose"
   send-hint:
     title: câu báo gửi xong không sửa được
+    component: Text
+    pick: "text.choose.role:copy"
   cancel:
     title: nút Huỷ
+    component: Button
+    pick: "action-group.choose.kind:decision"
   send:
     title: nút Gửi thầy duyệt
+    component: Button
+    pick: "action-group.choose.kind:decision"
 shapes:
   editor:
     title: Hộp sửa dòng CV

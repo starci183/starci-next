@@ -4,29 +4,53 @@ title: Kết nối máy
 area: devices
 source: fe/apps/app/src/components/blocks/DevicesPair
 at: /devices
+purpose: "Người học muốn nhập mã hiện trên máy mình, kiểm đúng máy đó rồi nối máy vào tài khoản."
 parts:
   title:
     title: tiêu đề hộp thoại
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   close:
     title: nút đóng X
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   code-field:
     title: ô mã 8 ký tự
+    component: Input
+    pick: ["text-field.choose.role:otp", "toast-alert.choose.owner:field"]
+    why: "Mã vẽ khác ở kiểu ô, Input không đặt `kind=\"code\"` cho mã ngắn không đủ sáu số."
   cancel:
     title: nút Huỷ
+    component: Button
+    pick: "action-group.choose.kind:decision"
   code-filled:
     title: ô mã đã nhập
+    component: Input
+    pick: "text-field.choose.role:otp"
+    why: "Mã vẽ khác ở kiểu ô, Input không đặt `kind=\"code\"` cho mã ngắn không đủ sáu số."
   machine:
     title: tên máy, hệ điều hành, hạn mã
+    component: DescriptionList
+    pick: "section.choose.body:facts"
   check-note:
     title: câu nhắc kiểm tra
+    component: Text
+    pick: "text.choose.role:copy"
   confirm:
     title: nút Xác nhận kết nối
     was:
       - confirm-disabled
+    component: Button
+    pick: "action-group.choose.kind:decision"
   limit-alert:
     title: cảnh báo hết chỗ
+    component: Alert
+    pick: "toast-alert.choose.owner:toast"
+    why: "Mã vẽ khác, máy chủ từ chối nối vì hết chỗ, không ô nào sai, mã vẽ Alert trong hộp thoại. Mã vẽ khác, máy chủ từ chối nối vì hết chỗ, không ô nào sai, mã vẽ Alert trong hộp thoại."
   premium:
     title: nút Xem Premium
+    component: Button
+    pick: "action-group.choose.kind:decision"
 shapes:
   enter-code:
     title: Nhập mã
